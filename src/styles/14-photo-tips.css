@@ -1,0 +1,117 @@
+/* photo tips */
+.gs-tips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.gs-tip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  text-align: center;
+}
+.gs-tip svg {
+  width: 100%;
+  max-width: 76px;
+}
+.gs-tip .f {
+  fill: var(--surface-2);
+  stroke: var(--line-2);
+}
+.gs-tip .f2 {
+  fill: var(--surface-2);
+  stroke: var(--ok);
+  stroke-width: 1.5;
+}
+.gs-tip .s {
+  fill: color-mix(in srgb, var(--ink) 14%, var(--surface));
+  stroke: var(--ink-2);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+.gs-tip .sun {
+  fill: #f2b84b;
+}
+.gs-tip .sun-r {
+  stroke: #f2b84b;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.gs-tip .frame {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.gc-card b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.gc-card span {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.gc-mask {
+  margin: 0;
+  padding: 8px 22px 20px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+/* universes */
+.gu-body {
+  padding: 18px 22px 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.gu-card {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.gu-card:hover {
+  border-color: var(--ink);
+}
+.gu-ims {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  background: var(--surface-2);
+  padding: 6px;
+}
+.gu-card.all .gu-ims {
+  background: repeating-linear-gradient(45deg, var(--surface-2) 0 8px, var(--surface-3) 8px 16px);
+}
+.gu-im {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.gu-im img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.gu-card b {
+  font-size: 14px;
+}
+.gu-card small {
+  font-size: 12px;
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .gc-body {
+    grid-template-columns: 1fr;
+  }
+}

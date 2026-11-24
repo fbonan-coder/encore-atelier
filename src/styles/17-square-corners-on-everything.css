@@ -1,0 +1,147 @@
+/* square corners on everything that is a card, a field or a button */
+.btn,
+.input,
+select,
+textarea,
+.chip,
+.ctl-chip,
+.ctl-pop,
+.issue,
+.dock,
+.dock select.zsel,
+.tb,
+.tb .tip,
+.tile .thumb,
+.sheet,
+.toast,
+.q,
+.q .opts button,
+.slot,
+.slot .im,
+.sg-card,
+.sg-card .im,
+.handoff,
+.lvl,
+.status-pill,
+.zoom,
+.gpanel,
+.menu,
+.settings,
+.pop,
+.emb-head,
+.emb-editing,
+.emb-fonts button,
+.emb-chips button,
+.guide-bar,
+.gb-steps li,
+.gs-card,
+.gs-thumb,
+.gs-thumb .im,
+.gc-card,
+.gc-ill,
+.gu-card,
+.gu-ims,
+.fiche-body .ph,
+.pr-body img,
+.cal-banner,
+.dmg-banner,
+.mask-banner,
+.banner,
+.seg,
+.seg2,
+.src-sw,
+.src-sw button,
+.chk,
+.switch,
+.upload,
+.empty .card,
+.tile .draft,
+.gb-act .btn,
+.gb-free {
+  border-radius: 0 !important;
+}
+
+/* ---- typography ---- */
+body {
+  font-size: 14px;
+  letter-spacing: 0.005em;
+}
+h1,
+h2,
+h3,
+.sheet-head h2,
+.gs-card h2,
+.big-range {
+  font-family: var(--serif);
+  font-weight: 400;
+}
+
+/* ---- header: tools left, wordmark centred, actions right ---- */
+.topbar {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-height: 84px;
+  padding: 0 24px;
+  border-bottom: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+  position: relative;
+  z-index: 20;
+}
+.topbar .brand {
+  grid-column: 2;
+  grid-row: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.topbar .toolbar {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  margin: 0;
+  min-width: 0;
+}
+.topbar .actions {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  margin: 0;
+}
+.brand .word {
+  font-family: var(--didone);
+  font-weight: 500;
+  font-size: 40px;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.brand .slash {
+  display: none;
+}
+.brand .sub {
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding-left: 0.32em;
+}
+.tb {
+  color: var(--ink);
+}
+.tb:hover:not(:disabled),
+.tb[aria-expanded='true'] {
+  background: var(--surface-2);
+}
+.tb .tip {
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.tb-sep {
+  background: var(--line-2);
+}

@@ -1,0 +1,77 @@
+/* repair: the damage, then the patch that covers it (loop) */
+[data-ill='repair'] .gc-ov.now {
+  animation: gcNow 4s ease-in-out infinite;
+}
+[data-ill='repair'] .gc-ov.later {
+  animation: gcLater 4s ease-in-out infinite;
+}
+[data-ill='repair'] .later .gc-ring {
+  border-color: var(--ok);
+  border-style: solid;
+}
+@keyframes gcNow {
+  0%,
+  40% {
+    opacity: 1;
+  }
+  55%,
+  92% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes gcLater {
+  0%,
+  40% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  55%,
+  92% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* customise / both: pieces appear one after the other when the card is hovered */
+.gc-card:not([data-goal='repair']) .gc-p {
+  animation: gcPop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.gc-card .gc-p:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.gc-card .gc-p:nth-child(3) {
+  animation-delay: 0.24s;
+}
+.gc-card .gc-p:nth-child(4) {
+  animation-delay: 0.36s;
+}
+.gc-card .gc-p:nth-child(5) {
+  animation-delay: 0.48s;
+}
+@keyframes gcPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.gc-card:hover .gc-photo {
+  filter: saturate(1.05);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gc-ov,
+  .gc-p {
+    animation: none !important;
+  }
+  [data-ill='repair'] .gc-ov.now {
+    display: none;
+  }
+}

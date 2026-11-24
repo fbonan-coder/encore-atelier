@@ -1,0 +1,47 @@
+/* ---- fields ---- */
+.input,
+select {
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  padding-left: 2px;
+  font-size: 14.5px;
+  box-shadow: none;
+}
+.input:focus,
+select:focus {
+  outline: none;
+  border-bottom-width: 2px;
+}
+.search svg {
+  left: 2px;
+}
+.search input {
+  padding-left: 26px;
+}
+
+/* ---- columns separated by fine black rules ---- */
+.panel.left {
+  border-right: 1px solid var(--rule);
+}
+.panel.right {
+  border-left: 1px solid var(--rule);
+}
+.sec {
+  padding: 22px 22px 24px;
+}
+.sec + .sec {
+  border-top: 1px solid var(--line);
+}
+.sec-head h2,
+.group > summary .gname {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+.sec-head .count {
+  font-family: var(--sans);
+  letter-spacing: 0.08em;
+}

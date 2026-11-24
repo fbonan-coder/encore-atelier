@@ -1,0 +1,170 @@
+/* ---- Broderie texte ---- */
+.sec.emb {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.emb-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 9px 10px;
+  text-align: left;
+  cursor: pointer;
+}
+.emb-head:hover {
+  border-color: var(--ink);
+}
+.emb-head > span {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.emb-head b {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.emb-head small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.emb-head .i {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.emb-head .chev {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s;
+}
+.emb.open .emb-head .chev {
+  transform: rotate(180deg);
+}
+.emb-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+}
+.emb-l {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+.emb-l small {
+  font-weight: 400;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.emb-editing {
+  margin: 0;
+  font-size: 12px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--sel) 10%, var(--surface));
+  color: var(--ink);
+}
+.emb-fonts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.emb-fonts button {
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 6px 0 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  min-width: 0;
+}
+.emb-fonts .pv {
+  font-size: 21px;
+  line-height: 1.1;
+}
+.emb-fonts small {
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 9px;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.emb-fonts button[aria-checked='true'],
+.emb-chips button[aria-checked='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.emb-fonts button[aria-checked='true'] small {
+  color: var(--on-ink);
+}
+.emb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.emb-chips button {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.emb-threads {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+}
+.emb-threads button {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  background:
+    repeating-linear-gradient(-60deg, rgba(255, 255, 255, 0.22) 0 1.5px, rgba(0, 0, 0, 0.1) 1.5px 3px), var(--th);
+  cursor: pointer;
+  padding: 0;
+  min-width: 0;
+}
+.emb-threads button.metal {
+  background:
+    repeating-linear-gradient(-60deg, rgba(255, 250, 220, 0.5) 0 1.5px, rgba(90, 60, 0, 0.18) 1.5px 3px), var(--th);
+}
+.emb-threads button[aria-checked='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.emb-body button:focus-visible {
+  outline: 2px solid var(--sel);
+  outline-offset: 2px;
+}
+.emb-hint {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.emb-add {
+  justify-content: center;
+}

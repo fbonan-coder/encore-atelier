@@ -1,0 +1,56 @@
+/* ---- windows: magazine pages ---- */
+.modal {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(3px);
+}
+:root[data-theme='dark'] .modal {
+  background: rgba(0, 0, 0, 0.75);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .modal {
+    background: rgba(0, 0, 0, 0.75);
+  }
+}
+.sheet {
+  border: 1px solid var(--rule);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+}
+.sheet-head {
+  padding: 26px 28px 22px;
+  border-bottom: 1px solid var(--rule);
+  align-items: flex-start;
+}
+.sheet-head h2 {
+  font-size: 38px;
+  line-height: 1.05;
+}
+.sheet-head h2::after,
+.gs-card h2::after {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 1px;
+  margin-top: 16px;
+  background: var(--rule);
+}
+.sheet-head h2 em {
+  font-style: italic;
+}
+.steps-bar button {
+  font-size: 11px;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+.steps-bar button[aria-selected='true'] {
+  border-bottom-width: 2px;
+}
+.big-range {
+  font-size: 46px;
+}
+table.cfg th,
+.est-line th,
+.sheet table th {
+  font-size: 10.5px;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}

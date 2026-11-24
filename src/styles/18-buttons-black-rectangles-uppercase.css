@@ -1,0 +1,43 @@
+/* ---- buttons: black rectangles, uppercase and spaced ---- */
+.btn {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.btn.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+.btn.ghost {
+  border-color: transparent;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.btn.ghost:hover:not(:disabled) {
+  background: none;
+  text-decoration-thickness: 2px;
+}
+.topbar .actions .btn.primary {
+  height: 38px;
+  padding: 0 18px;
+}
+.linkbtn {
+  text-underline-offset: 3px;
+}

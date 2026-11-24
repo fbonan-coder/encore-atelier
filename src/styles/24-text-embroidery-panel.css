@@ -1,0 +1,62 @@
+/* ---- text embroidery panel ---- */
+.emb-head {
+  border: 1px solid var(--rule);
+}
+.emb-head b {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 19px;
+}
+.emb-l {
+  font-size: 10.5px;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+.emb-editing {
+  background: var(--surface-2);
+  border-left: 2px solid var(--rule);
+}
+.emb-chips button,
+.emb-fonts button {
+  border-color: var(--line-2);
+}
+
+/* ---- project, fiche, checks ---- */
+.issue {
+  background: none;
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.issue .b {
+  border-radius: 0 !important;
+  letter-spacing: 0.08em;
+}
+.q {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  padding: 14px 0;
+}
+.q.done {
+  background: none;
+}
+.q h4 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 19px;
+}
+.q .opts button {
+  border-radius: 0 !important;
+}
+.slot {
+  border-color: var(--line-2);
+}
+.sg-card {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  padding: 12px 0 0;
+}
+.sg-card b {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 18px;
+}

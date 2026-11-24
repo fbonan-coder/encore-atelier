@@ -1,0 +1,63 @@
+/* ==== Direction artistique éditoriale ====
+   Inspired by interior-design magazines: white page, black ink, a Didone wordmark, Garamond titles,
+   uppercase letter-spaced labels, square images, black rectangular buttons, hairline rules,
+   and a short rule under each title. Loaded last: it only restyles, it changes no behaviour. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f6f5f3;
+  --surface-3: #ecebe8;
+  --ink: #111111;
+  --ink-2: #2a2a2a;
+  --muted: #6e6e69;
+  --line: #e7e6e3;
+  --line-2: #cfcecb;
+  --rule: #111111;
+  --canvas: #ffffff;
+  --canvas-glow: #ffffff;
+  --on-ink: #ffffff;
+  --thumb: #f6f5f3;
+  --thumb-2: #f6f5f3;
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  --serif: 'EB Garamond', Garamond, 'Times New Roman', serif;
+  --didone: 'Bodoni Moda', 'Didot', 'Bodoni 72', 'Times New Roman', serif;
+  --track: 0.14em;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0d0d0d;
+    --surface: #0d0d0d;
+    --surface-2: #171716;
+    --surface-3: #222220;
+    --ink: #f4f3ef;
+    --ink-2: #dcdbd6;
+    --muted: #9a9993;
+    --line: #262624;
+    --line-2: #3a3a37;
+    --rule: #f4f3ef;
+    --canvas: #0d0d0d;
+    --canvas-glow: #0d0d0d;
+    --on-ink: #0d0d0d;
+    --thumb: #171716;
+    --thumb-2: #171716;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #0d0d0d;
+  --surface: #0d0d0d;
+  --surface-2: #171716;
+  --surface-3: #222220;
+  --ink: #f4f3ef;
+  --ink-2: #dcdbd6;
+  --muted: #9a9993;
+  --line: #262624;
+  --line-2: #3a3a37;
+  --rule: #f4f3ef;
+  --canvas: #0d0d0d;
+  --canvas-glow: #0d0d0d;
+  --on-ink: #0d0d0d;
+  --thumb: #171716;
+  --thumb-2: #171716;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}

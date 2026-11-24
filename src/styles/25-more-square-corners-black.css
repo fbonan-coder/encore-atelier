@@ -1,0 +1,89 @@
+/* ---- more square corners, black instead of green for progress ---- */
+.popover,
+.upload,
+.canvas.drop::after,
+.icon-btn,
+.stage.photo .jacket,
+.cal-banner button,
+.cal-banner input,
+.callout,
+.copyrow code,
+.doc-img,
+.cfg-thumb,
+table.cfg select,
+.g-hint,
+.gpick img,
+.gpick,
+.hbtn,
+.mbtn,
+.menu > button,
+.mask-banner .seg,
+.mat-list select,
+.empty,
+.g-add,
+.g-thumb,
+.tree,
+.ctl-pop,
+.handoff {
+  border-radius: 0 !important;
+}
+.pill-toggle[aria-pressed='true'] .sw {
+  background: var(--ink);
+}
+.steps-bar button .n,
+.gb-steps li .n {
+  border-radius: 0;
+}
+.steps-bar button.done .n,
+.gb-steps li.done .n {
+  background: var(--surface-3);
+  border-color: var(--surface-3);
+  color: var(--ink);
+}
+.gs-tip .f2,
+.gs-tip .frame {
+  stroke: var(--ink);
+}
+body.guided.g-decorate .panel.right {
+  box-shadow: none;
+}
+.gb-msg {
+  flex: 1 1 160px;
+}
+.gb-steps li.on .t {
+  white-space: nowrap;
+}
+
+/* brooches now sit in the right column, under the pieces: the workspace has two columns */
+.work {
+  grid-template-columns: minmax(0, 1fr) clamp(260px, var(--rcol, 340px), 60vw);
+}
+@media (max-width: 860px) {
+  .work {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* narrower screens: the wordmark moves to the left so the tools never run under it */
+@media (max-width: 1380px) {
+  .topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 20px;
+  }
+  .topbar .brand {
+    grid-column: 1;
+    align-items: flex-start;
+  }
+  .topbar .toolbar {
+    grid-column: 2;
+    justify-self: center;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .brand .word {
+    font-size: 34px;
+  }
+  .brand .sub {
+    padding-left: 0;
+  }
+}

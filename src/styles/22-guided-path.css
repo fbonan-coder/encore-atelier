@@ -1,0 +1,80 @@
+/* ---- guided path ---- */
+.guide-bar {
+  top: 0;
+  left: 0;
+  right: 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  box-shadow: none;
+  padding: 10px 22px;
+}
+body.guided .canvas-top {
+  top: calc(var(--gbh, 56px) + 14px);
+}
+.gb-steps li {
+  font-size: 10.5px;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  padding: 4px 8px 4px 0;
+  background: none !important;
+}
+.gb-steps li .n {
+  border-radius: 0 !important;
+  font-family: var(--sans);
+}
+.gb-steps li.on .t {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 2px;
+}
+.gb-msg {
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.25;
+}
+.gb-free {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.guide-start {
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(2px);
+}
+.gs-card {
+  border: 1px solid var(--rule);
+  box-shadow: none;
+  padding: 36px 36px 32px;
+}
+.gs-kicker {
+  font-family: var(--sans);
+  letter-spacing: 0.24em;
+  color: var(--ink-2);
+}
+.gs-card h2 {
+  font-size: 44px;
+  line-height: 1.02;
+}
+.gs-card p {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.gs-main {
+  height: 50px;
+}
+.gs-thumb {
+  border: 0;
+  padding: 0;
+}
+.gs-thumb .nm {
+  font-family: var(--serif);
+  font-size: 14px;
+}
+.gs-thumb:hover .im,
+.gs-thumb.on .im {
+  outline: 1px solid var(--rule);
+  outline-offset: -1px;
+}
+.gs-tip {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}

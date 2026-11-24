@@ -1,0 +1,229 @@
+/* ---- Configuration ---- */
+.sheet.wide {
+  width: min(1360px, 100%);
+  height: calc(100vh - 32px);
+  max-height: none;
+  overflow: hidden;
+}
+.cfg-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+.cfg-tabs button {
+  border: 0;
+  background: none;
+  padding: 12px 12px 11px;
+  font-size: 13.5px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.cfg-tabs button[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+  font-weight: 500;
+}
+.cfg-pane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cfg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.cfg-bar .input {
+  height: 32px;
+  width: auto;
+}
+.cfg-bar .search {
+  flex: 1;
+  min-width: 180px;
+  max-width: 320px;
+}
+.cfg-bar .search .input {
+  width: 100%;
+}
+.cfg-bar .btn {
+  height: 32px;
+  font-size: 12.5px;
+}
+.cfg-bar .sp {
+  flex: 1;
+}
+.cfg-bar .grp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.cfg-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+table.cfg {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: 1180px;
+  font-size: 13px;
+}
+table.cfg td:last-child {
+  width: 110px;
+}
+table.cfg th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--line-2);
+  white-space: nowrap;
+}
+table.cfg th.num {
+  text-align: right;
+}
+table.cfg td {
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+table.cfg tr:hover td {
+  background: var(--surface-2);
+}
+table.cfg tr.is-hidden td {
+  opacity: 0.45;
+}
+table.cfg tr.is-new td:first-child {
+  box-shadow: inset 3px 0 0 var(--sel);
+}
+table.cfg input,
+table.cfg select {
+  width: 100%;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  padding: 0 7px;
+  font-size: 13px;
+  color: var(--ink);
+}
+table.cfg input:hover,
+table.cfg select:hover {
+  border-color: var(--line-2);
+}
+table.cfg input:focus,
+table.cfg select:focus {
+  border-color: var(--sel);
+  background: var(--surface);
+  outline: none;
+}
+table.cfg input.num {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+table.cfg input.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+table.cfg .th-img {
+  width: 48px;
+}
+.cfg-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 7px;
+  object-fit: contain;
+  display: block;
+  background-color: var(--thumb);
+  background-image: conic-gradient(var(--thumb-2) 25%, transparent 0 50%, var(--thumb-2) 0 75%, transparent 0);
+  background-size: 8px 8px;
+}
+.cfg-kind {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 7px;
+  white-space: nowrap;
+}
+.cfg-acts {
+  display: flex;
+  gap: 2px;
+  justify-content: flex-end;
+}
+.cfg-acts .icon-btn {
+  width: 30px;
+  height: 30px;
+}
+.cfg-acts .confirm {
+  width: auto;
+  padding: 0 8px;
+  font-size: 11.5px;
+  color: #fff;
+  background: var(--danger);
+  border-radius: 7px;
+}
+.cfg-empty {
+  padding: 40px 22px;
+  color: var(--muted);
+  text-align: center;
+}
+.cfg-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.cfg-foot .sp {
+  flex: 1;
+}
+.shop-form {
+  padding: 22px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  max-width: 880px;
+  overflow: auto;
+}
+.shop-form .full {
+  grid-column: 1/-1;
+}
+.shop-form h3 {
+  grid-column: 1/-1;
+  margin: 8px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dot.dirty {
+  background: var(--sel);
+}
+.btn .dot {
+  flex: none;
+}
+@media (max-width: 860px) {
+  .shop-form {
+    grid-template-columns: 1fr;
+  }
+}

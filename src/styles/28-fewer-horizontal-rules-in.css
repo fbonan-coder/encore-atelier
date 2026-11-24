@@ -1,0 +1,138 @@
+/* ---- fewer horizontal rules in the windows ---- */
+.sheet-head {
+  border-bottom: 0 !important;
+  padding-bottom: 10px;
+}
+.q {
+  border-top: 0 !important;
+  padding: 10px 0 16px;
+}
+.q + .q {
+  margin-top: 2px;
+}
+.gd {
+  border-color: var(--line-2) !important;
+}
+.ana-foot {
+  border-top: 0;
+}
+.fiche-body,
+.ana-body {
+  padding-top: 8px;
+}
+
+/* ---- characteristics: quiet labels, values stand out ---- */
+.gd-g {
+  padding: 14px 14px 4px;
+  border-top: 1px solid var(--line);
+}
+.gd-g:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+.gd-g h5 {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 17px;
+  color: var(--ink);
+}
+.gd-g .gd-compo,
+.gd-g .gd-grid {
+  padding: 0 0 10px;
+}
+.gd .gd-l {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.gd .input,
+.gd select.input {
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-2);
+  padding-top: 2px;
+  padding-bottom: 6px;
+}
+.gd .input:focus,
+.gd select.input:focus {
+  border-bottom: 1px solid var(--ink);
+}
+.gd select.input:has(option[value='']:checked) {
+  color: var(--muted);
+  font-weight: 400;
+}
+.gd .input::placeholder {
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
+  font-weight: 400;
+}
+.gd textarea.input {
+  font-weight: 400;
+}
+.gd-grid {
+  gap: 10px 18px;
+}
+.gd-pills button {
+  color: var(--muted);
+}
+.gd-pills button[aria-pressed='true'] {
+  color: var(--on-ink);
+}
+.gd-row .pct {
+  color: var(--muted);
+}
+
+/* ---- photo clean-up ---- */
+.ana-clean {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ana-clean.busy::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 8px;
+  border: 2px solid var(--line-2);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: anaSpin 0.8s linear infinite;
+  vertical-align: -1px;
+}
+.ana-clean.busy {
+  display: block;
+}
+.ana-clean.warn {
+  color: #8a5300;
+  display: block;
+}
+.seg-ana {
+  display: flex;
+  border: 1px solid var(--rule, var(--ink));
+}
+.seg-ana button {
+  flex: 1;
+  height: 32px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.seg-ana button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.ana-cleanbtn {
+  align-self: flex-start;
+  font-size: 12.5px;
+}

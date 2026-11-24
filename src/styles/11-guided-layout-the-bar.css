@@ -1,0 +1,135 @@
+/* guided layout: the bar takes the top of the canvas, the garment picker goes away */
+body.guided .canvas {
+  padding-top: calc(var(--gbh, 56px) + 70px);
+}
+body.guided .canvas-top {
+  top: calc(var(--gbh, 56px) + 22px);
+}
+body.guided .toast {
+  top: auto;
+  bottom: 120px;
+}
+body.guided .gwrap,
+body.guided #folderChip,
+body.guided #empty,
+body.guided .topbar .steps,
+body.guided #btnGuide,
+body.guided #btnGuideSep {
+  display: none !important;
+}
+body.guided .toolbar > :not(#btnGuide):not(#btnGuideSep) {
+  display: none !important;
+}
+body.guided:not(.g-decorate) .panel {
+  opacity: 0.35;
+  pointer-events: none;
+  filter: grayscale(0.4);
+  transition: opacity 0.2s;
+}
+body.guided.g-decorate .panel.right {
+  box-shadow: inset 3px 0 0 var(--sel);
+}
+/* step 1 */
+.guide-start {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 120px 20px 24px;
+  background: color-mix(in srgb, var(--canvas) 82%, transparent);
+  backdrop-filter: blur(4px);
+  overflow: auto;
+}
+.gs-card {
+  width: min(560px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.gs-kicker {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.gs-card h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1.05;
+}
+.gs-card p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.gs-main {
+  justify-content: center;
+  height: 48px;
+  font-size: 15px;
+  cursor: pointer;
+  gap: 10px;
+}
+.gs-sec:empty {
+  display: none;
+}
+.gs-sec h3 {
+  margin: 4px 0 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.gs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  max-height: 260px;
+  overflow: auto;
+}
+.gs-thumb {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.gs-thumb:hover,
+.gs-thumb.on {
+  border-color: var(--ink);
+}
+.gs-thumb .im {
+  aspect-ratio: 3/4;
+  border-radius: 7px;
+  background: var(--surface-2);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.gs-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gs-thumb .nm {
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gs-note {
+  font-size: 12.5px;
+  color: var(--muted) !important;
+}
