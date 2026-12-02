@@ -1,0 +1,4 @@
+project_id = "blqouvlhhrhpsyuqrgjw"
+
+[functions.openai]
+verify_jwt = true

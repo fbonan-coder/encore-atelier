@@ -1,8 +1,8 @@
 // Edge Function "openai": forwards the app's OpenAI calls with the server-side key.
 // The browser never sees OPENAI_API_KEY. Only signed-in users can call it, and only these endpoints:
 //   images/edits (try-on, photo clean-up), images/generations (AI pieces), chat/completions (photo analysis).
-// Deploy:  supabase functions deploy openai
-//          supabase secrets set OPENAI_API_KEY=sk-...
+// Deploy:  via the Supabase MCP tool (deploy_edge_functions)
+// Secret:  OPENAI_API_KEY, set through the same MCP tooling
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const ALLOWED = new Set(['images/edits', 'images/generations', 'chat/completions']);

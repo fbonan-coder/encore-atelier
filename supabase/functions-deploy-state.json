@@ -1,0 +1,9 @@
+{
+  "projectId": "73385653",
+  "functions": {
+    "openai": {
+      "hasChanged": false,
+      "hash": "91c253c7eaab6b24abb915507678953f32c527bb48d8da483687ee057b144d4c"
+    }
+  }
+}
