@@ -262,7 +262,7 @@ export function tarifsFill() {
 }
 
 /* --- tabs (override) --- */
-export const CFG_TABS = ['cat', 'mat', 'tech', 'uni', 'art', 'shop'];
+export const CFG_TABS = ['cat', 'mat', 'tech', 'uni', 'art', 'ia', 'shop'];
 export function openConfig() {
   toggleSettings(false);
   select(null);

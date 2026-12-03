@@ -188,52 +188,6 @@
                 </button>
               </div>
             </div>
-            <div class="pop-sec">
-              <h3 style="display: flex; align-items: center; gap: 8px">
-                Génération d’images <span class="dot" id="keyDot"></span>
-              </h3>
-              <p class="local-only">La clé reste dans votre navigateur et n’est envoyée qu’à OpenAI.</p>
-              <p class="remote-only">La clé OpenAI est gardée sur le serveur.</p>
-              <label class="lbl local-only"
-                >Clé API OpenAI<input
-                  class="input mono"
-                  type="password"
-                  id="key"
-                  placeholder="sk-…"
-                  autocomplete="off"
-                  spellcheck="false"
-              /></label>
-              <label class="check local-only"
-                ><input type="checkbox" id="remember" /> Mémoriser sur cet ordinateur</label
-              >
-              <label class="lbl"
-                >Modèle<input
-                  class="input mono"
-                  type="text"
-                  id="model"
-                  list="models"
-                  value="gpt-image-2"
-                  spellcheck="false"
-              /></label>
-              <label class="lbl"
-                >Modèle d’analyse des photos<input
-                  class="input mono"
-                  type="text"
-                  id="visionModelIn"
-                  value="gpt-4.1-mini"
-                  spellcheck="false"
-              /></label>
-              <label class="check"
-                ><input type="checkbox" id="cleanPhotosIn" checked /> Mettre au propre les nouvelles photos (fond blanc,
-                vêtement déplié)</label
-              >
-              <datalist id="models">
-                <option value="gpt-image-2.5-sunburst">Qualité et retouches précises</option>
-                <option value="gpt-image-2.5-flare">Rapide</option>
-                <option value="gpt-image-2"></option>
-                <option value="gpt-image-1.5"></option>
-              </datalist>
-            </div>
             <div class="pop-sec remote-only">
               <h3>Compte</h3>
               <p class="account-line" id="accountLine"></p>
@@ -679,6 +633,7 @@
           <button type="button" role="tab" aria-selected="false" data-tab="tech">Techniques</button>
           <button type="button" role="tab" aria-selected="false" data-tab="uni">Univers et règles</button>
           <button type="button" role="tab" aria-selected="false" data-tab="art">Artisans</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="ia">Génération d’images</button>
           <button type="button" role="tab" aria-selected="false" data-tab="shop">Boutique et tarifs</button>
         </div>
 
@@ -841,6 +796,54 @@
               <thead id="artHead"></thead>
               <tbody id="artRows"></tbody>
             </table>
+          </div>
+        </div>
+        <div class="cfg-pane" id="tab-ia" hidden>
+          <div class="shop-form">
+            <h3 style="display: flex; align-items: center; gap: 8px">
+              Génération d’images <span class="dot" id="keyDot"></span>
+            </h3>
+            <p class="local-only">La clé reste dans votre navigateur et n’est envoyée qu’à OpenAI.</p>
+            <p class="remote-only">La clé OpenAI est gardée sur le serveur.</p>
+            <label class="lbl local-only"
+              >Clé API OpenAI<input
+                class="input mono"
+                type="password"
+                id="key"
+                placeholder="sk-…"
+                autocomplete="off"
+                spellcheck="false"
+            /></label>
+            <label class="check local-only"
+              ><input type="checkbox" id="remember" /> Mémoriser sur cet ordinateur</label
+            >
+            <label class="lbl"
+              >Modèle<input
+                class="input mono"
+                type="text"
+                id="model"
+                list="models"
+                value="gpt-image-2"
+                spellcheck="false"
+            /></label>
+            <label class="lbl"
+              >Modèle d’analyse des photos<input
+                class="input mono"
+                type="text"
+                id="visionModelIn"
+                value="gpt-4.1-mini"
+                spellcheck="false"
+            /></label>
+            <label class="check"
+              ><input type="checkbox" id="cleanPhotosIn" checked /> Mettre au propre les nouvelles photos (fond blanc,
+              vêtement déplié)</label
+            >
+            <datalist id="models">
+              <option value="gpt-image-2.5-sunburst">Qualité et retouches précises</option>
+              <option value="gpt-image-2.5-flare">Rapide</option>
+              <option value="gpt-image-2"></option>
+              <option value="gpt-image-1.5"></option>
+            </datalist>
           </div>
         </div>
         <div class="cfg-pane" id="tab-shop" hidden>

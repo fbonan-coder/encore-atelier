@@ -6,12 +6,16 @@ import { toast } from '../ui/toast.js';
 /* ---------- Settings / key ---------- */
 export const keyEl = $('#key'),
   rem = $('#remember'),
-  modelEl = $('#model');
+  modelEl = $('#model'),
+  visionModelEl = $('#visionModelIn'),
+  cleanPhotosEl = $('#cleanPhotosIn');
 export function persist() {
   try {
     if (rem.checked) localStorage.setItem('encore.key', keyEl.value.trim());
     else localStorage.removeItem('encore.key');
     localStorage.setItem('encore.model', modelEl.value.trim());
+    localStorage.setItem('encore.visionModel', visionModelEl.value.trim());
+    localStorage.setItem('encore.cleanPhotos', cleanPhotosEl.checked ? '1' : '0');
   } catch (e) {}
   keyState();
 }
@@ -32,11 +36,13 @@ export function toggleSettings(open) {
   const s = $('#settings');
   s.hidden = !open;
   $('#btnSettings').setAttribute('aria-expanded', open);
-  if (open) setTimeout(() => keyEl.focus(), 0);
+  if (open) setTimeout(() => $('#btnSignOut')?.focus(), 0);
 }
 export function needKey() {
   if (key()) return false;
-  toggleSettings(true);
+  const admin = $('#btnConfig');
+  if (admin) admin.click();
+  else toggleSettings(true);
   toast('Renseignez votre clé OpenAI pour lancer la génération.');
   return true;
 }
@@ -84,6 +90,10 @@ export function init() {
     }
     const m = localStorage.getItem('encore.model');
     if (m) modelEl.value = m;
+    const vm = localStorage.getItem('encore.visionModel');
+    if (vm) visionModelEl.value = vm;
+    const clean = localStorage.getItem('encore.cleanPhotos');
+    if (clean !== null) cleanPhotosEl.checked = clean !== '0';
   } catch (e) {}
   keyEl.addEventListener('input', keyState);
   keyEl.addEventListener('change', persist);
@@ -92,6 +102,8 @@ export function init() {
     modelEl.value = normModel(modelEl.value);
     persist();
   });
+  visionModelEl.addEventListener('change', persist);
+  cleanPhotosEl.addEventListener('change', persist);
   $('#btnSettings').addEventListener('click', e => {
     e.stopPropagation();
     toggleSettings($('#settings').hidden);
