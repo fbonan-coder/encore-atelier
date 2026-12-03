@@ -353,10 +353,11 @@ export function init() {
         if (!state.cur) showGarment(d);
       } else state.lib[c].push(d);
     }
-    $('#cfgFilter').value = 'new';
+    $('#cfgFilter').value = 'all';
     $('#cfgQ').value = '';
     markDirty();
     cfgRender();
+    $('#cfgRows tr.is-new')?.scrollIntoView({ block: 'nearest' });
     refreshLibraryUI();
     toast(
       `${fs.length} image${fs.length > 1 ? 's' : ''} ajoutée${fs.length > 1 ? 's' : ''} : complétez les noms et les prix.`,
