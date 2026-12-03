@@ -5,7 +5,7 @@ import { closeAllModals, esc, openModal } from '../commerce/documents.js';
 import { canvas, stage } from '../core/dom.js';
 import { $, clamp } from '../core/utils.js';
 import { fiche, supportOf } from '../domain/fiche.js';
-import { DAMAGE_FR, L, ZONE_FR, designDefaults, dn, newKey, techById } from '../domain/referentiel.js';
+import { DAMAGE_FR, L, ZONE_FR, designDefaults, dn, newKey, techById, unisOf } from '../domain/referentiel.js';
 import { damageCovered } from '../domain/rules.js';
 import { sync } from '../editor/dock.js';
 import { endMaskEdit } from '../editor/mask.js';
@@ -135,7 +135,7 @@ export function suggestFor(dm, g) {
     ci = calInfo(g);
   const needPx = Math.max(dm.rx * 2 * g.w, dm.ry * 2 * g.h) * 1.25,
     needCm = ci ? needPx * ci.s : null;
-  const unis = new Set(g.pieces.flatMap(p => p.def.info?.univers || []));
+  const unis = new Set(g.pieces.flatMap(p => unisOf(p.def)));
   const out = [];
   for (const d of [...state.lib.parts, ...state.lib.pins]) {
     if (d.hidden) continue;
@@ -147,7 +147,7 @@ export function suggestFor(dm, g) {
     if (sup && !t.supports.includes(sup)) continue;
     if (i.zones?.length && !i.zones.includes(dm.zone || 'plat')) continue;
     if (needCm && i.largeur && i.largeur * 1.5 < needCm) continue;
-    const same = (i.univers || []).some(u => unis.has(u));
+    const same = unisOf(d).some(u => unis.has(u));
     out.push({
       d,
       t,

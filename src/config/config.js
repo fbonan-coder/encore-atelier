@@ -272,6 +272,17 @@ export function init() {
       toast(`« ${d.name} » supprimé du catalogue.`);
     }
   });
+  $('#bulkField').addEventListener('change', () => {
+    const u = ['uniAdd', 'uniDel'].includes($('#bulkField').value);
+    $('#bulkUni').hidden = !u;
+    $('#bulkVal').hidden = u;
+    $('#bulkBtn').textContent = 'Appliquer';
+    delete $('#bulkBtn').dataset.armed;
+  });
+  $('#bulkUni').addEventListener('change', () => {
+    $('#bulkBtn').textContent = 'Appliquer';
+    delete $('#bulkBtn').dataset.armed;
+  });
   $('#cfgQ').addEventListener('input', cfgRender);
   $('#cfgFilter').addEventListener('change', cfgRender);
 
@@ -285,7 +296,12 @@ export function init() {
       toast('Aucune ligne affichée.');
       return;
     }
-    if (f !== 'group' && f !== 'description' && v !== '' && parseNum(v) == null) {
+    const uni = f === 'uniAdd' || f === 'uniDel' ? $('#bulkUni').value : null;
+    if (uni !== null && !state.REF.univers.some(u => u.id === uni)) {
+      toast('Créez d’abord un univers dans l’onglet Univers et règles.');
+      return;
+    }
+    if (uni === null && f !== 'group' && f !== 'description' && v !== '' && parseNum(v) == null) {
       toast('Indiquez un nombre, par exemple 12,50.');
       return;
     }
@@ -303,6 +319,15 @@ export function init() {
           i.prix = Math.round(i.prix * (1 + p / 100) * 100) / 100;
           n++;
         }
+      } else if (uni !== null) {
+        if (d.cat === 'garments') continue;
+        const i = info(d);
+        const arr = Array.isArray(i.univers) ? i.univers : [];
+        const has = arr.includes(uni);
+        if (f === 'uniAdd' && !has) i.univers = [...arr, uni];
+        else if (f === 'uniDel' && has) i.univers = arr.filter(x => x !== uni);
+        else continue;
+        n++;
       } else if (f === 'group' && d.cat === 'garments') continue;
       else if (setField(d, f, v)) n++;
     }

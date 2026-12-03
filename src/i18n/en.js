@@ -397,6 +397,12 @@ export const EN = {
   'Temps de référence = temps fixe + contour + surface + temps des matières, × coefficients de support et de zone. Valeurs issues des fiches signées par les artisans.':
     'Reference time = fixed time + outline + area + material time, × support and zone coefficients. Values come from the sheets signed by the artisans.',
   'Ajouter un univers': 'Add a universe',
+  'Ajouter l’univers': 'Add universe',
+  'Retirer l’univers': 'Remove universe',
+  'Créez d’abord un univers dans l’onglet Univers et règles.': 'First create a universe in the Universes and rules tab.',
+  'Aucun univers : créez-en dans l’onglet Univers et règles': 'No universe: create one in the Universes and rules tab',
+  'Les univers sont des styles (filtre de l’atelier, parcours guidé, règles de mélange). Les sections ne servent qu’à ranger les pièces dans le panneau. Assignez les univers dans l’onglet Bibliothèque, pièce par pièce ou avec « Modifier les lignes affichées ».':
+    'Universes are styles (atelier filter, guided path, mixing rules). Sections only arrange pieces in the panel. Assign universes in the Library tab, piece by piece or with “Edit the displayed rows”.',
   'Autoriser le mélange d’univers sur une même pièce': 'Allow mixing universes on the same piece',
   'Éléments max par pièce': 'Max items per piece',
   'Exclusions de goût': 'Taste exclusions',

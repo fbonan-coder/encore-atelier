@@ -184,11 +184,18 @@ export function renderUni() {
     tbody: $('#uniRows'),
     thead: $('#uniHead'),
     rows: state.REF.univers,
-    onChange: refChanged,
+    onChange: () => {
+      refChanged();
+      fillBulkUni();
+    },
     onDelete: i => {
-      state.REF.univers.splice(i, 1);
+      const [u] = state.REF.univers.splice(i, 1);
+      // the pieces lose this universe too (saved with the catalogue)
+      for (const d of [...state.lib.parts, ...state.lib.pins])
+        if (d.info?.univers?.includes(u.id)) d.info.univers = d.info.univers.filter(x => x !== u.id);
       refChanged();
       renderUni();
+      fillBulkUni();
     },
     cols: [
       { h: 'Univers', k: 'fr' },
@@ -267,6 +274,7 @@ export function openConfig() {
   toggleSettings(false);
   select(null);
   cfgRender();
+  fillBulkUni();
   shopFormFill();
   tarifsFill();
   openModal('#configModal');
@@ -282,6 +290,16 @@ export function refreshLibraryUI() {
   refreshCounts();
   renderStrip();
   sync();
+}
+/* universe picker of the bulk edit (shown when the field is « Univers ») */
+export function fillBulkUni() {
+  const s = $('#bulkUni');
+  if (!s) return;
+  const v = s.value;
+  s.innerHTML = state.REF.univers.length
+    ? state.REF.univers.map(u => `<option value="${u.id}">${esc(L(u))}</option>`).join('')
+    : '<option value="">Aucun univers : créez-en dans l’onglet Univers et règles</option>';
+  if (state.REF.univers.some(u => u.id === v)) s.value = v;
 }
 export function fillUniFilter() {
   const s = $('#uniFilter');
@@ -335,6 +353,10 @@ export function init() {
     state.REF.univers.push({ id: newKey('u'), fr: 'Nouvel univers', en: '', codes: '' });
     refChanged();
     renderUni();
+    fillBulkUni();
+    const inp = $('#uniRows tr:last-child input[data-k="fr"]');
+    inp?.focus();
+    inp?.select();
   });
   $('#ruleAdd').addEventListener('click', () => {
     state.REF.rules.push({ type: 'couleurs', a: 'rouge', b: 'rose', msg: '' });
@@ -448,7 +470,9 @@ export function init() {
         const p = $('#tab-' + k);
         if (p) p.hidden = k !== t.dataset.tab;
       });
-      ({ mat: renderMat, tech: renderTech, uni: renderUni, art: renderArt, shop: tarifsFill })[t.dataset.tab]?.();
+      ({ cat: cfgRender, mat: renderMat, tech: renderTech, uni: renderUni, art: renderArt, shop: tarifsFill })[
+        t.dataset.tab
+      ]?.();
     }),
   );
   $('#uniFilter').addEventListener('change', () => applyFilter());

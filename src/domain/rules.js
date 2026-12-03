@@ -2,7 +2,7 @@ import { state } from '../core/state.js';
 import { isClient } from '../commerce/catalogue.js';
 import { estimate } from './estimate.js';
 import { GTYPE_FR, fiche, supportOf } from './fiche.js';
-import { COLOR_FR, DAMAGE_FR, L, SUPPORTS, SUPPORT_FR, ZONE_FR, dn, techById, uniById } from './referentiel.js';
+import { COLOR_FR, DAMAGE_FR, L, SUPPORTS, SUPPORT_FR, ZONE_FR, dn, techById, uniById, unisOf } from './referentiel.js';
 
 /* ---------- rules & checks ---------- */
 export function pieceCorners(p, g) {
@@ -57,7 +57,7 @@ export function checkProject(g, { client = isClient() } = {}) {
     if (t && !sup && t.supports.length < SUPPORTS.length)
       add('warn', `Faisabilité de ${nm} à confirmer : matière de la pièce inconnue.`, [p.id]);
     if (i.stock != null && i.stock <= 0) add('block', `${nm} est épuisé.`, [p.id]);
-    (i.univers || []).forEach(u => unis.add(u));
+    unisOf(p.def).forEach(u => unis.add(u));
     if (p.off) add('warn', `${nm} est posé hors du vêtement.`, [p.id]);
   }
   for (const e of estimate(g).items) e.issues.forEach(x => add(x.level, x.msg, [e.p.id]));

@@ -683,10 +683,13 @@
                 <option value="largeur">Largeur (cm)</option>
                 <option value="stock">Stock</option>
                 <option value="group">Section</option>
+                <option value="uniAdd">Ajouter l’univers</option>
+                <option value="uniDel">Retirer l’univers</option>
                 <option value="description">Description</option>
                 <option value="pct">Prix +/− %</option>
               </select>
               <input class="input" id="bulkVal" placeholder="Valeur" style="width: 90px" />
+              <select class="input" id="bulkUni" aria-label="Univers" hidden></select>
               <button class="btn" id="bulkBtn" type="button">Appliquer</button>
             </span>
           </div>
@@ -757,6 +760,10 @@
         <div class="cfg-pane" id="tab-uni" hidden>
           <div class="cfg-bar">
             <button class="btn" id="uniAdd" type="button">Ajouter un univers</button
+            ><span class="hint" style="font-size: 12px; color: var(--muted)"
+              >Les univers sont des styles (filtre de l’atelier, parcours guidé, règles de mélange). Les sections ne
+              servent qu’à ranger les pièces dans le panneau. Assignez les univers dans l’onglet Bibliothèque, pièce par
+              pièce ou avec « Modifier les lignes affichées ».</span
             ><label class="check"
               ><input type="checkbox" id="mixUni" /> Autoriser le mélange d’univers sur une même pièce</label
             ><label class="check"

@@ -2,7 +2,7 @@ import { state } from '../core/state.js';
 import { AI_GROUP } from '../ai/ai-library.js';
 import { info } from '../config/config.js';
 import { loadImg } from '../core/dom.js';
-import { norm, slug } from '../core/utils.js';
+import { norm } from '../core/utils.js';
 import { maskAt } from '../editor/mask.js';
 import { toast } from '../ui/toast.js';
 import { isStaff, settings } from '../services/backend.js';
@@ -291,22 +291,18 @@ export function designDefaults(d) {
   }
   if (i.valide === undefined) i.valide = !d.ai; // added by the atelier in the admin: offered to clients unless unticked
   if (!Array.isArray(i.univers)) {
+    // a new piece joins the universe named like its section, if the atelier created one (never creates it)
     const top = (d.group || '').split(' / ')[0].trim();
-    i.univers = top && top !== AI_GROUP ? [ensureUnivers(top).id] : [];
+    const u = top && top !== AI_GROUP ? uniByName(top) : null;
+    i.univers = u ? [u.id] : [];
   }
   if (!Array.isArray(i.zones)) i.zones = [];
   if (!Array.isArray(i.compo)) i.compo = [];
   if (!i.couleur && d.src) colorOf(d);
 }
-export function ensureUnivers(name) {
-  let u = state.REF.univers.find(x => norm(x.fr) === norm(name));
-  if (!u) {
-    u = { id: 'u-' + slug(name), fr: name, en: name, codes: '' };
-    state.REF.univers.push(u);
-    saveRef();
-  }
-  return u;
-}
+export const uniByName = name => state.REF.univers.find(x => norm(x.fr) === norm(name) || norm(x.en || '') === norm(name));
+/* universes of a design that still exist (a deleted universe never counts) */
+export const unisOf = d => (d?.info?.univers || []).filter(id => uniById(id));
 export function applyDesignDefaults() {
   [...state.lib.parts, ...state.lib.pins].forEach(designDefaults);
 }
