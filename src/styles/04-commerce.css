@@ -342,9 +342,6 @@ body.client .client-only {
 body.client .staff {
   display: none !important;
 }
-body.client .admin-access {
-  display: inline-flex !important;
-}
 #printArea {
   display: none;
 }
