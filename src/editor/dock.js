@@ -93,6 +93,15 @@ export function init() {
     place(state.sel);
     sync();
   });
+  /* phone: bigger / smaller buttons instead of the slider */
+  const step = k => {
+    if (!state.sel) return;
+    state.sel.w = clamp(state.sel.w * k, 0.02, 0.8);
+    place(state.sel);
+    sync();
+  };
+  $('#mSizeDn').addEventListener('click', () => step(1 / 1.15));
+  $('#mSizeUp').addEventListener('click', () => step(1.15));
   $('#btnFront').addEventListener('click', () => {
     if (state.sel) {
       state.sel.z = ++state.zTop;

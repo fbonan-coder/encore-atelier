@@ -30,11 +30,15 @@ Avec Supabase, `backend.role` vaut `staff` (atelier) ou `client`. `isClient()` (
 
 ## Parcours guidé
 
-`src/guide/guide.js` enchaîne des fonctions existantes (Mon dressing, accidents, suggestions, filtre d’univers, projet) en cinq étapes : votre pièce, votre envie, réparation, personnalisation, proposition. Il est actif par défaut ; « Mode libre » rend tous les outils de l’atelier et le choix est mémorisé (`prefs` clé `guided`). Le code du parcours ne lit l’application qu’à travers l’adaptateur passé à `createGuide()`. `guideSync()` est appelé par `v1Sync()` pour mettre à jour la barre d’étapes.
+`src/guide/guide.js` enchaîne des fonctions existantes (Mon dressing, accidents, suggestions, filtre d’univers, projet) en cinq étapes : votre pièce, votre envie, réparation, personnalisation, proposition. À l’étape Personnalisation, le client choisit d’abord la technique (broderie de texte, motif brodé, patch, broche) ; l’univers n’est plus qu’un filtre facultatif. Il est actif par défaut ; « Mode libre » rend tous les outils de l’atelier et le choix est mémorisé (`prefs` clé `guided`). Le code du parcours ne lit l’application qu’à travers l’adaptateur passé à `createGuide()`. `guideSync()` est appelé par `v1Sync()` pour mettre à jour la barre d’étapes.
 
-## Broderie texte
+## Emplacements
 
-`src/embroidery/embroidery.js` ajoute un élément d’un nouveau genre : un texte brodé. Le texte est dessiné au passé plat sur un canvas puis posé comme une pièce ordinaire (`cat: 'parts'`, technique `broderie`). Ses réglages (texte, police, hauteur des majuscules en cm, fil DMC, emplacement) sont dans `def.info.txt` : un montage rouvert garde la broderie modifiable. La hauteur en cm utilise l’étalonnage du vêtement, ou une estimation (vêtement d’environ 65 cm) s’il n’est pas étalonné. Chaque texte brodé ajoute un point « à vérifier » au contrôle : Encore relit le texte avant la réalisation. Les polices Dancing Script et Graduate viennent de Google Fonts ; Arial, Times New Roman et Courier New sont celles du système.
+`src/domain/emplacements.js` gère les emplacements nommés (Poitrine gauche, Manche droite, Col, Boutonnière, Poches, Jambes, Dos…), définis dans *Administration → Emplacements* (`state.REF.emplacements`) : type de vêtement (hauts, bas, tous), face (devant, dos), position en % de la boîte du vêtement, surface (zone de prix et zones autorisées) et exécution de la broderie (main ou machine). L’emplacement d’une pièce est déduit de sa position (`spotOf` : le plus proche, s’il est assez près) ; `zoneOf` en tire la surface, `execOf` la broderie à la main ou à la machine (temps × `coefMain`, délai + `delaiMain`). Le dos n’est proposé que si la photo montre aussi le dos. Toucher une pièce de la bibliothèque la pose sur le premier emplacement libre autorisé (`freeSpot`).
+
+## Broderie texte et motifs
+
+`src/embroidery/embroidery.js` ajoute deux genres d’éléments brodés. **Motif** : une pièce du catalogue dont la technique est « Broderie » (elle n’apparaît alors plus dans l’onglet Pièces), teintée dans un fil Encore ou gardée dans ses couleurs, à une largeur en cm ; réglages dans `def.info.motif`. Les fils proposés viennent de *Administration → Broderie* (`state.REF.fils`, par technique) ; les mots et symboles interdits (`settings.motsInterdits`, `forbiddenIn`) bloquent l’ajout d’un texte et sont aussi contrôlés dans `rules.js`. **Texte** : un texte brodé. Le texte est dessiné au passé plat sur un canvas puis posé comme une pièce ordinaire (`cat: 'parts'`, technique `broderie`). Ses réglages (texte, police, hauteur des majuscules en cm, fil DMC, emplacement) sont dans `def.info.txt` : un montage rouvert garde la broderie modifiable. La hauteur en cm utilise l’étalonnage du vêtement, ou une estimation (vêtement d’environ 65 cm) s’il n’est pas étalonné. Chaque texte brodé ajoute un point « à vérifier » au contrôle : Encore relit le texte avant la réalisation. Les polices Dancing Script et Graduate viennent de Google Fonts ; Arial, Times New Roman et Courier New sont celles du système.
 
 ## Direction artistique
 
@@ -54,3 +58,7 @@ Pour un nouveau texte : écrivez-le en français, puis ajoutez sa traduction dan
 
 - **Montage** `.encore.json` : `{ app:'encore-atelier', version:2, garment:{…, src, mask, fiche, photos, damages}, images:[…], pieces:[{img, x, y, w, r, z, zone, var, repairs}], view, shop }`. Les images sont en data URL.
 - **Sauvegarde** `encore-config.json` (Administration → Exporter / Importer) : `{ app:'encore-config', version:2, shop, ref, items:[{ id, cat, group, name, reference, prix, …, image }] }`.
+
+## Téléphone
+
+`src/styles/30-mobile.css` (jusqu’à 760 px) simplifie l’atelier : outils masqués pendant le parcours guidé, vêtement à la largeur de l’écran, et barre fixe en bas pour l’élément sélectionné (emplacement, plus petit / plus grand, retirer). Au doigt, on ne glisse plus les pièces : on les touche, elles se posent sur un emplacement et le vêtement revient à l’écran (`addAtSpot` dans `library/palettes.js`).

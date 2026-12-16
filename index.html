@@ -337,7 +337,15 @@
                 >Rotation<input type="range" id="rot" min="-180" max="180" step="1" /><output id="rotOut"></output
               ></label>
               <label class="ctl"
-                >Zone
+                >Emplacement
+                <select class="zsel" id="spotSel"></select
+              ></label>
+              <span class="m-size" role="group" aria-label="Taille"
+                ><button type="button" class="icon-btn" id="mSizeDn" aria-label="Plus petit">−</button
+                ><button type="button" class="icon-btn" id="mSizeUp" aria-label="Plus grand">+</button></span
+              >
+              <label class="ctl" id="zoneCtl" hidden
+                >Surface
                 <select class="zsel" id="zoneSel"></select
               ></label>
               <span class="div"></span>
@@ -632,6 +640,8 @@
           <button type="button" role="tab" aria-selected="false" data-tab="mat">Matières</button>
           <button type="button" role="tab" aria-selected="false" data-tab="tech">Techniques</button>
           <button type="button" role="tab" aria-selected="false" data-tab="uni">Univers et règles</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="emp">Emplacements</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="brd">Broderie</button>
           <button type="button" role="tab" aria-selected="false" data-tab="art">Artisans</button>
           <button type="button" role="tab" aria-selected="false" data-tab="ia">Génération d’images</button>
           <button type="button" role="tab" aria-selected="false" data-tab="shop">Boutique et tarifs</button>
@@ -789,6 +799,48 @@
               <thead id="ruleHead"></thead>
               <tbody id="ruleRows"></tbody>
             </table>
+          </div>
+        </div>
+        <div class="cfg-pane" id="tab-emp" hidden>
+          <div class="cfg-bar">
+            <button class="btn" id="empAdd" type="button">Ajouter un emplacement</button
+            ><span class="hint" style="font-size: 12px; color: var(--muted)"
+              >Les emplacements proposés selon le vêtement. La position est en % du vêtement vu de face (0 = gauche de la
+              photo, 100 = droite). La surface sert au prix et aux zones autorisées ; l’exécution décide de la broderie à la
+              main ou à la machine.</span
+            >
+          </div>
+          <div class="cfg-wrap">
+            <table class="cfg small">
+              <thead id="empHead"></thead>
+              <tbody id="empRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="cfg-pane" id="tab-brd" hidden>
+          <div class="cfg-bar">
+            <button class="btn" id="filAdd" type="button">Ajouter un fil</button
+            ><span class="hint" style="font-size: 12px; color: var(--muted)"
+              >Les couleurs Encore proposées aux clients, par technique.</span
+            ><label class="check"
+              >Broderie à la main : temps × <input class="input" id="coefMain" style="width: 60px; height: 30px" /></label
+            ><label class="check"
+              >délai + <input class="input" id="delaiMain" style="width: 50px; height: 30px" /> j</label
+            >
+          </div>
+          <div class="cfg-wrap" style="flex: none; max-height: 45%">
+            <table class="cfg small">
+              <thead id="filHead"></thead>
+              <tbody id="filRows"></tbody>
+            </table>
+          </div>
+          <div class="cfg-bar" style="border-top: 1px solid var(--line); align-items: flex-start; flex-direction: column">
+            <label for="motsInterdits"><b style="font-size: 13px">Mots et symboles interdits</b></label>
+            <span class="hint" style="font-size: 12px; color: var(--muted)"
+              >Un par ligne ou séparés par des virgules. Majuscules et accents ignorés ; un mot n’est refusé que
+              s’il est écrit en entier. Le client ne peut pas ajouter un texte qui en contient un.</span
+            >
+            <textarea class="input" id="motsInterdits" rows="4" style="width: 100%; max-width: 640px"></textarea>
           </div>
         </div>
         <div class="cfg-pane" id="tab-art" hidden>

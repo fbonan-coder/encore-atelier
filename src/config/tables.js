@@ -12,10 +12,13 @@ import {
   L,
   STATUS_FR,
   SUPPORT_FR,
+  ZONE_FR,
   applyDesignDefaults,
   newKey,
   saveRef,
+  techById,
 } from '../domain/referentiel.js';
+import { EXEC_FR, FACE_FR, KIND_FR } from '../domain/emplacements.js';
 import { renderStrip } from '../dressing/dressing.js';
 import { sync } from '../editor/dock.js';
 import { select } from '../editor/pieces.js';
@@ -237,6 +240,66 @@ export function renderUni() {
   $('#mixUni').checked = !!state.REF.settings.mixUnivers;
   $('#maxEl').value = numFR(state.REF.settings.maxElements);
 }
+export function renderEmp() {
+  const pct = k => ({
+    h: k === 'fx' ? 'Position ←→ (%)' : 'Position ↑↓ (%)',
+    k,
+    type: 'num',
+    w: '90px',
+    get: r => Math.round((r[k] ?? 0.5) * 1000) / 10,
+    set: (r, v) => (r[k] = Math.max(0, Math.min(100, v ?? 50)) / 100),
+  });
+  editTable({
+    tbody: $('#empRows'),
+    thead: $('#empHead'),
+    rows: state.REF.emplacements,
+    onChange: refChanged,
+    onDelete: i => {
+      state.REF.emplacements.splice(i, 1);
+      refChanged();
+      renderEmp();
+    },
+    cols: [
+      { h: 'Emplacement', k: 'fr' },
+      { h: 'Nom EN', k: 'en' },
+      { h: 'Vêtements', k: 'kind', type: 'select', opts: KIND_FR, w: '170px' },
+      { h: 'Face', k: 'face', type: 'select', opts: FACE_FR, w: '90px' },
+      pct('fx'),
+      pct('fy'),
+      { h: 'Surface', k: 'zone', type: 'select', opts: ZONE_FR, w: '140px' },
+      { h: 'Broderie', k: 'broderie', type: 'select', opts: EXEC_FR, w: '130px' },
+    ],
+  });
+}
+export function renderBrd() {
+  editTable({
+    tbody: $('#filRows'),
+    thead: $('#filHead'),
+    rows: state.REF.fils,
+    onChange: refChanged,
+    onDelete: i => {
+      state.REF.fils.splice(i, 1);
+      refChanged();
+      renderBrd();
+    },
+    cols: [
+      { h: 'Référence', k: 'id', mono: true, w: '100px' },
+      { h: 'Couleur', k: 'fr' },
+      { h: 'Nom EN', k: 'en' },
+      { h: 'Teinte', k: 'hex', type: 'color', w: '60px' },
+      { h: 'Métallisé', k: 'metal', type: 'check', w: '80px' },
+      {
+        h: 'Proposé pour',
+        k: 'tech',
+        type: 'chips',
+        opts: () => Object.fromEntries(['broderie', 'sashiko', 'perlage'].map(t => [t, L(techById(t)) || t])),
+      },
+    ],
+  });
+  $('#coefMain').value = numFR(state.REF.settings.coefMain);
+  $('#delaiMain').value = numFR(state.REF.settings.delaiMain);
+  $('#motsInterdits').value = state.REF.settings.motsInterdits || '';
+}
 export function renderArt() {
   editTable({
     tbody: $('#artRows'),
@@ -269,7 +332,7 @@ export function tarifsFill() {
 }
 
 /* --- tabs (override) --- */
-export const CFG_TABS = ['cat', 'mat', 'tech', 'uni', 'art', 'ia', 'shop'];
+export const CFG_TABS = ['cat', 'mat', 'tech', 'uni', 'emp', 'brd', 'art', 'ia', 'shop'];
 export function openConfig() {
   toggleSettings(false);
   select(null);
@@ -362,6 +425,47 @@ export function init() {
     state.REF.rules.push({ type: 'couleurs', a: 'rouge', b: 'rose', msg: '' });
     refChanged();
     renderUni();
+  });
+  $('#empAdd').addEventListener('click', () => {
+    state.REF.emplacements.push({
+      id: newKey('e'),
+      fr: 'Nouvel emplacement',
+      en: '',
+      kind: 'haut',
+      face: 'devant',
+      fx: 0.5,
+      fy: 0.5,
+      zone: 'plat',
+      broderie: 'machine',
+    });
+    refChanged();
+    renderEmp();
+    const inp = $('#empRows tr:last-child input[data-k="fr"]');
+    inp?.focus();
+    inp?.select();
+  });
+  $('#filAdd').addEventListener('click', () => {
+    state.REF.fils.push({ id: 'DMC', fr: 'Nouveau fil', en: '', hex: '#777777', metal: false, tech: ['broderie'] });
+    refChanged();
+    renderBrd();
+  });
+  const numSetting = (id, min) =>
+    $('#' + id).addEventListener('change', e => {
+      const n = parseNum(e.target.value);
+      if (n == null || n < min) {
+        toast('Indiquez un nombre.');
+        e.target.value = numFR(state.REF.settings[id]);
+        return;
+      }
+      state.REF.settings[id] = n;
+      e.target.value = numFR(n);
+      refChanged();
+    });
+  numSetting('coefMain', 1);
+  numSetting('delaiMain', 0);
+  $('#motsInterdits').addEventListener('change', e => {
+    state.REF.settings.motsInterdits = e.target.value;
+    refChanged();
   });
   $('#artAdd').addEventListener('click', () => {
     state.REF.artisans.push({ id: newKey('a'), nom: 'Nouvel artisan', ville: '', techniques: [], capacite: 3 });
@@ -470,7 +574,7 @@ export function init() {
         const p = $('#tab-' + k);
         if (p) p.hidden = k !== t.dataset.tab;
       });
-      ({ cat: cfgRender, mat: renderMat, tech: renderTech, uni: renderUni, art: renderArt, shop: tarifsFill })[
+      ({ cat: cfgRender, mat: renderMat, tech: renderTech, uni: renderUni, emp: renderEmp, brd: renderBrd, art: renderArt, shop: tarifsFill })[
         t.dataset.tab
       ]?.();
     }),

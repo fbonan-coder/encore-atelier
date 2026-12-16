@@ -6,6 +6,8 @@ import { $, ICO, round5 } from '../core/utils.js';
 import { pieceEstimate } from '../domain/estimate.js';
 import { qualification } from '../domain/fiche.js';
 import { ZONES, ZONE_FR } from '../domain/referentiel.js';
+import { empAvailable, empName, empsFor, moveTo, spotOf, zoneOf } from '../domain/emplacements.js';
+import { place } from '../editor/pieces.js';
 import { checkProject } from '../domain/rules.js';
 import { sync } from '../editor/dock.js';
 import { guideSync } from '../embroidery/embroidery.js';
@@ -33,6 +35,20 @@ export function v1Sync() {
     [...z.options].forEach(o => {
       o.textContent = ZONE_FR[o.value] + (allowed.length && !allowed.includes(o.value) ? ' (non autorisée)' : '');
     });
+    /* emplacement: the named place the piece is on; the surface is chosen by hand only elsewhere */
+    const g = state.cur,
+      e = spotOf(state.sel, g);
+    $('#spotSel').innerHTML =
+      (e ? '' : '<option value="" selected>Autre emplacement</option>') +
+      empsFor(g)
+        .map(x => {
+          const ok = empAvailable(g, x),
+            bad = allowed.length && !allowed.includes(x.zone);
+          return `<option value="${esc(x.id)}"${x === e ? ' selected' : ''}${ok ? '' : ' disabled'}>${esc(empName(x))}${bad ? (state.LANG === 'en' ? ' (not allowed)' : ' (non autorisé)') : ok ? '' : state.LANG === 'en' ? ' (photo of the back needed)' : ' (photo du dos)'}</option>`;
+        })
+        .join('');
+    $('#zoneCtl').hidden = !!e;
+    state.sel.zone = zoneOf(state.sel, g);
     try {
       const e = pieceEstimate(state.sel, state.cur);
       const m = $('#selMeta');
@@ -74,6 +90,12 @@ export function renderCtlPop(issues) {
 
 export function init() {
   $('#zoneSel').innerHTML = zoneOptions('plat');
+  $('#spotSel').addEventListener('change', e => {
+    const x = empsFor(state.cur).find(v => v.id === e.target.value);
+    if (!state.sel || !x) return;
+    if (moveTo(state.sel, state.cur, x)) place(state.sel);
+    sync();
+  });
   $('#zoneSel').addEventListener('change', e => {
     if (!state.sel) return;
     state.sel.zone = e.target.value;

@@ -1,11 +1,15 @@
 import { state } from '../core/state.js';
 
-/* ================= Broderie texte =================
-   Text embroidery as a new kind of element: the client types a text, picks one of five fonts, the letter
-   height in cm, a thread from a palette of ten DMC threads, and where it goes. The text is drawn as satin
-   stitch on a canvas and placed on the garment like any other piece (move, rotate, zone, recap, project).
-   Its settings live in def.info.txt, so a saved design reopens with the embroidery still editable.
-   A = adapter giving access to the app, so the same code runs in both builds. */
+/* ================= Broderie : texte ou motif =================
+   Two kinds of embroidered elements.
+   - Text: the client types a text, picks a font, the letter height in cm, a thread and an emplacement. The text
+     is drawn as satin stitch on a canvas. Its settings live in def.info.txt.
+   - Motif: a symbol of the catalogue (pieces whose technique is « Broderie »), at a width in cm, in one of the
+     Encore threads or in its own colours. Its settings live in def.info.motif.
+   Both are then placed like any other piece. Threads (Administration → Broderie) and emplacements
+   (Administration → Emplacements) come from the referential; the emplacement decides machine or hand
+   embroidery. Forbidden words are refused before anything is drawn.
+   A = adapter giving access to the app. */
 export function createEmbroidery(A) {
   const $ = A.$;
   const FONTS = [
@@ -50,8 +54,8 @@ export function createEmbroidery(A) {
       w: 700,
     },
   ];
-  /* DMC stranded cotton references; screen colours are approximations of the real threads */
-  const THREADS = [
+  /* threads of earlier versions, still used to redraw embroideries saved with them */
+  const LEGACY = [
     { id: 'B5200', fr: 'Blanc', en: 'White', hex: '#fbfbf8' },
     { id: 'ECRU', fr: 'Écru', en: 'Ecru', hex: '#efe6d2' },
     { id: '310', fr: 'Noir', en: 'Black', hex: '#141414' },
@@ -63,21 +67,32 @@ export function createEmbroidery(A) {
     { id: '823', fr: 'Bleu marine', en: 'Navy blue', hex: '#213063' },
     { id: 'E3821', fr: 'Or métallisé', en: 'Metallic gold', hex: '#cfa63f', metal: true },
   ];
+  /* the Encore threads offered for embroidery */
+  const THREADS = () => {
+    const l = (A.REF().fils || []).filter(f => (f.tech || []).includes('broderie') && /^#[0-9a-f]{6}$/i.test(f.hex || ''));
+    return l.length ? l : LEGACY.slice(2, 3);
+  };
   const SIZES = [1, 1.5, 2, 3, 4, 6]; // letter (capital) height in cm
-  const SPOTS = [
-    { id: 'coeur', fr: 'Poitrine gauche', fx: 0.68, fy: 0.3 },
-    { id: 'droite', fr: 'Poitrine droite', fx: 0.32, fy: 0.3 },
-    { id: 'haut', fr: 'Haut du dos', fx: 0.5, fy: 0.2 },
-    { id: 'centre', fr: 'Centre', fx: 0.5, fy: 0.45 },
-    { id: 'bas', fr: 'Bas', fx: 0.5, fy: 0.82 },
-  ];
-  const MAXLEN = 30;
-  const T = { text: '', font: 'manuscrite', h: 2, thread: '310', spot: 'coeur' };
+  const MSIZES = [3, 5, 8, 12, 20]; // motif width in cm
+  /* emplacement ids of earlier versions */
+  const OLD_SPOT = { coeur: 'poitrine-g', droite: 'poitrine-d', haut: 'col', centre: 'poitrine-g', bas: 'taille' };
+  const MAXLEN = 40;
+  const T = { text: '', font: 'manuscrite', h: 2, thread: '310', spot: 'poitrine-g' };
+  const M = { of: null, thread: '310', w: 8 };
+  let MODE = 'text';
   const L = o => (A.lang() === 'en' && o.en) || o.fr;
   const font = id => FONTS.find(f => f.id === id) || FONTS[0];
-  const thread = id => THREADS.find(t => t.id === id) || THREADS[2];
+  const thread = id => THREADS().find(t => t.id === id) || LEGACY.find(t => t.id === id) || THREADS()[0];
   const isText = p => !!(p && p.def && p.def.info && p.def.info.txt);
+  const isMotif = p => !!(p && p.def && p.def.info && p.def.info.motif);
+  const isEmb = p => isText(p) || isMotif(p);
   const kOf = d => d._k || d.info?.txt?.k || 0;
+  const spotId = id => OLD_SPOT[id] || id;
+  const emps = () => (A.cur() ? A.emps(A.cur()) : []);
+  const curEmp = () => {
+    const l = emps();
+    return l.find(e => e.id === spotId(T.spot)) || l[0] || null;
+  };
   const fmtCm = n => (A.lang() === 'en' ? String(n) : String(n).replace('.', ','));
 
   /* ---------- drawing ---------- */
@@ -155,34 +170,13 @@ export function createEmbroidery(A) {
     return g && kOf(p.def) ? (p.w * g.w * cmPerPx(g).s) / kOf(p.def) : 0;
   };
 
-  /* ---------- where it goes: presets relative to the (front) garment ---------- */
-  function garmentBox(g) {
-    const m = g.mask;
-    let b = { x: 0.15, y: 0.08, w: 0.7, h: 0.84 };
-    if (m && m.alpha) {
-      let x0 = m.w,
-        y0 = m.h,
-        x1 = 0,
-        y1 = 0;
-      for (let y = 0; y < m.h; y += 2)
-        for (let x = 0; x < m.w; x += 2)
-          if (m.alpha[y * m.w + x] > 127) {
-            if (x < x0) x0 = x;
-            if (x > x1) x1 = x;
-            if (y < y0) y0 = y;
-            if (y > y1) y1 = y;
-          }
-      if (x1 > x0 && y1 > y0) b = { x: x0 / m.w, y: y0 / m.h, w: (x1 - x0) / m.w, h: (y1 - y0) / m.h };
-    }
-    if ((b.w * g.w) / (b.h * g.h) > 1.15) b.w /= 2; // front and back side by side: the front one
-    return b;
-  }
-  function spotXY(id) {
+  /* ---------- where it goes: the emplacement chosen in the panel ---------- */
+  function spotXY() {
     const g = A.cur(),
-      s = SPOTS.find(x => x.id === id) || SPOTS[0],
-      b = garmentBox(g);
-    return { x: b.x + s.fx * b.w, y: b.y + s.fy * b.h };
+      e = curEmp();
+    return (e && A.empXY(g, e)) || { x: 0.5, y: 0.4 };
   }
+  const blocked = () => (MODE === 'text' ? A.forbidden(T.text) : null);
 
   /* ---------- the element ---------- */
   function names(t) {
@@ -229,14 +223,17 @@ export function createEmbroidery(A) {
       $('#txText').focus();
       return A.toast('Écrivez le texte à broder.');
     }
+    const bad = A.forbidden(t.text);
+    if (bad) return A.toast(`« ${bad} » ne peut pas être brodé. Choisissez un autre texte.`);
     const r = await render(t);
     const def = fillDef(
       { id: 'parts-txt-' + Date.now().toString(36), cat: 'parts', group: 'Broderie texte', path: '', dw: 0.2 },
       t,
       r,
     );
-    const at = spotXY(t.spot);
-    A.addPiece(def, at.x, at.y, { w: widthFrac(g, t.h, r.k), zone: 'plat' });
+    const at = spotXY(),
+      e = curEmp();
+    A.addPiece(def, at.x, at.y, { w: widthFrac(g, t.h, r.k), zone: e?.zone || 'plat', spot: e?.id });
     if (cmPerPx(g).approx) A.toast('Vêtement non étalonné : la taille des lettres est approximative.');
   }
   let busy = null,
@@ -248,12 +245,125 @@ export function createEmbroidery(A) {
     if (!hChosen && kOf(p.def)) T.h = Math.round(heightOf(p) * 10) / 10 || T.h;
     hChosen = false;
     const t = { ...T, text: T.text.trim() };
-    if (!t.text) return;
+    if (!t.text || A.forbidden(t.text)) return;
     const run = (busy = Symbol());
     const r = await render(t);
     if (run !== busy || A.sel() !== p) return;
     fillDef(p.def, t, r);
     p.w = widthFrac(A.cur(), t.h, r.k);
+    A.refreshPiece(p);
+  }
+
+
+  /* ---------- motifs ---------- */
+  const motifs = () => A.motifs();
+  const baseOf = id => motifs().find(d => d.id === id) || A.findDef(id);
+  const loadImage = src =>
+    new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = rej;
+      im.src = src;
+    });
+  /* the motif in one thread: its shape filled with the thread, with satin stitches and a light shadow */
+  async function renderMotif(base, threadId) {
+    const im = await loadImage(base.src);
+    const ar = im.naturalWidth / Math.max(1, im.naturalHeight);
+    if (!threadId) return { src: base.src, ar };
+    const th = thread(threadId),
+      S = Math.min(1, 640 / Math.max(im.naturalWidth, im.naturalHeight)),
+      W = Math.max(8, Math.round(im.naturalWidth * S)),
+      H = Math.max(8, Math.round(im.naturalHeight * S));
+    const c = canvas(W, H),
+      x = c.getContext('2d');
+    x.drawImage(im, 0, 0, W, H);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = th.hex;
+    x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'source-atop';
+    x.save();
+    x.translate(W / 2, H / 2);
+    x.rotate(-Math.PI / 3);
+    const D = Math.hypot(W, H);
+    let k = 0;
+    for (let i = -D; i < D; i += 2.6, k++) {
+      x.fillStyle = k % 2 ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.12)';
+      x.fillRect(i, -D, 1.3, 2 * D);
+    }
+    x.restore();
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, th.metal ? 'rgba(255,248,210,0.5)' : 'rgba(255,255,255,0.16)');
+    g.addColorStop(0.55, 'rgba(255,255,255,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.18)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'source-over';
+    const o = canvas(W, H),
+      y = o.getContext('2d');
+    y.shadowColor = 'rgba(0,0,0,0.3)';
+    y.shadowBlur = Math.max(2, W * 0.012);
+    y.shadowOffsetY = Math.max(1, W * 0.006);
+    y.drawImage(c, 0, 0);
+    return { src: o.toDataURL('image/png'), ar };
+  }
+  function motifNames(base, m) {
+    const th = m.thread ? thread(m.thread) : null,
+      cm = String(m.w).replace('.', ',');
+    return {
+      name: `Motif brodé « ${base.name} »${th ? ` · DMC ${th.id} ${th.fr.toLowerCase()}` : ''} · ${cm} cm`,
+      nom_en: `Embroidered motif “${base.info?.nom_en || base.name}”${th ? ` · DMC ${th.id} ${th.en.toLowerCase()}` : ''} · ${m.w} cm`,
+    };
+  }
+  function fillMotif(def, base, m, r) {
+    const th = m.thread ? thread(m.thread) : null,
+      n = motifNames(base, m);
+    const bi = JSON.parse(JSON.stringify(base.info || {}));
+    Object.assign(def, { name: n.name, src: r.src, ar: r.ar });
+    def.info = Object.assign(def.info || {}, bi, {
+      nom_en: n.nom_en,
+      technique: 'broderie',
+      valide: true,
+      largeur: m.w,
+      couleur: th ? th.hex : bi.couleur,
+      famille: th ? A.colorFamily(th.hex) : bi.famille,
+      reference: (bi.reference || 'MOT') + (th ? '-' + th.id : ''),
+      motif: { of: base.id, name: base.name, thread: m.thread, w: m.w },
+    });
+    return def;
+  }
+  async function addMotif() {
+    const g = A.cur();
+    if (!g) return A.toast('Choisissez d’abord un vêtement.');
+    const base = M.of && baseOf(M.of);
+    if (!base) return A.toast('Choisissez un motif.');
+    const m = { ...M };
+    const r = await renderMotif(base, m.thread);
+    const def = fillMotif(
+      { id: 'parts-mot-' + Date.now().toString(36), cat: 'parts', group: 'Motifs brodés', path: '', dw: 0.15 },
+      base,
+      m,
+      r,
+    );
+    const at = spotXY(),
+      e = curEmp();
+    A.addPiece(def, at.x, at.y, { w: widthFrac(g, m.w, 1), zone: e?.zone || 'plat', spot: e?.id });
+    if (cmPerPx(g).approx) A.toast('Vêtement non étalonné : la taille du motif est approximative.');
+  }
+  let mbusy = null,
+    wChosen = false;
+  async function updateMotif() {
+    const p = A.sel();
+    if (!isMotif(p)) return;
+    const g = A.cur();
+    if (!wChosen && g) M.w = Math.round(p.w * g.w * cmPerPx(g).s * 10) / 10 || M.w;
+    wChosen = false;
+    const base = baseOf(M.of || p.def.info.motif.of);
+    if (!base) return;
+    const run = (mbusy = Symbol());
+    const r = await renderMotif(base, M.thread);
+    if (run !== mbusy || A.sel() !== p) return;
+    fillMotif(p.def, base, { ...M, of: base.id }, r);
+    p.w = widthFrac(g, M.w, 1);
     A.refreshPiece(p);
   }
 
@@ -265,21 +375,35 @@ export function createEmbroidery(A) {
     sec.innerHTML = `
       <button class="emb-head" type="button" id="embToggle" aria-expanded="false" aria-controls="embBody">
         <svg class="i" viewBox="0 0 24 24"><path d="M4 18c3-1 4-12 7-12s1 9 4 9 3-5 5-5"/><path d="M3 21h18" stroke-dasharray="2 2"/></svg>
-        <span><b>Broderie texte</b><small id="embSub">Un prénom, un mot, une date, brodés au fil</small></span>
+        <span><b>Broderie</b><small id="embSub">Un texte ou un motif, brodés au fil</small></span>
         <svg class="i chev" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></svg>
       </button>
       <div class="emb-body" id="embBody" hidden>
+        <div class="emb-mode" role="tablist" aria-label="Type de broderie">
+          <button type="button" role="tab" data-mode="text">Texte</button><button type="button" role="tab" data-mode="motif">Motif</button>
+        </div>
         <p class="emb-editing" id="embEditing" hidden>Broderie sélectionnée : vos réglages s’appliquent directement.</p>
-        <label class="emb-l" for="txText">Texte</label>
-        <input class="input" id="txText" maxlength="${MAXLEN}" placeholder="Votre texte" autocomplete="off">
-        <span class="emb-l">Police</span>
-        <div class="emb-fonts" role="radiogroup" aria-label="Police">${FONTS.map(f => `<button type="button" role="radio" data-font="${f.id}" title="${f.fr}" style="font-family:${f.css.replace(/"/g, '&quot;')};font-weight:${f.w}"><span class="pv">Aa</span><small>${f.short}</small></button>`).join('')}</div>
-        <span class="emb-l">Hauteur des lettres <small id="embH"></small></span>
-        <div class="emb-chips" role="radiogroup" aria-label="Hauteur des lettres">${SIZES.map(s => `<button type="button" role="radio" data-h="${s}">${fmtCm(s)} cm</button>`).join('')}</div>
+        <div id="embText">
+          <label class="emb-l" for="txText">Texte</label>
+          <input class="input" id="txText" maxlength="${MAXLEN}" placeholder="Votre texte" autocomplete="off">
+          <p class="emb-err" id="embErr" role="alert" hidden></p>
+          <span class="emb-l">Police</span>
+          <div class="emb-fonts" role="radiogroup" aria-label="Police">${FONTS.map(f => `<button type="button" role="radio" data-font="${f.id}" title="${f.fr}" style="font-family:${f.css.replace(/"/g, '&quot;')};font-weight:${f.w}"><span class="pv">Aa</span><small>${f.short}</small></button>`).join('')}</div>
+          <span class="emb-l">Hauteur des lettres <small id="embH"></small></span>
+          <div class="emb-chips" role="radiogroup" aria-label="Hauteur des lettres">${SIZES.map(s => `<button type="button" role="radio" data-h="${s}">${fmtCm(s)} cm</button>`).join('')}</div>
+        </div>
+        <div id="embMotif" hidden>
+          <span class="emb-l">Motif</span>
+          <div class="emb-motifs" id="embMotifs"></div>
+          <p class="emb-hint" id="embMotifNone" hidden>Aucun motif au catalogue pour l’instant.</p>
+          <span class="emb-l">Largeur <small id="embMW"></small></span>
+          <div class="emb-chips" role="radiogroup" aria-label="Largeur">${MSIZES.map(s => `<button type="button" role="radio" data-mw="${s}">${fmtCm(s)} cm</button>`).join('')}</div>
+        </div>
         <span class="emb-l">Fil <small id="embThread"></small></span>
-        <div class="emb-threads" role="radiogroup" aria-label="Fil">${THREADS.map(t => `<button type="button" role="radio" data-thread="${t.id}" title="DMC ${t.id} · ${t.fr}" aria-label="DMC ${t.id} ${t.fr}" style="--th:${t.hex}" class="${t.metal ? 'metal' : ''}"></button>`).join('')}</div>
+        <div class="emb-threads" role="radiogroup" aria-label="Fil" id="embThreads"></div>
         <span class="emb-l">Emplacement</span>
-        <div class="emb-chips" role="radiogroup" aria-label="Emplacement">${SPOTS.map(s => `<button type="button" role="radio" data-spot="${s.id}">${s.fr}</button>`).join('')}</div>
+        <div class="emb-chips" role="radiogroup" aria-label="Emplacement" id="embSpots"></div>
+        <p class="emb-exec" id="embExec"></p>
         <p class="emb-hint">Vous pouvez ensuite déplacer et tourner la broderie directement sur le vêtement.</p>
         <button class="btn primary emb-add" type="button" id="embAdd">Ajouter la broderie</button>
       </div>`;
@@ -287,29 +411,119 @@ export function createEmbroidery(A) {
     if (anchor) anchor.after(sec);
     else $('.panel.right').prepend(sec);
   }
+  /* threads, emplacements and motifs come from the referential and the catalogue: redrawn when they change */
+  let sigT = '',
+    sigS = '',
+    sigM = '';
+  function lists() {
+    const th = THREADS(),
+      motif = MODE === 'motif';
+    const st = th.map(t => t.id + t.hex).join() + motif;
+    if (st !== sigT) {
+      sigT = st;
+      $('#embThreads').innerHTML =
+        (motif
+          ? `<button type="button" role="radio" data-thread="" class="orig" title="Couleurs d’origine" aria-label="Couleurs d’origine"></button>`
+          : '') +
+        th
+          .map(
+            t =>
+              `<button type="button" role="radio" data-thread="${A.esc(t.id)}" title="DMC ${A.esc(t.id)} · ${A.esc(t.fr)}" aria-label="DMC ${A.esc(t.id)} ${A.esc(t.fr)}" style="--th:${t.hex}" class="${t.metal ? 'metal' : ''}"></button>`,
+          )
+          .join('');
+    }
+    const g = A.cur(),
+      es = emps();
+    const ss = es.map(e => e.id + L(e) + (g ? A.empAvailable(g, e) : '')).join();
+    if (ss !== sigS) {
+      sigS = ss;
+      $('#embSpots').innerHTML = es
+        .map(e => {
+          const ok = !g || A.empAvailable(g, e);
+          return `<button type="button" role="radio" data-spot="${A.esc(e.id)}"${ok ? '' : ' disabled title="Ajoutez une photo montrant aussi le dos"'}>${A.esc(L(e))}</button>`;
+        })
+        .join('');
+    }
+    const ms = motifs();
+    const sm = ms.map(d => d.id + d.src).join();
+    if (sm !== sigM) {
+      sigM = sm;
+      const groups = new Map();
+      for (const d of ms) {
+        const k = A.uniName((d.info?.univers || [])[0]) || 'Autres motifs';
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(d);
+      }
+      $('#embMotifs').innerHTML = [...groups]
+        .map(
+          ([k, l]) =>
+            `<div class="emb-mg"><small>${A.esc(k)}</small><div class="emb-mgrid">${l
+              .map(
+                d =>
+                  `<button type="button" role="radio" data-motif="${A.esc(d.id)}" title="${A.esc(A.dn(d))}"><img alt="" src="${A.esc(d.src)}"><span>${A.esc(A.dn(d))}</span></button>`,
+              )
+              .join('')}</div></div>`,
+        )
+        .join('');
+      $('#embMotifNone').hidden = ms.length > 0;
+    }
+  }
   function paint() {
+    lists();
     const p = A.sel(),
-      editing = isText(p);
+      motif = MODE === 'motif',
+      editing = motif ? isMotif(p) : isText(p);
+    $('#embBody')
+      .querySelectorAll('[data-mode]')
+      .forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === MODE)));
+    $('#embText').hidden = motif;
+    $('#embMotif').hidden = !motif;
     $('#embEditing').hidden = !editing;
-    $('#embAdd').textContent = editing ? 'Ajouter une autre broderie' : 'Ajouter la broderie';
+    $('#embAdd').textContent = motif
+      ? editing
+        ? 'Ajouter un autre motif'
+        : 'Ajouter le motif'
+      : editing
+        ? 'Ajouter une autre broderie'
+        : 'Ajouter la broderie';
     if ($('#txText') !== document.activeElement) $('#txText').value = T.text;
-    const mark = (sel, key) =>
+    const bad = blocked();
+    $('#embErr').hidden = !bad;
+    $('#embErr').textContent = bad ? `« ${bad} » ne peut pas être brodé. Choisissez un autre texte.` : '';
+    $('#embAdd').disabled = !!bad || (motif && !M.of);
+    const mark = (sel, key, v) =>
       $('#embBody')
         .querySelectorAll(sel)
-        .forEach(b => b.setAttribute('aria-checked', String(b.dataset[key] === String(T[key]))));
-    mark('[data-font]', 'font');
-    mark('[data-thread]', 'thread');
-    mark('[data-spot]', 'spot');
+        .forEach(b => b.setAttribute('aria-checked', String(b.dataset[key] === String(v))));
+    mark('[data-font]', 'font', T.font);
+    mark('[data-thread]', 'thread', motif ? M.thread : T.thread);
+    mark('[data-spot]', 'spot', curEmp()?.id);
+    mark('[data-motif]', 'motif', M.of);
     $('#embBody')
       .querySelectorAll('[data-h]')
       .forEach(b => b.setAttribute('aria-checked', String(+b.dataset.h === +T.h)));
-    const th = thread(T.thread);
-    $('#embThread').textContent = `DMC ${th.id} · ${L(th)}`;
+    $('#embBody')
+      .querySelectorAll('[data-mw]')
+      .forEach(b => b.setAttribute('aria-checked', String(+b.dataset.mw === +M.w)));
+    const tid = motif ? M.thread : T.thread;
+    const th = tid ? thread(tid) : null;
+    $('#embThread').textContent = th ? `DMC ${th.id} · ${L(th)}` : 'Couleurs d’origine';
+    const e = curEmp();
+    $('#embExec').textContent = e
+      ? e.broderie === 'main'
+        ? 'Brodé à la main à cet emplacement : comptez quelques jours de plus.'
+        : 'Brodé à la machine à cet emplacement.'
+      : '';
     const g = A.cur();
-    if (editing && g) {
-      const h = heightOf(p);
-      $('#embH').textContent = (cmPerPx(g).approx ? '≈ ' : '') + fmtCm(Math.round(h * 10) / 10) + ' cm';
-    } else $('#embH').textContent = g && cmPerPx(g).approx ? 'taille approximative' : '';
+    if (!motif) {
+      if (editing && g) {
+        const h = heightOf(p);
+        $('#embH').textContent = (cmPerPx(g).approx ? '≈ ' : '') + fmtCm(Math.round(h * 10) / 10) + ' cm';
+      } else $('#embH').textContent = g && cmPerPx(g).approx ? 'taille approximative' : '';
+    } else {
+      $('#embMW').textContent =
+        editing && g ? (cmPerPx(g).approx ? '≈ ' : '') + fmtCm(Math.round(p.w * g.w * cmPerPx(g).s * 10) / 10) + ' cm' : '';
+    }
   }
   let lastSel = null;
   function sync() {
@@ -319,7 +533,17 @@ export function createEmbroidery(A) {
       lastSel = p;
       if (isText(p)) {
         Object.assign(T, p.def.info.txt);
+        MODE = 'text';
         open(true);
+      } else if (isMotif(p)) {
+        const m = p.def.info.motif;
+        Object.assign(M, { of: m.of, thread: m.thread, w: m.w });
+        MODE = 'motif';
+        open(true);
+      }
+      if (isEmb(p) && A.cur()) {
+        const e = A.spotOf(p, A.cur());
+        if (e) T.spot = e.id;
       }
     }
     /* resized with the handles: the record follows (name, width in cm) without redrawing */
@@ -336,6 +560,19 @@ export function createEmbroidery(A) {
         });
       }
     }
+    /* motif resized with the handles: width in cm and name follow */
+    if (isMotif(p) && A.cur()) {
+      const g = A.cur(),
+        w = Math.round(p.w * g.w * cmPerPx(g).s * 10) / 10;
+      const m = p.def.info.motif;
+      if (w > 0 && Math.abs(w - m.w) >= 0.1) {
+        m.w = w;
+        p.def.info.largeur = w;
+        const base = baseOf(m.of);
+        if (base) Object.assign(p.def, { name: motifNames(base, m).name });
+        p.def.info.nom_en = base ? motifNames(base, m).nom_en : p.def.info.nom_en;
+      }
+    }
     paint();
   }
   function open(on) {
@@ -348,6 +585,7 @@ export function createEmbroidery(A) {
     $('#embToggle').addEventListener('click', () => open($('#embBody').hidden));
     $('#txText').addEventListener('input', e => {
       T.text = e.target.value.slice(0, MAXLEN);
+      paint();
       clearTimeout(wire.t);
       wire.t = setTimeout(updateSel, 220);
     });
@@ -359,34 +597,50 @@ export function createEmbroidery(A) {
     });
     $('#embBody').addEventListener('click', e => {
       const b = e.target.closest('button');
-      if (!b || b.id === 'embAdd') return;
+      if (!b || b.id === 'embAdd' || b.disabled) return;
+      const motif = MODE === 'motif';
+      if (b.dataset.mode) {
+        setMode(b.dataset.mode);
+        return;
+      }
       if (b.dataset.font) T.font = b.dataset.font;
       else if (b.dataset.h) {
         T.h = +b.dataset.h;
         hChosen = true;
-      } else if (b.dataset.thread) T.thread = b.dataset.thread;
-      else if (b.dataset.spot) {
+      } else if (b.dataset.mw) {
+        M.w = +b.dataset.mw;
+        wChosen = true;
+      } else if (b.dataset.motif) M.of = b.dataset.motif;
+      else if (b.dataset.thread !== undefined) {
+        if (motif) M.thread = b.dataset.thread;
+        else if (b.dataset.thread) T.thread = b.dataset.thread;
+      } else if (b.dataset.spot) {
         T.spot = b.dataset.spot;
-        const p = A.sel();
-        if (isText(p) && A.cur()) {
-          const at = spotXY(T.spot);
-          p.x = at.x;
-          p.y = at.y;
-          p.def.info.txt.spot = T.spot;
+        const p = A.sel(),
+          e = curEmp();
+        /* the selected element moves only if it is of the kind being edited (text or motif) */
+        if ((motif ? isMotif(p) : isText(p)) && A.cur() && e && A.moveTo(p, A.cur(), e)) {
+          if (isText(p)) p.def.info.txt.spot = e.id;
           A.refreshPiece(p);
         }
         return paint();
       } else return;
       paint();
-      updateSel();
+      if (motif) updateMotif();
+      else updateSel();
     });
-    $('#embAdd').addEventListener('click', addNew);
+    $('#embAdd').addEventListener('click', () => (MODE === 'motif' ? addMotif() : addNew()));
     /* fonts used on the canvas: warm them up so the first drawing uses the right face */
     FONTS.forEach(f => {
       try {
         document.fonts.load(`${f.w} 40px ${f.css}`, 'Aa');
       } catch (e) {}
     });
+  }
+  function setMode(m) {
+    MODE = m === 'motif' ? 'motif' : 'text';
+    if (MODE === 'motif' && !M.of && motifs().length) M.of = motifs()[0].id;
+    paint();
   }
   /* checks: Encore reviews every typed text before it is embroidered */
   function issues(g) {
@@ -405,6 +659,11 @@ export function createEmbroidery(A) {
     sync,
     issues,
     isText,
+    isMotif,
+    isEmb,
+    setMode,
+    open,
+    motifCount: () => motifs().length,
   };
 }
 state.emb = null;

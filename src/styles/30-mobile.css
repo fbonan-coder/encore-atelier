@@ -1,0 +1,262 @@
+/* ================= Broderie : texte / motif, emplacement, parcours ================= */
+.emb-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--rule, var(--line-2));
+}
+.emb-mode button {
+  height: 34px;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+  letter-spacing: var(--track, 0.08em);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.emb-mode button[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.emb-err {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--danger, #b3261e);
+}
+.emb-exec {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.emb-exec:empty {
+  display: none;
+}
+.emb-chips button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.emb-threads button.orig {
+  background: conic-gradient(#c72b3b, #e5b638, #2f8a4a, #13477d, #7a3e9d, #c72b3b);
+}
+.emb-mg small {
+  display: block;
+  margin: 6px 0 4px;
+  font-size: 10.5px;
+  letter-spacing: var(--track, 0.08em);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.emb-mgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 6px;
+}
+.emb-mgrid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  min-width: 0;
+}
+.emb-mgrid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: var(--surface-2);
+}
+.emb-mgrid span {
+  font-size: 11px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.emb-mgrid button[aria-checked='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.gt-aa {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  font-family: 'Dancing Script', cursive;
+  font-weight: 700;
+  font-size: 64px;
+}
+.m-size {
+  display: none;
+}
+
+/* ================= Téléphone : version simplifiée ================= */
+@media (max-width: 760px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+  .topbar {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 10px 14px !important;
+  }
+  .topbar .brand {
+    order: 0;
+    flex: none;
+  }
+  .topbar .actions {
+    order: 1;
+    margin-left: auto;
+    gap: 2px;
+    flex-wrap: nowrap;
+  }
+  /* « Essayer sur mannequin » and « Envoyer » keep their icon only */
+  .topbar .actions #btnOk,
+  .topbar .actions #btnSend {
+    font-size: 0;
+    padding: 0 10px;
+    min-width: 40px;
+  }
+  .topbar .actions #btnOk svg,
+  .topbar .actions #btnSend svg {
+    margin: 0;
+  }
+  .topbar .toolbar {
+    order: 2;
+    width: 100%;
+    margin: 0 !important;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  /* guided path on a phone: only the steps, the garment and the library */
+  body.guided .topbar .toolbar {
+    display: none;
+  }
+  .canvas {
+    height: 64vh !important;
+    min-height: 360px;
+    padding: 8px 10px 10px !important;
+  }
+  body.guided .canvas {
+    padding-top: calc(var(--gbh, 0px) + 8px) !important;
+    height: calc(64vh + var(--gbh, 0px)) !important;
+  }
+  .canvas-top {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  /* the garment fits the width of the screen */
+  .stage {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 100%;
+  }
+  .g-links,
+  #btnRealistic,
+  .canvas-top .zoom {
+    display: none !important;
+  }
+  .gpick .gsub {
+    display: none;
+  }
+  /* the selected element: a bar fixed at the bottom of the screen */
+  #dockIdle {
+    display: none !important;
+  }
+  .dock {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border-width: 1px 0 0 !important;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) !important;
+    z-index: 40 !important;
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+  }
+  .dock:has(#dockSel[hidden]) {
+    display: none !important;
+  }
+  #dockSel {
+    width: 100%;
+    gap: 8px;
+    justify-content: space-between !important;
+  }
+  #dockSel .info {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  #dockSel .div,
+  #dockSel .ctl:has(#size),
+  #dockSel .ctl:has(#rot),
+  #btnReal,
+  #btnFront,
+  #btnDup,
+  #dockSel .staff {
+    display: none !important;
+  }
+  #dockSel .ctl:has(#spotSel) {
+    flex: 1;
+    min-width: 0;
+    font-size: 0;
+  }
+  #spotSel {
+    width: 100%;
+    min-height: 40px;
+    font-size: 15px;
+  }
+  .m-size {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .m-size .icon-btn,
+  #btnDel {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+  body:has(#dockSel:not([hidden])) .app {
+    padding-bottom: 130px;
+  }
+  /* library: bigger touch targets, two columns */
+  .panel.right .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .rtabs button {
+    min-height: 44px;
+  }
+  .emb-threads {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .emb-chips button {
+    height: 36px;
+  }
+  .guide-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .guide-bar .gb-msg {
+    font-size: 15px;
+  }
+  .guide-bar .btn {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 10.5px;
+  }
+  .guide-bar .gb-steps .t {
+    display: none;
+  }
+  .gu-body {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px;
+    gap: 8px;
+  }
+}

@@ -5,6 +5,7 @@ import { stage } from '../core/dom.js';
 import { $, norm } from '../core/utils.js';
 import { designDefaults, dn } from '../domain/referentiel.js';
 import { addPiece } from '../editor/pieces.js';
+import { freeSpot } from '../domain/emplacements.js';
 
 /* ---------- Palettes ---------- */
 export function tile(def, container, filter = true) {
@@ -43,6 +44,7 @@ export function renderPanel(c) {
   const groups = new Map();
   for (const d of state.lib[c]) {
     if (d.hidden || (isClient() && d.info?.valide === false)) continue;
+    if (c === 'parts' && d.info?.technique === 'broderie') continue; // embroidery motifs: Broderie tab
     if (!groups.has(d.group)) groups.set(d.group, []);
     groups.get(d.group).push(d);
   }
@@ -127,8 +129,31 @@ export function inStage(ev) {
   const R = stage.getBoundingClientRect();
   return ev.clientX >= R.left && ev.clientX <= R.right && ev.clientY >= R.top && ev.clientY <= R.bottom;
 }
+/* a tap on a design: it goes to the first free emplacement it is allowed on (or the middle of the garment) */
+export function addAtSpot(def) {
+  const at = state.cur && freeSpot(state.cur, def);
+  const p = at
+    ? addPiece(def, at.x, at.y, { zone: at.e.zone, spot: at.e.id })
+    : addPiece(def, 0.5 + (Math.random() - 0.5) * 0.24, 0.42 + (Math.random() - 0.5) * 0.24);
+  /* on a phone the library is under the garment: bring the garment back into view */
+  if (p && window.matchMedia('(max-width: 760px)').matches)
+    document.getElementById('canvas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return p;
+}
 export function bindPalette(btn, def) {
+  /* touch: a tap adds the design, a swipe scrolls the list (no drag and drop with a finger) */
+  let touched = false;
+  btn.addEventListener('click', () => {
+    if (touched) {
+      touched = false;
+      addAtSpot(def);
+    }
+  });
   btn.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') {
+      touched = true;
+      return;
+    }
     if (e.button !== 0) return;
     e.preventDefault();
     btn.setPointerCapture(e.pointerId);
@@ -162,7 +187,7 @@ export function bindPalette(btn, def) {
           addPiece(def, (ev.clientX - R.left) / R.width, (ev.clientY - R.top) / R.height);
         }
       } else if (ev.type === 'pointerup') {
-        addPiece(def, 0.5 + (Math.random() - 0.5) * 0.24, 0.42 + (Math.random() - 0.5) * 0.24);
+        addAtSpot(def);
       }
     };
     btn.addEventListener('pointermove', move);
@@ -172,7 +197,7 @@ export function bindPalette(btn, def) {
   btn.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      addPiece(def, 0.5, 0.42);
+      addAtSpot(def);
     }
   });
 }

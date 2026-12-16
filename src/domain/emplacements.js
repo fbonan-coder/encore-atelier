@@ -1,0 +1,129 @@
+import { state } from '../core/state.js';
+import { fiche } from './fiche.js';
+import { L, ZONE_FR } from './referentiel.js';
+
+/* ================= Emplacements =================
+   Named places on the garment (Poitrine gauche, Manche droite, Poche, Col…), set in Administration →
+   Emplacements. Each one has a position in the garment's box, a surface (the zone used for pricing and for
+   the zones allowed by a design) and, for embroidery, whether it is done by machine or by hand.
+   The position of a piece decides its emplacement: the nearest one, if the piece is close enough. */
+
+export const KIND_FR = { haut: 'Hauts', bas: 'Bas (jeans, jupes…)', tous: 'Tous' };
+export const FACE_FR = { devant: 'Devant', dos: 'Dos' };
+export const EXEC_FR = { machine: 'À la machine', main: 'À la main' };
+const BOTTOMS = ['jean', 'pantalon', 'jupe'];
+
+export const garmentKind = g => (g && BOTTOMS.includes(fiche(g).type) ? 'bas' : 'haut');
+export const empById = id => (state.REF.emplacements || []).find(e => e.id === id) || null;
+export const empsFor = g => {
+  const k = garmentKind(g);
+  return (state.REF.emplacements || []).filter(e => e.kind === 'tous' || e.kind === k);
+};
+export const empName = e => (e ? L(e) : '');
+
+/* the garment's box on the photo (from its outline); a wide box means front and back side by side */
+const boxes = new WeakMap();
+export function garmentBox(g) {
+  const m = g.mask;
+  const c = boxes.get(g);
+  if (c && c.m === m && c.w === g.w && c.h === g.h) return c.box;
+  let b = { x: 0.15, y: 0.08, w: 0.7, h: 0.84 };
+  if (m && m.alpha) {
+    let x0 = m.w,
+      y0 = m.h,
+      x1 = 0,
+      y1 = 0;
+    for (let y = 0; y < m.h; y += 2)
+      for (let x = 0; x < m.w; x += 2)
+        if (m.alpha[y * m.w + x] > 127) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+    if (x1 > x0 && y1 > y0) b = { x: x0 / m.w, y: y0 / m.h, w: (x1 - x0) / m.w, h: (y1 - y0) / m.h };
+  }
+  const both = (b.w * g.w) / (b.h * g.h) > 1.15; // front and back side by side: the front is on the left
+  const box = { ...b, w: both ? b.w / 2 : b.w, both };
+  boxes.set(g, { m, w: g.w, h: g.h, box });
+  return box;
+}
+/* the back can be used only when the photo shows it */
+export const hasBack = g => !!(g && garmentBox(g).both);
+export const empAvailable = (g, e) => e.face !== 'dos' || hasBack(g);
+
+/* a point of the garment near the emplacement (moved inward when the preset falls outside the outline) */
+export function empXY(g, e) {
+  if (!g || !e || !empAvailable(g, e)) return null;
+  const b = garmentBox(g),
+    m = g.mask;
+  const cx = b.x + (e.face === 'dos' ? b.w : 0) + e.fx * b.w,
+    cy = b.y + e.fy * b.h;
+  if (!m || !m.alpha) return { x: cx, y: cy };
+  const inside = (x, y) => {
+    const X = Math.round(x * m.w),
+      Y = Math.round(y * m.h);
+    return X >= 0 && Y >= 0 && X < m.w && Y < m.h && m.alpha[Y * m.w + X] > 127;
+  };
+  if (inside(cx, cy)) return { x: cx, y: cy };
+  const mx = b.x + (e.face === 'dos' ? b.w : 0) + b.w / 2;
+  for (let k = 1; k <= 20; k++) {
+    const x = cx + ((mx - cx) * k) / 20,
+      y = cy + (b.y + b.h / 2 - cy) * (k / 40);
+    if (inside(x, y)) return { x, y };
+  }
+  return { x: cx, y: cy };
+}
+
+/* the emplacement of a piece: the nearest one, when the piece is close to it */
+export function spotOf(p, g) {
+  if (!p || !g) return null;
+  let best = null,
+    bd = Infinity;
+  const ar = g.w / Math.max(g.h, 1);
+  for (const e of empsFor(g)) {
+    const at = empXY(g, e);
+    if (!at) continue;
+    const d = Math.hypot((p.x - at.x) * ar, p.y - at.y) - (e.id === p.spot ? 0.03 : 0);
+    if (d < bd) {
+      bd = d;
+      best = e;
+    }
+  }
+  return best && bd < 0.11 ? best : null;
+}
+/* hand or machine embroidery for an embroidered piece (text or motif) */
+export function execOf(p, g) {
+  if (p?.def?.info?.technique !== 'broderie') return null;
+  return spotOf(p, g)?.broderie === 'main' ? 'main' : 'machine';
+}
+
+/* where a design goes when the client taps it: the first free emplacement among those its zones allow */
+export function freeSpot(g, def) {
+  const zones = def?.info?.zones || [];
+  const taken = (state.cur?.pieces || []).map(p => spotOf(p, g)?.id).filter(Boolean);
+  const list = empsFor(g).filter(e => empAvailable(g, e) && (!zones.length || zones.includes(e.zone)));
+  const e = list.find(x => !taken.includes(x.id)) || list[0];
+  return e ? { e, ...empXY(g, e) } : null;
+}
+/* move a piece to an emplacement */
+export function moveTo(p, g, e) {
+  const at = empXY(g, e);
+  if (!at) return false;
+  p.x = at.x;
+  p.y = at.y;
+  p.spot = e.id;
+  p.zone = e.zone;
+  return true;
+}
+
+/* the surface of a piece: its emplacement's, otherwise the one chosen by hand */
+export const zoneOf = (p, g) => spotOf(p, g)?.zone || p.zone || 'plat';
+/* « Manche gauche · brodé à la main », or the surface when the piece is not on a named emplacement */
+export function placeLabel(p, g) {
+  const e = spotOf(p, g),
+    x = execOf(p, g);
+  return [e ? empName(e) : ZONE_FR[p.zone || 'plat'], x ? (x === 'main' ? 'brodé à la main' : 'brodé à la machine') : '']
+    .filter(Boolean)
+    .join(' · ');
+}

@@ -1,10 +1,12 @@
 /* ================= Parcours guidé =================
    Guided path for clients: photo of the garment → "what would you like to do?" → repair and/or customise → proposal.
-   It only chains existing features (Mon dressing, damage mode, suggestions, universe filter, project wizard).
+   Customising starts with the technique (text or motif embroidery, patch, brooch); the style (universe) is an
+   optional filter after it. It only chains existing features (Mon dressing, damage mode, suggestions,
+   embroidery panel, library tabs, universe filter, project wizard).
    A = adapter giving access to the app (state getters and actions), so the same code runs in both builds. */
 export function createGuide(A) {
   const $ = A.$;
-  const G = { on: false, step: 'photo', goal: null, uniDone: false, ready: false, sig: '' };
+  const G = { on: false, step: 'photo', goal: null, uniDone: false, tech: null, ready: false, sig: '' };
   const pl = (n, one, many) => (n > 1 ? many : one).replace('{n}', n);
   const ICON = d => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
   const LABEL = {
@@ -76,6 +78,12 @@ export function createGuide(A) {
           <p class="gc-mask">Le contour de votre pièce a été détecté automatiquement. <button class="linkbtn" type="button" id="gcMask">Vérifier le contour</button></p>
         </div>
       </div>
+      <div class="modal" id="guideTech" hidden>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gtTitle" style="width:min(900px,100%)">
+          <div class="sheet-head"><h2 id="gtTitle">Quelle technique ?</h2><button class="btn ghost" data-close type="button">Fermer</button></div>
+          <div class="gu-body" id="gtBody"></div>
+        </div>
+      </div>
       <div class="modal" id="guideUni" hidden>
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="guTitle" style="width:min(900px,100%)">
           <div class="sheet-head"><h2 id="guTitle">Choisissez un univers</h2><button class="btn ghost" data-close type="button">Fermer</button></div>
@@ -103,7 +111,7 @@ export function createGuide(A) {
     }
     if (step === 'decorate') {
       A.closeAllModals();
-      if (!G.uniDone && universes().length > 1) openUni();
+      if (!G.tech) openTech();
     }
     if (step === 'finish') A.openProject('est');
     render();
@@ -123,10 +131,11 @@ export function createGuide(A) {
     if (on) {
       G.goal = null;
       G.uniDone = false;
+      G.tech = null;
       go(A.cur() ? 'choice' : 'photo');
     } else {
       if (A.dmgActive()) A.endDamage();
-      ['#guideChoice', '#guideUni'].forEach(id => ($(id).hidden = true));
+      ['#guideChoice', '#guideUni', '#guideTech'].forEach(id => ($(id).hidden = true));
       render();
     }
   }
@@ -276,6 +285,55 @@ export function createGuide(A) {
     });
   }
 
+  /* ---------- technique picker: what the client wants to add, before any style ---------- */
+  function techniques() {
+    const ok = d => !d.hidden && d.info?.valide !== false;
+    const motifs = A.lib().parts.filter(d => ok(d) && d.info?.technique === 'broderie'),
+      patches = A.lib().parts.filter(d => ok(d) && d.info?.technique !== 'broderie'),
+      pins = A.lib().pins.filter(ok);
+    return [
+      { k: 'text', t: 'Broderie de texte', s: 'Un prénom, un mot, une date, dans la police et le fil de votre choix.', defs: [] },
+      { k: 'motif', t: 'Motif brodé', s: 'Un symbole de notre collection, brodé dans la couleur de votre choix.', defs: motifs },
+      { k: 'parts', t: 'Patch', s: 'Une pièce cousue ou thermocollée, pour décorer ou réparer.', defs: patches },
+      { k: 'pins', t: 'Broche', s: 'Un bijou épinglé, que l’on peut déplacer.', defs: pins },
+    ].filter(x => x.k === 'text' || x.defs.length);
+  }
+  function openTech() {
+    const list = techniques();
+    $('#gtBody').innerHTML = list
+      .map(
+        x =>
+          `<button class="gu-card gt-card" type="button" data-tech="${x.k}"><span class="gu-ims">${
+            x.k === 'text'
+              ? '<span class="gt-aa">Aa</span>'
+              : x.defs
+                  .slice(0, 3)
+                  .map(() => '<span class="gu-im"><img alt=""></span>')
+                  .join('')
+          }</span><b>${x.t}</b><small>${x.s}</small></button>`,
+      )
+      .join('');
+    $('#gtBody')
+      .querySelectorAll('[data-tech]')
+      .forEach(card => {
+        const x = list.find(v => v.k === card.dataset.tech);
+        card.querySelectorAll('img').forEach((im, i) => (im.src = x.defs[i].src));
+      });
+    $('#gtBody').onclick = e => {
+      const c = e.target.closest('[data-tech]');
+      if (!c) return;
+      chooseTech(c.dataset.tech);
+    };
+    A.openModal('#guideTech');
+  }
+  function chooseTech(k) {
+    G.tech = k;
+    A.closeAllModals();
+    if (k === 'text' || k === 'motif') A.showEmb(k);
+    else A.setTab(k);
+    render();
+  }
+
   /* ---------- universe picker ---------- */
   function openUni() {
     const list = universes();
@@ -399,13 +457,18 @@ export function createGuide(A) {
       msg = n
         ? pl(
             n,
-            '{n} élément posé. Ajustez sa taille et sa position, puis continuez.',
-            '{n} éléments posés. Ajustez leur taille et leur position, puis continuez.',
+            '{n} élément posé. Choisissez son emplacement et sa taille, puis continuez.',
+            '{n} éléments posés. Choisissez leur emplacement et leur taille, puis continuez.',
           )
-        : 'Glissez des pièces de la colonne de droite sur votre vêtement.';
+        : G.tech === 'text'
+          ? 'Écrivez votre texte, choisissez le fil et l’emplacement, puis ajoutez la broderie.'
+          : G.tech === 'motif'
+            ? 'Choisissez un motif, son fil et son emplacement, puis ajoutez-le.'
+            : 'Touchez un élément de la liste pour le poser sur votre vêtement.';
       act =
         back +
-        (universes().length > 1 ? btn('uni', 'Changer d’univers') : '') +
+        btn('tech', 'Changer de technique') +
+        (G.tech !== 'text' && universes().length > 1 ? btn('uni', 'Filtrer par univers') : '') +
         btn('next', 'Continuer', 'primary', !n);
     }
     if (G.step === 'finish') {
@@ -436,10 +499,12 @@ export function createGuide(A) {
         if (d) A.openSuggest(d);
       }
       if (g === 'uni') openUni();
+      if (g === 'tech') openTech();
       if (g === 'project') A.openProject('est');
       if (g === 'restart') {
         G.goal = null;
         G.uniDone = false;
+        G.tech = null;
         go('photo');
       }
     });
@@ -469,6 +534,7 @@ export function createGuide(A) {
       if (c) {
         G.goal = c.dataset.goal;
         G.uniDone = false;
+        G.tech = null;
         A.closeAllModals();
         next();
       }

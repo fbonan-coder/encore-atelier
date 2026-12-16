@@ -2,7 +2,8 @@ import { state } from '../core/state.js';
 import { isClient } from '../commerce/catalogue.js';
 import { estimate } from './estimate.js';
 import { GTYPE_FR, fiche, supportOf } from './fiche.js';
-import { COLOR_FR, DAMAGE_FR, L, SUPPORTS, SUPPORT_FR, ZONE_FR, dn, techById, uniById, unisOf } from './referentiel.js';
+import { COLOR_FR, DAMAGE_FR, L, SUPPORTS, SUPPORT_FR, ZONE_FR, dn, techById, uniById, unisOf, forbiddenIn } from './referentiel.js';
+import { zoneOf } from './emplacements.js';
 
 /* ---------- rules & checks ---------- */
 export function pieceCorners(p, g) {
@@ -49,8 +50,12 @@ export function checkProject(g, { client = isClient() } = {}) {
     const i = p.def.info || {},
       nm = `« ${dn(p.def)} »`;
     if (!i.valide) add(client ? 'block' : 'warn', `${nm} n’est pas validé dans la bibliothèque (brouillon).`, [p.id]);
-    if (i.zones?.length && !i.zones.includes(p.zone || 'plat'))
-      add('block', `${nm} n’est pas autorisé sur la zone « ${ZONE_FR[p.zone || 'plat']} ».`, [p.id]);
+    if (i.zones?.length && !i.zones.includes(zoneOf(p, g)))
+      add('block', `${nm} n’est pas autorisé sur la zone « ${ZONE_FR[zoneOf(p, g)]} ».`, [p.id]);
+    if (i.txt) {
+      const bad = forbiddenIn(i.txt.text);
+      if (bad) add('block', `Le texte « ${i.txt.text} » ne peut pas être brodé (« ${bad} » est exclu).`, [p.id]);
+    }
     const t = techById(i.technique);
     if (t && sup && !t.supports.includes(sup))
       add('block', `${L(t)} n’est pas réalisable sur ${SUPPORT_FR[sup].toLowerCase()} (${nm}).`, [p.id]);

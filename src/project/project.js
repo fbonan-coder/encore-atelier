@@ -17,6 +17,7 @@ import { $, newId, round5 } from '../core/utils.js';
 import { estimate, range, variantsOf } from '../domain/estimate.js';
 import { Q, fiche, qualification, supportOf } from '../domain/fiche.js';
 import { DAMAGE_FR, L, ZONE_FR, dn } from '../domain/referentiel.js';
+import { placeLabel } from '../domain/emplacements.js';
 import { checkProject, damageCovered } from '../domain/rules.js';
 import { DB } from '../dressing/dressing.js';
 import { sync } from '../editor/dock.js';
@@ -82,14 +83,14 @@ export function renderProject() {
   if (state.pr.step === 'est') {
     body.innerHTML = `<div class="pr-grid"><div style="display:flex;flex-direction:column;gap:12px"><div class="doc-img"><img id="prImg" alt="Montage"></div>
       <div class="kv"><span>Vêtement</span><span>${esc(g.name)}</span><span>Éléments</span><span>${g.pieces.length}</span>${staff ? `<span>Temps de référence</span><span>${duration(est.minutes)}</span><span>Forfait artisan</span><span>${money(est.forfait)}</span>` : ''}</div></div>
-      <div><p class="big-range">${range(est.low, est.high)}<small>Fourchette calculée sur les matières et le temps de pose, confirmée ensuite par l’artisan retenu. Délai indicatif : ${est.delaiJours} jours ouvrés${est.extraDelay ? ` (dont ${est.extraDelay} j d’approvisionnement)` : ''}.</small></p>
+      <div><p class="big-range">${range(est.low, est.high)}<small>Fourchette calculée sur les matières et le temps de pose, confirmée ensuite par l’artisan retenu. Délai indicatif : ${est.delaiJours} jours ouvrés${est.extraDelay ? ` (dont ${est.extraDelay} j d’approvisionnement ou de broderie à la main)` : ''}.</small></p>
       <table class="doc" style="margin-top:16px"><thead><tr><th>N°</th><th>Élément</th><th>Matières</th><th class="num">Estimation</th></tr></thead><tbody>
       ${est.items
         .map(
           (
             e,
             k,
-          ) => `<tr class="est-line"><td><span class="no">${k + 1}</span></td><td>${esc(dn(e.p.def))}<span class="sub">${esc([e.tech ? L(e.tech) : 'Pose catalogue', ZONE_FR[e.p.zone || 'plat'], num1(e.wcm) + ' cm'].join(' · '))}</span></td>
+          ) => `<tr class="est-line"><td><span class="no">${k + 1}</span></td><td>${esc(dn(e.p.def))}<span class="sub">${esc([e.tech ? L(e.tech) : 'Pose catalogue', placeLabel(e.p, g), num1(e.wcm) + ' cm'].join(' · '))}</span></td>
         <td><div class="mat-list">${
           e.mats.length
             ? e.mats
@@ -249,7 +250,7 @@ export async function createProject() {
           name: dn(r.p.def),
           ref: r.p.def.info?.reference || '',
           tech: e?.tech ? L(e.tech) : '',
-          zone: ZONE_FR[r.p.zone || 'plat'],
+          zone: placeLabel(r.p, g),
           pos: r.pos,
           size: r.size,
           angle: r.angle,

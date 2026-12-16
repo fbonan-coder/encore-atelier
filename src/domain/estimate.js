@@ -4,6 +4,7 @@ import { piecesOrdered } from '../commerce/documents.js';
 import { round5 } from '../core/utils.js';
 import { supportOf } from './fiche.js';
 import { L, dn, matById, techById } from './referentiel.js';
+import { execOf, zoneOf } from './emplacements.js';
 
 export function variantsOf(m) {
   return m && m.groupe ? state.REF.matieres.filter(x => x.groupe === m.groupe && x.status !== 'hors') : [];
@@ -64,13 +65,17 @@ export function pieceEstimate(p, g) {
   const sup = supportOf(g);
   const cS = sup ? st.coefSupport[sup] || 1 : 1;
   if (!sup) approx = true;
-  const cZ = st.coefZone[p.zone || 'plat'] || 1;
-  minutes *= cS * cZ;
+  const cZ = st.coefZone[zoneOf(p, g)] || 1;
+  /* embroidery by hand (decided by the emplacement) takes longer and adds days */
+  const exec = execOf(p, g);
+  const cM = exec === 'main' ? st.coefMain || 1 : 1;
+  if (exec === 'main') delay = Math.max(delay, st.delaiMain || 0);
+  minutes *= cS * cZ * cM;
   labour = tech ? (minutes / 60) * st.taux : (i.pose ?? state.shop.tarif_pose_defaut ?? 0);
   const article = i.prix ?? 0;
   if (i.prix == null && !(i.compo || []).length) approx = true;
   const price = article + (matCost + labour) * (1 + st.marge / 100);
-  return { p, tech, wcm, hcm, mats, matCost, minutes, labour, article, price, approx, delay, issues };
+  return { p, tech, wcm, hcm, mats, matCost, minutes, labour, article, price, approx, delay, issues, exec };
 }
 export function estimate(g) {
   const st = state.REF.settings;

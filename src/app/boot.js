@@ -4,7 +4,8 @@ import { isClient } from '../commerce/catalogue.js';
 import { closeAllModals, esc, openModal } from '../commerce/documents.js';
 import { els } from '../core/dom.js';
 import { $ } from '../core/utils.js';
-import { L, colorFamily } from '../domain/referentiel.js';
+import { L, colorFamily, dn, forbiddenIn, uniById } from '../domain/referentiel.js';
+import { empAvailable, empXY, empsFor, moveTo, spotOf } from '../domain/emplacements.js';
 import { damageCovered } from '../domain/rules.js';
 import { addDressingFiles } from '../dressing/dressing.js';
 import { sync } from '../editor/dock.js';
@@ -43,6 +44,13 @@ export function init() {
     esc,
     L,
     addPhoto: f => addDressingFiles([f], { show: true }),
+    /* right column: show a tab, or the embroidery panel in text or motif mode */
+    setTab: k => state.rtabs?.set(k),
+    showEmb: m => {
+      state.rtabs?.set('emb');
+      state.emb?.setMode(m);
+      state.emb?.open(true);
+    },
     analyze: g => analyzeGarment(g),
     openDirectory: () => openConfig(),
     prefGet: k => {
@@ -68,6 +76,21 @@ export function init() {
     calInfo,
     colorFamily,
     toast,
+    esc,
+    dn,
+    emps: g => empsFor(g),
+    empXY,
+    empAvailable,
+    spotOf,
+    moveTo,
+    forbidden: t => forbiddenIn(t),
+    uniName: id => (id ? L(uniById(id)) : ''),
+    /* motifs: pieces of the catalogue whose technique is embroidery */
+    motifs: () =>
+      state.lib.parts.filter(
+        d => !d.hidden && d.info?.technique === 'broderie' && !(isClient() && d.info?.valide === false),
+      ),
+    findDef: id => state.lib.parts.find(d => d.id === id),
     addPiece: (d, x, y, e) => addPiece(d, x, y, e),
     refreshPiece: p => {
       p.def.v = (p.def.v || 0) + 1;
@@ -237,7 +260,7 @@ export function init() {
       counts();
       if (state.sel !== selSeen) {
         selSeen = state.sel;
-        if (state.sel && state.sel.def && state.sel.def.info && state.sel.def.info.txt) set('emb');
+        if (state.sel && state.sel.def && state.sel.def.info && (state.sel.def.info.txt || state.sel.def.info.motif)) set('emb');
       }
       if (cur === 'ai' && isClient()) set('parts');
     }

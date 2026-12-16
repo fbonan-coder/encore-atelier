@@ -3,7 +3,8 @@ import { money } from '../commerce/catalogue.js';
 import { fmtDate, orderRef } from '../commerce/documents.js';
 import { $ } from '../core/utils.js';
 import { estimate, range } from '../domain/estimate.js';
-import { L, ZONE_FR, dn } from '../domain/referentiel.js';
+import { L, dn } from '../domain/referentiel.js';
+import { placeLabel } from '../domain/emplacements.js';
 import { endDamage, startDamage } from './damage.js';
 import { openFiche } from './fiche-ui.js';
 import { lineRange, openProject } from './project.js';
@@ -14,7 +15,7 @@ export function buildRecap(g) {
   const est = estimate(g);
   const lines = est.items.map(e => ({
     name: dn(e.p.def),
-    sub: [e.tech ? L(e.tech) : '', ZONE_FR[e.p.zone || 'plat']].filter(Boolean).join(' · '),
+    sub: [e.tech ? L(e.tech) : '', placeLabel(e.p, g)].filter(Boolean).join(' · '),
     ref: e.p.def.info?.reference || '',
     qty: 1,
     pu: e.price,

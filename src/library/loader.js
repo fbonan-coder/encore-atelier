@@ -113,7 +113,7 @@ export async function loadCatalog() {
 }
 export function refreshCounts() {
   const np = state.lib.pins.filter(d => !d.hidden).length,
-    nq = state.lib.parts.filter(d => !d.hidden).length;
+    nq = state.lib.parts.filter(d => !d.hidden && d.info?.technique !== 'broderie').length; // motifs are in Broderie
   $('#cPins').textContent = np;
   $('#cParts').textContent = nq;
   $('#pinsEmpty').hidden = np > 0;

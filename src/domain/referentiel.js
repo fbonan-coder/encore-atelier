@@ -44,7 +44,48 @@ export const REF0 = () => ({
     maxElements: null,
     coefSupport: { tissu: 1, epais: 1.3, maille: 1.4, cuir: 1.6 },
     coefZone: { plat: 1, poche: 1.15, manche: 1.2, dos: 1, col: 1.3, couture: 1.4 },
+    /* hand embroidery (chosen by the emplacement): longer and later than machine embroidery */
+    coefMain: 1.6,
+    delaiMain: 3,
+    /* words and symbols that are never embroidered (one per line or separated by commas) */
+    motsInterdits: '卐, 卍, nazi, hitler, SS',
   },
+  /* where an element can go, by kind of garment: position in the garment's box (front view, or the back
+     when the photo shows both sides), surface (pricing coefficient, allowed zones) and how text or motif
+     embroidery is done there */
+  emplacements: [
+    { id: 'poitrine-g', fr: 'Poitrine gauche', en: 'Left chest', kind: 'haut', face: 'devant', fx: 0.68, fy: 0.3, zone: 'plat', broderie: 'machine' },
+    { id: 'poitrine-d', fr: 'Poitrine droite', en: 'Right chest', kind: 'haut', face: 'devant', fx: 0.32, fy: 0.3, zone: 'plat', broderie: 'machine' },
+    { id: 'manche-g', fr: 'Manche gauche', en: 'Left sleeve', kind: 'haut', face: 'devant', fx: 0.9, fy: 0.42, zone: 'manche', broderie: 'main' },
+    { id: 'manche-d', fr: 'Manche droite', en: 'Right sleeve', kind: 'haut', face: 'devant', fx: 0.1, fy: 0.42, zone: 'manche', broderie: 'main' },
+    { id: 'coude-g', fr: 'Coude gauche', en: 'Left elbow', kind: 'haut', face: 'devant', fx: 0.93, fy: 0.62, zone: 'manche', broderie: 'main' },
+    { id: 'coude-d', fr: 'Coude droit', en: 'Right elbow', kind: 'haut', face: 'devant', fx: 0.07, fy: 0.62, zone: 'manche', broderie: 'main' },
+    { id: 'col', fr: 'Col', en: 'Collar', kind: 'haut', face: 'devant', fx: 0.5, fy: 0.06, zone: 'col', broderie: 'main' },
+    { id: 'boutonniere', fr: 'Boutonnière', en: 'Buttonhole placket', kind: 'haut', face: 'devant', fx: 0.53, fy: 0.45, zone: 'couture', broderie: 'main' },
+    { id: 'poche-g', fr: 'Poche gauche', en: 'Left pocket', kind: 'haut', face: 'devant', fx: 0.68, fy: 0.74, zone: 'poche', broderie: 'main' },
+    { id: 'poche-d', fr: 'Poche droite', en: 'Right pocket', kind: 'haut', face: 'devant', fx: 0.32, fy: 0.74, zone: 'poche', broderie: 'main' },
+    { id: 'taille', fr: 'Taille', en: 'Waist', kind: 'haut', face: 'devant', fx: 0.5, fy: 0.9, zone: 'plat', broderie: 'machine' },
+    { id: 'dos', fr: 'Dos', en: 'Back', kind: 'haut', face: 'dos', fx: 0.5, fy: 0.35, zone: 'dos', broderie: 'machine' },
+    { id: 'b-taille', fr: 'Ceinture', en: 'Waistband', kind: 'bas', face: 'devant', fx: 0.5, fy: 0.04, zone: 'couture', broderie: 'main' },
+    { id: 'b-poche-g', fr: 'Poche gauche', en: 'Left pocket', kind: 'bas', face: 'devant', fx: 0.78, fy: 0.12, zone: 'poche', broderie: 'main' },
+    { id: 'b-poche-d', fr: 'Poche droite', en: 'Right pocket', kind: 'bas', face: 'devant', fx: 0.22, fy: 0.12, zone: 'poche', broderie: 'main' },
+    { id: 'b-jambe-g', fr: 'Jambe gauche', en: 'Left leg', kind: 'bas', face: 'devant', fx: 0.74, fy: 0.75, zone: 'plat', broderie: 'main' },
+    { id: 'b-jambe-d', fr: 'Jambe droite', en: 'Right leg', kind: 'bas', face: 'devant', fx: 0.26, fy: 0.75, zone: 'plat', broderie: 'main' },
+    { id: 'b-genou-g', fr: 'Genou gauche', en: 'Left knee', kind: 'bas', face: 'devant', fx: 0.74, fy: 0.52, zone: 'plat', broderie: 'main' },
+    { id: 'b-genou-d', fr: 'Genou droit', en: 'Right knee', kind: 'bas', face: 'devant', fx: 0.26, fy: 0.52, zone: 'plat', broderie: 'main' },
+    { id: 'b-dos', fr: 'Poches arrière', en: 'Back pockets', kind: 'bas', face: 'dos', fx: 0.5, fy: 0.2, zone: 'poche', broderie: 'main' },
+  ],
+  /* the Encore threads: colours offered to clients, by technique (DMC references; screen colours are approximations) */
+  fils: [
+    { id: '310', fr: 'Noir', en: 'Black', hex: '#141414', metal: false, tech: ['broderie', 'sashiko', 'perlage'] },
+    { id: 'B5200', fr: 'Blanc', en: 'White', hex: '#fbfbf8', metal: false, tech: ['broderie', 'sashiko', 'perlage'] },
+    { id: '414', fr: 'Gris', en: 'Grey', hex: '#8c8c8c', metal: false, tech: ['broderie', 'sashiko', 'perlage'] },
+    { id: '823', fr: 'Bleu marine', en: 'Navy blue', hex: '#213063', metal: false, tech: ['broderie'] },
+    { id: '321', fr: 'Rouge', en: 'Red', hex: '#c72b3b', metal: false, tech: ['broderie', 'sashiko', 'perlage'] },
+    { id: '797', fr: 'Bleu', en: 'Blue', hex: '#13477d', metal: false, tech: ['broderie', 'sashiko'] },
+    { id: 'E3821', fr: 'Or métallisé', en: 'Metallic gold', hex: '#cfa63f', metal: true, tech: ['perlage'] },
+    { id: 'E168', fr: 'Argent métallisé', en: 'Metallic silver', hex: '#c0c3c7', metal: true, tech: ['perlage'] },
+  ],
   techniques: [
     {
       id: 'patch',
@@ -257,7 +298,7 @@ export function mergeRef(base, s) {
   r.settings = { ...base.settings, ...(s.settings || {}) };
   r.settings.coefSupport = { ...base.settings.coefSupport, ...(s.settings?.coefSupport || {}) };
   r.settings.coefZone = { ...base.settings.coefZone, ...(s.settings?.coefZone || {}) };
-  for (const k of ['techniques', 'matieres', 'univers', 'rules', 'artisans']) if (!Array.isArray(r[k])) r[k] = base[k];
+  for (const k of ['techniques', 'matieres', 'univers', 'rules', 'artisans', 'emplacements', 'fils']) if (!Array.isArray(r[k])) r[k] = base[k];
   return r;
 }
 state.refT = null;
@@ -267,6 +308,20 @@ export function saveRef() {
     if (!isStaff()) return;
     settings.set('referential', state.REF).catch(e => toast('Référentiel non enregistré : ' + e.message));
   }, 400);
+}
+/* a forbidden word or symbol found in a text to embroider (accents and case ignored; words match whole) */
+export function forbiddenIn(text) {
+  const t = norm(String(text || ''));
+  if (!t) return null;
+  for (const raw of String(state.REF.settings.motsInterdits || '').split(/[\n,;]+/)) {
+    const w = norm(raw.trim());
+    if (!w) continue;
+    if (/[a-z0-9]/.test(w)) {
+      const re = new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9])');
+      if (re.test(t)) return raw.trim();
+    } else if (t.includes(w)) return raw.trim();
+  }
+  return null;
 }
 export const techById = id => state.REF.techniques.find(t => t.id === id);
 export const matById = id => state.REF.matieres.find(m => m.id === id);
