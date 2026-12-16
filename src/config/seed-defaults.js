@@ -9,7 +9,8 @@ import { refreshLibraryUI } from './tables.js';
 /* ================= Formes perlées par défaut =================
    Eleven silhouettes shipped with the app (public/seed/perlage), added to the catalogue as pieces whose
    technique is « Perlage », section « Formes perlées »: they are the shapes offered in Broderie → Perlé.
-   They are added once, the first time the atelier opens a catalogue that has no bead shape; the button in
+   They are added once, the first time the atelier opens the app (those already in the catalogue under the same
+   name are skipped); the button in
    Administration → Broderie adds back the ones that are missing. Once added they are ordinary catalogue
    pieces: renamed, hidden, priced or deleted like any other. */
 
@@ -67,17 +68,16 @@ export async function addDefaultBeadShapes({ quiet = false } = {}) {
   return n;
 }
 
-/* first opening of a catalogue without any bead shape, by the atelier: add them once */
+/* first opening by the atelier: add the default shapes that are not in the catalogue yet, once
+   (a shape deleted afterwards does not come back) */
 export async function seedOnce() {
   if (!isStaff()) return;
   const done = settings.get('seeds') || {};
-  if (done.perlage) return;
-  if (!state.lib.parts.some(d => d.info?.technique === 'perlage')) {
-    const n = await addDefaultBeadShapes({ quiet: true });
-    if (n) toast(`${n} formes perlées par défaut ajoutées au catalogue (Broderie → Perlé).`);
-  }
+  if (done.formes) return;
+  const n = await addDefaultBeadShapes({ quiet: true });
+  if (n) toast(`${n} formes perlées par défaut ajoutées au catalogue (Broderie → Motif et Perlé).`);
   try {
-    await settings.set('seeds', { ...done, perlage: true });
+    await settings.set('seeds', { ...done, formes: true });
   } catch (e) {}
 }
 
