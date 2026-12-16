@@ -288,7 +288,7 @@ export function createGuide(A) {
   /* ---------- technique picker: what the client wants to add, before any style ---------- */
   function techniques() {
     const ok = d => !d.hidden && d.info?.valide !== false;
-    const motifs = A.lib().parts.filter(d => ok(d) && d.info?.technique === 'broderie'),
+    const motifs = A.lib().parts.filter(d => ok(d) && ['broderie', 'perlage'].includes(d.info?.technique)),
       shapes = A.lib().parts.filter(d => ok(d) && ['broderie', 'perlage'].includes(d.info?.technique)),
       beads = A.beadCount(),
       patches = A.lib().parts.filter(d => ok(d) && !['broderie', 'perlage'].includes(d.info?.technique)),

@@ -572,7 +572,7 @@ export function createEmbroidery(A) {
         <div id="embMotif" hidden>
           <span class="emb-l">Motif</span>
           <div class="emb-motifs" id="embMotifs"></div>
-          <p class="emb-hint" id="embMotifNone" hidden>Aucun motif au catalogue pour l’instant.</p>
+          <p class="emb-hint" id="embMotifNone" hidden>Aucun motif au catalogue : ajoutez des pièces de technique Broderie ou Perlage, ou les formes perlées par défaut (Administration → Broderie).</p>
         </div>
         <div id="embPerle" hidden>
           <span class="emb-l">Forme</span>

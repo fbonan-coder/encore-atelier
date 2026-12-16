@@ -100,10 +100,14 @@ export function init() {
     },
     forbidden: t => forbiddenIn(t),
     uniName: id => (id ? L(uniById(id)) : ''),
-    /* motifs: pieces of the catalogue whose technique is embroidery */
+    /* motifs: pieces of the catalogue whose technique is embroidery or beading (the same silhouettes can be
+       embroidered in thread or covered with beads) */
     motifs: () =>
       state.lib.parts.filter(
-        d => !d.hidden && d.info?.technique === 'broderie' && !(isClient() && d.info?.valide === false),
+        d =>
+          !d.hidden &&
+          ['broderie', 'perlage'].includes(d.info?.technique) &&
+          !(isClient() && d.info?.valide === false),
       ),
     /* shapes for beading: embroidery motifs and pieces whose technique is beading */
     shapes: () =>

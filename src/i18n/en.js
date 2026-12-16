@@ -907,6 +907,8 @@ export const EN = {
   Motif: 'Motif',
   'Type de broderie': 'Kind of embroidery',
   'Aucun motif au catalogue pour l’instant.': 'No motif in the catalogue yet.',
+  'Aucun motif au catalogue : ajoutez des pièces de technique Broderie ou Perlage, ou les formes perlées par défaut (Administration → Broderie).':
+    'No motif in the catalogue: add pieces with the Embroidery or Beading technique, or the default bead shapes (Administration → Embroidery).',
   Largeur: 'Width',
   'Couleurs d’origine': 'Original colours',
   'Autres motifs': 'Other motifs',
