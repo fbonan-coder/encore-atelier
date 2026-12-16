@@ -65,6 +65,8 @@ Le panneau Broderie a quatre modes : **Texte**, **Motif**, **Perlé** et **Répa
 
 Tailles : chaque technique a une taille min et max (cm, plus grand côté) ; un texte a une hauteur de lettres min et max (`texteHMin`, `texteHMax`) ; chaque emplacement a une largeur max (`maxw`). Le client peut saisir une taille libre, ramenée dans ces limites ; un élément trop large pour son emplacement ne peut pas être ajouté, et `rules.js` le signale. Les matières ont une image et des dimensions (largeur, hauteur, épaisseur en mm) : la largeur sert de diamètre aux perles.
 
+Formes perlées par défaut : onze silhouettes livrées dans `public/seed/perlage` (cœur, étoile, éclair, lune, soleil, fleur, feuille, papillon, goutte, œil, losange). `config/seed-defaults.js` les ajoute au catalogue (technique Perlage, section « Formes perlées ») la première fois que l’atelier ouvre un catalogue sans forme perlée, une seule fois (`settings.seeds.perlage`) ; *Administration → Broderie → Ajouter les formes perlées par défaut* remet celles qui manquent. Le référentiel version 3 ajoute aussi des perles et sequins de couleur (blanc nacré, or, argent, rouge, bleu roi, sequins argent et noir).
+
 ## Photo du dos
 
 `src/garment/back.js` : la photo du dos, facultative, est mise à côté de celle du devant dans une seule image (devant à sa taille, dos à la même hauteur). Les éléments posés, les accidents et l’étalonnage sont recalés ; la séparation est gardée dans `details(g).dos`. Les emplacements « Dos » utilisent la moitié droite ; le sélecteur Devant / Dos / Les deux zoome sur une moitié. Retirer le dos recadre l’image et retire ce qui était posé dessus.

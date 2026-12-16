@@ -39,6 +39,7 @@ import { init as initPersist } from './config/persist.js';
 import { init as initAccount } from './app/account.js';
 import { init as initBack } from './garment/back.js';
 import { init as initInsp } from './guide/inspirations.js';
+import { init as initSeed } from './config/seed-defaults.js';
 import { startBackend } from './services/backend.js';
 import { authGate } from './app/auth.js';
 import { loadCatalog } from './library/loader.js';
@@ -79,6 +80,7 @@ import { loadCatalog } from './library/loader.js';
   init31(); // app/boot.js
   initBack();
   initInsp();
+  initSeed();
   initPersist();
   initAccount();
   await loadCatalog();

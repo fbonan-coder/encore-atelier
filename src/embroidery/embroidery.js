@@ -626,7 +626,7 @@ export function createEmbroidery(A) {
   const shapeGrid = (list, attr) => {
     const groups = new Map();
     for (const d of list) {
-      const k = A.uniName((d.info?.univers || [])[0]) || 'Autres motifs';
+      const k = A.uniName((d.info?.univers || [])[0]) || d.group || 'Autres motifs';
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(d);
     }

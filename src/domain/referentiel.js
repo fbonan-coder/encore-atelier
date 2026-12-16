@@ -52,7 +52,7 @@ export const REF0 = () => ({
     /* letter height of embroidered text (cm) */
     texteHMin: 0.8,
     texteHMax: 10,
-    refVersion: 2,
+    refVersion: 3,
   },
   /* where an element can go, by kind of garment: position in the garment's box (front view, or the back
      when the photo shows both sides), surface (pricing coefficient, allowed zones) and how text or motif
@@ -329,6 +329,118 @@ export const REF0 = () => ({
       delayDays: 0,
       qty: 600,
     },
+    {
+      id: 'm8',
+      ref: 'PR-BL-3',
+      fr: 'Perle rocaille blanche nacrée',
+      en: 'Pearly white seed bead',
+      family: 'perle',
+      size: '3 mm',
+      lmm: 3.0,
+      groupe: 'rocaille-blanc',
+      color: '#f1ede4',
+      cost: 0.03,
+      timeMin: 0.25,
+      status: 'stock',
+      delayDays: 0,
+      qty: null,
+    },
+    {
+      id: 'm9',
+      ref: 'PR-OR-3',
+      fr: 'Perle rocaille dorée',
+      en: 'Gold seed bead',
+      family: 'perle',
+      size: '3 mm',
+      lmm: 3.0,
+      groupe: 'rocaille-or',
+      color: '#c9a227',
+      cost: 0.03,
+      timeMin: 0.25,
+      status: 'stock',
+      delayDays: 0,
+      qty: null,
+    },
+    {
+      id: 'm10',
+      ref: 'PR-AR-3',
+      fr: 'Perle rocaille argentée',
+      en: 'Silver seed bead',
+      family: 'perle',
+      size: '3 mm',
+      lmm: 3.0,
+      groupe: 'rocaille-argent',
+      color: '#bfc3c8',
+      cost: 0.03,
+      timeMin: 0.25,
+      status: 'stock',
+      delayDays: 0,
+      qty: null,
+    },
+    {
+      id: 'm11',
+      ref: 'PR-RO-3',
+      fr: 'Perle rocaille rouge',
+      en: 'Red seed bead',
+      family: 'perle',
+      size: '3 mm',
+      lmm: 3.0,
+      groupe: 'rocaille-rouge',
+      color: '#b3202f',
+      cost: 0.03,
+      timeMin: 0.25,
+      status: 'stock',
+      delayDays: 0,
+      qty: null,
+    },
+    {
+      id: 'm12',
+      ref: 'PR-BU-3',
+      fr: 'Perle rocaille bleu roi',
+      en: 'Royal blue seed bead',
+      family: 'perle',
+      size: '3 mm',
+      lmm: 3.0,
+      groupe: 'rocaille-bleu',
+      color: '#1d3f9e',
+      cost: 0.03,
+      timeMin: 0.25,
+      status: 'stock',
+      delayDays: 0,
+      qty: null,
+    },
+    {
+      id: 'm13',
+      ref: 'SQ-AR-6',
+      fr: 'Sequin argenté',
+      en: 'Silver sequin',
+      family: 'sequin',
+      size: '6 mm',
+      lmm: 6.0,
+      groupe: 'sequin-argent',
+      color: '#c8ccd2',
+      cost: 0.04,
+      timeMin: 0.35,
+      status: 'stock',
+      delayDays: 0,
+      qty: null,
+    },
+    {
+      id: 'm14',
+      ref: 'SQ-NO-6',
+      fr: 'Sequin noir',
+      en: 'Black sequin',
+      family: 'sequin',
+      size: '6 mm',
+      lmm: 6.0,
+      groupe: 'sequin-noir',
+      color: '#1a1a1a',
+      cost: 0.04,
+      timeMin: 0.35,
+      status: 'stock',
+      delayDays: 0,
+      qty: null,
+    },
   ],
   univers: [],
   rules: [],
@@ -358,11 +470,14 @@ export function mergeRef(base, s) {
     });
   fill('techniques', ['tmin', 'tmax']);
   fill('emplacements', ['maxw']);
-  /* version 2 adds the weaving / darning technique */
-  if ((s.settings?.refVersion || 1) < 2) {
+  /* version 2 adds the weaving / darning technique, version 3 more bead colours */
+  const v = s.settings?.refVersion || 1;
+  if (v < 2)
     for (const id of ['tissage']) if (!r.techniques.some(t => t.id === id)) r.techniques.push(base.techniques.find(t => t.id === id));
-    r.settings.refVersion = 2;
-  }
+  if (v < 3)
+    for (const id of ['m8', 'm9', 'm10', 'm11', 'm12', 'm13', 'm14'])
+      if (!r.matieres.some(m => m.id === id)) r.matieres.push(base.matieres.find(m => m.id === id));
+  r.settings.refVersion = 3;
   return r;
 }
 state.refT = null;

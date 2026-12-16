@@ -17,6 +17,7 @@ import { makeEl } from '../editor/pieces.js';
 import { applyView } from '../editor/view.js';
 import { details } from '../garment/details.js';
 import { faceUI } from '../garment/back.js';
+import { seedOnce } from '../config/seed-defaults.js';
 import { renderPanel } from './palettes.js';
 import { loadMontage } from '../montage/montage.js';
 import { toast } from '../ui/toast.js';
@@ -108,6 +109,8 @@ export async function loadCatalog() {
   renderStrip();
   markClean();
   refreshCounts();
+  /* the default bead shapes, added once for the atelier (config/seed-defaults.js) */
+  await seedOnce();
   const g0 = state.lib.garments.find(g => !g.hidden);
   if (g0) showGarment(g0);
   else if (state.dressing.length && !isStaff()) showGarment(state.dressing[0]);
