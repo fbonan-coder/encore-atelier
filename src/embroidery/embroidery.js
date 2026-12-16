@@ -541,12 +541,15 @@ export function createEmbroidery(A) {
   }
 
   /* ---------- panel ---------- */
-  const MODES = [
+  /* tabs: a motif is either embroidered in thread or covered with beads (MODE 'motif' or 'perle') */
+  const TABS = [
     ['text', 'Texte'],
     ['motif', 'Motif'],
-    ['perle', 'Perlé'],
     ['rep', 'Réparation'],
   ];
+  const MODES = [['text'], ['motif'], ['perle'], ['rep']];
+  const tabOf = m => (m === 'perle' ? 'motif' : m);
+  let lastFinish = 'motif';
   function build() {
     const sec = document.createElement('div');
     sec.className = 'sec emb';
@@ -558,7 +561,7 @@ export function createEmbroidery(A) {
         <svg class="i chev" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></svg>
       </button>
       <div class="emb-body" id="embBody" hidden>
-        <div class="emb-mode" role="tablist" aria-label="Type de broderie">${MODES.map(([k, l]) => `<button type="button" role="tab" data-mode="${k}">${l}</button>`).join('')}</div>
+        <div class="emb-mode" role="tablist" aria-label="Type de broderie">${TABS.map(([k, l]) => `<button type="button" role="tab" data-mode="${k}">${l}</button>`).join('')}</div>
         <p class="emb-editing" id="embEditing" hidden>Élément sélectionné : vos réglages s’appliquent directement.</p>
         <div id="embText">
           <label class="emb-l" for="txText">Texte</label>
@@ -572,21 +575,20 @@ export function createEmbroidery(A) {
         <div id="embMotif" hidden>
           <span class="emb-l">Motif</span>
           <div class="emb-motifs" id="embMotifs"></div>
-          <p class="emb-hint" id="embMotifNone" hidden>Aucun motif au catalogue : ajoutez des pièces de technique Broderie ou Perlage, ou les formes perlées par défaut (Administration → Broderie).</p>
-        </div>
-        <div id="embPerle" hidden>
-          <span class="emb-l">Forme</span>
-          <div class="emb-motifs" id="embShapes"></div>
-          <p class="emb-hint" id="embShapeNone" hidden>Aucune forme au catalogue pour l’instant.</p>
-          <span class="emb-l">Couleur</span>
-          <div class="emb-mode emb-seg" role="radiogroup" aria-label="Couleur"><button type="button" role="radio" data-grad="0">Unie</button><button type="button" role="radio" data-grad="1">Dégradé</button></div>
-          <span class="emb-l"><span id="embBeadAL">Perle</span> <small id="embBeadA"></small></span>
-          <div class="emb-beads" role="radiogroup" aria-label="Perle" id="embBeadsA"></div>
-          <div id="embGradB" hidden>
-            <span class="emb-l">Jusqu’à <small id="embBeadB"></small></span>
-            <div class="emb-beads" role="radiogroup" aria-label="Deuxième perle" id="embBeadsB"></div>
+          <p class="emb-hint" id="embMotifNone" hidden>Aucun motif au catalogue pour l’instant.</p>
+          <span class="emb-l">Réalisation</span>
+          <div class="emb-mode emb-seg" role="radiogroup" aria-label="Réalisation"><button type="button" role="radio" data-finish="motif">Brodé au fil</button><button type="button" role="radio" data-finish="perle">Perlé</button></div>
+          <div id="embPerle" hidden>
+            <span class="emb-l">Couleur</span>
+            <div class="emb-mode emb-seg" role="radiogroup" aria-label="Couleur"><button type="button" role="radio" data-grad="0">Unie</button><button type="button" role="radio" data-grad="1">Dégradé</button></div>
+            <span class="emb-l"><span id="embBeadAL">Perle</span> <small id="embBeadA"></small></span>
+            <div class="emb-beads" role="radiogroup" aria-label="Perle" id="embBeadsA"></div>
+            <div id="embGradB" hidden>
+              <span class="emb-l">Jusqu’à <small id="embBeadB"></small></span>
+              <div class="emb-beads" role="radiogroup" aria-label="Deuxième perle" id="embBeadsB"></div>
+            </div>
+            <p class="emb-hint" id="embBeadNone" hidden>Aucune perle dans les matières (famille perle ou sequin).</p>
           </div>
-          <p class="emb-hint" id="embBeadNone" hidden>Aucune perle dans les matières (famille perle ou sequin).</p>
         </div>
         <div id="embRep" hidden>
           <span class="emb-l">Point</span>
@@ -666,9 +668,6 @@ export function createEmbroidery(A) {
     const ms = motifs();
     put('embMotifs', ms.map(d => d.id + d.src).join(), shapeGrid(ms, 'data-motif'));
     $('#embMotifNone').hidden = ms.length > 0;
-    const sh = shapes();
-    put('embShapes', sh.map(d => d.id + d.src).join(), shapeGrid(sh, 'data-shape'));
-    $('#embShapeNone').hidden = sh.length > 0;
     const bl = beadsList();
     const beadBtns = attr =>
       bl
@@ -701,9 +700,9 @@ export function createEmbroidery(A) {
       wide = MODE !== 'text';
     $('#embBody')
       .querySelectorAll('[data-mode]')
-      .forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === MODE)));
+      .forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === tabOf(MODE))));
     $('#embText').hidden = MODE !== 'text';
-    $('#embMotif').hidden = MODE !== 'motif';
+    $('#embMotif').hidden = tabOf(MODE) !== 'motif';
     $('#embPerle').hidden = MODE !== 'perle';
     $('#embRep').hidden = MODE !== 'rep';
     $('#embWidth').hidden = !wide;
@@ -735,8 +734,8 @@ export function createEmbroidery(A) {
     mark('[data-font]', 'font', T.font);
     mark('[data-thread]', 'thread', MODE === 'motif' ? M.thread : MODE === 'rep' ? R.thread : T.thread);
     mark('[data-spot]', 'spot', curEmp()?.id);
-    mark('[data-motif]', 'motif', M.of);
-    mark('[data-shape]', 'shape', P.of);
+    mark('[data-motif]', 'motif', MODE === 'perle' ? P.of : M.of);
+    mark('[data-finish]', 'finish', MODE);
     mark('[data-bead]', 'bead', P.a);
     mark('[data-beadb]', 'beadb', P.b);
     mark('[data-grad]', 'grad', P.grad ? '1' : '0');
@@ -873,7 +872,14 @@ export function createEmbroidery(A) {
       const b = e.target.closest('button');
       if (!b || b.id === 'embAdd' || b.disabled) return;
       const d = b.dataset;
-      if (d.mode) return setMode(d.mode);
+      if (d.mode) return setMode(d.mode === 'motif' ? lastFinish : d.mode);
+      if (d.finish) {
+        /* same motif, embroidered in thread or beaded */
+        if (d.finish === 'perle') P.of = M.of || P.of;
+        else M.of = P.of || M.of;
+        setMode(d.finish);
+        return updateWidthEl();
+      }
       if (d.font) T.font = d.font;
       else if (d.h) {
         T.h = +d.h;
@@ -881,8 +887,10 @@ export function createEmbroidery(A) {
       } else if (d.mw) {
         if (W_OF[MODE]) W_OF[MODE].w = +d.mw;
         wChosen = true;
-      } else if (d.motif) M.of = d.motif;
-      else if (d.shape) P.of = d.shape;
+      } else if (d.motif) {
+        M.of = d.motif;
+        P.of = d.motif;
+      }
       else if (d.bead) P.a = d.bead;
       else if (d.beadb) P.b = d.beadb;
       else if (d.grad) {
@@ -913,10 +921,10 @@ export function createEmbroidery(A) {
     /* drag a motif or a shape onto the garment: it is added where it is dropped */
     const DT = 'application/x-encore-emb';
     $('#embBody').addEventListener('dragstart', e => {
-      const b = e.target.closest('[data-motif],[data-shape]');
+      const b = e.target.closest('[data-motif]');
       if (!b) return;
-      const mode = b.dataset.motif ? 'motif' : 'perle';
-      e.dataTransfer.setData(DT, JSON.stringify({ mode, id: b.dataset.motif || b.dataset.shape }));
+      const mode = MODE === 'perle' ? 'perle' : 'motif';
+      e.dataTransfer.setData(DT, JSON.stringify({ mode, id: b.dataset.motif }));
       e.dataTransfer.effectAllowed = 'copy';
       const im = b.querySelector('img');
       if (im) e.dataTransfer.setDragImage(im, im.width / 2, im.height / 2);
@@ -960,8 +968,8 @@ export function createEmbroidery(A) {
         const x = (e.clientX - R.left) / R.width,
           y = (e.clientY - R.top) / R.height;
         if (x < 0 || y < 0 || x > 1 || y > 1) return;
-        if (d.mode === 'motif') M.of = d.id;
-        else P.of = d.id;
+        M.of = d.id;
+        P.of = d.id;
         if (MODE !== d.mode) setMode(d.mode);
         else paint();
         addWidthEl(d.mode, { x, y });
@@ -977,9 +985,10 @@ export function createEmbroidery(A) {
   }
   function setMode(m) {
     MODE = MODES.some(([k]) => k === m) ? m : 'text';
-    if (MODE === 'motif' && !M.of && motifs().length) M.of = motifs()[0].id;
+    if (MODE === 'motif' || MODE === 'perle') lastFinish = MODE;
+    if (MODE === 'motif' && !M.of) M.of = P.of || motifs()[0]?.id || null;
     if (MODE === 'perle') {
-      if (!P.of && shapes().length) P.of = shapes()[0].id;
+      if (!P.of) P.of = M.of || shapes()[0]?.id || null;
       if (!beadOf(P.a) && beadsList().length) P.a = beadsList()[0].id;
     }
     if (MODE === 'rep' && !pointOf(R.point)) R.point = pointsList()[0]?.id;

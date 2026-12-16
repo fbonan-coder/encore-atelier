@@ -27,7 +27,7 @@ export const BEAD_SHAPES = [
   { f: 'oeil', fr: 'Œil', en: 'Eye' },
   { f: 'losange', fr: 'Losange', en: 'Diamond' },
 ];
-export const SHAPES_GROUP = 'Formes perlées';
+export const SHAPES_GROUP = 'Motifs';
 
 export async function addDefaultBeadShapes({ quiet = false } = {}) {
   const have = new Set(

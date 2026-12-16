@@ -1,7 +1,8 @@
 /* ================= Broderie : texte / motif, emplacement, parcours ================= */
 .emb-mode {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   border: 1px solid var(--rule, var(--line-2));
 }
 .emb-mode button {
@@ -109,7 +110,8 @@
 .emb-mode.emb-seg {
   margin-bottom: 4px;
 }
-.emb-mode.emb-seg button[aria-checked='true'] {
+.emb-mode.emb-seg button[aria-checked='true'],
+.emb-mode.emb-seg button[aria-selected='true'] {
   background: var(--ink);
   color: var(--on-ink);
 }

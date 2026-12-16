@@ -824,7 +824,8 @@ export const EN = {
   'Vous pouvez ensuite déplacer et tourner la broderie directement sur le vêtement.':
     'You can then move and rotate the embroidery directly on the garment.',
   'Ajouter la broderie': 'Add the embroidery',
-  'Motifs et formes perlées': 'Motifs and bead shapes',
+  Réalisation: 'Finish',
+  'Brodé au fil': 'Thread embroidery',
   'Texte, motif, perles ou réparation visible': 'Text, motif, beads or visible mending',
   Perlé: 'Beads',
   'Élément sélectionné : vos réglages s’appliquent directement.': 'Element selected: your settings apply directly.',
