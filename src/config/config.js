@@ -43,6 +43,9 @@ export function cfgList() {
     if (f === 'parts' || f === 'pins' || f === 'garments') {
       if (d.cat !== f) return false;
     }
+    /* motifs and bead shapes: the pieces offered in Broderie → Motif and Perlé */
+    if (f === 'motifs' && !(d.cat === 'parts' && ['broderie', 'perlage'].includes(d.info?.technique))) return false;
+    if (f === 'parts' && ['broderie', 'perlage'].includes(d.info?.technique)) return false;
     if (f === 'hidden' && !d.hidden) return false;
     if (f === 'noprice' && d.info?.prix != null) return false;
     if (f === 'new' && !d._new) return false;
