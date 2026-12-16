@@ -459,7 +459,7 @@ export function createEmbroidery(A) {
   }
   const GROUP = { motif: 'Motifs brodés', perle: 'Broderie perlée', rep: 'Réparation visible' };
   const PREFIX = { motif: 'mot', perle: 'per', rep: 'rep' };
-  async function addWidthEl(mode) {
+  async function addWidthEl(mode, drop = null) {
     const g = A.cur();
     if (!g) return A.toast('Choisissez d’abord un vêtement.');
     const s = { ...W_OF[mode] };
@@ -473,7 +473,7 @@ export function createEmbroidery(A) {
       s,
       r,
     );
-    const tg = mode === 'rep' ? TARGET : null;
+    const tg = drop || (mode === 'rep' ? TARGET : null);
     TARGET = null;
     const at = tg || spotXY(),
       e = tg ? null : curEmp();
@@ -636,7 +636,7 @@ export function createEmbroidery(A) {
           `<div class="emb-mg"><small>${A.esc(k)}</small><div class="emb-mgrid">${l
             .map(
               d =>
-                `<button type="button" role="radio" ${attr}="${A.esc(d.id)}" title="${A.esc(A.dn(d))}"><img alt="" src="${A.esc(d.src)}"><span>${A.esc(A.dn(d))}</span></button>`,
+                `<button type="button" role="radio" draggable="true" ${attr}="${A.esc(d.id)}" title="${A.esc(A.dn(d))}"><img alt="" draggable="false" src="${A.esc(d.src)}"><span>${A.esc(A.dn(d))}</span></button>`,
             )
             .join('')}</div></div>`,
       )
@@ -910,6 +910,64 @@ export function createEmbroidery(A) {
       else updateWidthEl();
     });
     $('#embAdd').addEventListener('click', () => (MODE === 'text' ? addNew() : addWidthEl(MODE)));
+    /* drag a motif or a shape onto the garment: it is added where it is dropped */
+    const DT = 'application/x-encore-emb';
+    $('#embBody').addEventListener('dragstart', e => {
+      const b = e.target.closest('[data-motif],[data-shape]');
+      if (!b) return;
+      const mode = b.dataset.motif ? 'motif' : 'perle';
+      e.dataTransfer.setData(DT, JSON.stringify({ mode, id: b.dataset.motif || b.dataset.shape }));
+      e.dataTransfer.effectAllowed = 'copy';
+      const im = b.querySelector('img');
+      if (im) e.dataTransfer.setDragImage(im, im.width / 2, im.height / 2);
+    });
+    const cv = document.getElementById('canvas'),
+      st = document.getElementById('stage');
+    const ours = e => [...(e.dataTransfer?.types || [])].includes(DT);
+    cv.addEventListener(
+      'dragover',
+      e => {
+        if (!ours(e)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        e.dataTransfer.dropEffect = 'copy';
+        st.classList.add('drop-piece');
+      },
+      true,
+    );
+    cv.addEventListener(
+      'dragleave',
+      e => {
+        if (ours(e) && e.target === cv) st.classList.remove('drop-piece');
+      },
+      true,
+    );
+    cv.addEventListener(
+      'drop',
+      e => {
+        if (!ours(e)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        st.classList.remove('drop-piece');
+        let d;
+        try {
+          d = JSON.parse(e.dataTransfer.getData(DT));
+        } catch (err) {
+          return;
+        }
+        const R = st.getBoundingClientRect();
+        if (st.hidden || !R.width) return;
+        const x = (e.clientX - R.left) / R.width,
+          y = (e.clientY - R.top) / R.height;
+        if (x < 0 || y < 0 || x > 1 || y > 1) return;
+        if (d.mode === 'motif') M.of = d.id;
+        else P.of = d.id;
+        if (MODE !== d.mode) setMode(d.mode);
+        else paint();
+        addWidthEl(d.mode, { x, y });
+      },
+      true,
+    );
     /* fonts used on the canvas: warm them up so the first drawing uses the right face */
     FONTS.forEach(f => {
       try {

@@ -231,6 +231,7 @@ export function init() {
       return;
     }
     const fs = files.filter(isImage);
+    if (!fs.length) return; // something else than photos (a design dragged from the page…)
     if (state.stripSrc === 'dressing' || isClient()) await addDressingFiles(fs);
     else for (const f of fs) await addGarmentFile(f);
   });
