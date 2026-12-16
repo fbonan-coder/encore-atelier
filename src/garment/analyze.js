@@ -11,6 +11,7 @@ import { sync } from '../editor/dock.js';
 import { cleanBlock, cleanOn, runClean, useGarmentImage } from './cleanup.js';
 import { FIBRES, GD, details, gdApply, gdSave, renderDetails, wireDetails } from './details.js';
 import { openFiche, photoToData, saveDressingMeta } from '../project/fiche-ui.js';
+import { addBack, hasBackPhoto } from './back.js';
 import { toast } from '../ui/toast.js';
 
 /* ---------- Analyse de la photo : détection automatique, puis confirmation ----------
@@ -262,6 +263,8 @@ export function renderAnalyze(g, state) {
       </div>
       <label class="btn ana-lab">${g.photos?.etiquette ? 'Remplacer la photo de l’étiquette' : 'Ajouter la photo de l’étiquette'}<input type="file" accept="image/*" capture="environment" id="anaLabel" hidden></label>
       <p class="hint" style="margin:0">L’étiquette permet de lire la composition, la taille et la marque.</p>
+      <label class="btn ana-lab">${hasBackPhoto(g) ? 'Remplacer la photo du dos' : 'Ajouter la photo du dos (facultatif)'}<input type="file" accept="image/*" capture="environment" id="anaBack" hidden></label>
+      <p class="hint" style="margin:0">Pour poser aussi des éléments dans le dos.</p>
     </div>
     <div class="ana-r">
       <p class="ana-state ${state.cls || ''}">${state.msg}</p>
@@ -294,6 +297,12 @@ export function renderAnalyze(g, state) {
   box.querySelector('#anaPts').onclick = () => {
     closeAnalyze(true);
     startCal();
+  };
+  box.querySelector('#anaBack').onchange = async e => {
+    const fl = e.target.files[0];
+    if (!fl) return;
+    await addBack(g, fl);
+    renderAnalyze(g, $('#anaModal')._state || { msg: '' });
   };
   box.querySelector('#anaLabel').onchange = async e => {
     const fl = e.target.files[0];

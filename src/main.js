@@ -37,6 +37,8 @@ import { init as init30 } from './ui/theme.js';
 import { init as init31 } from './app/boot.js';
 import { init as initPersist } from './config/persist.js';
 import { init as initAccount } from './app/account.js';
+import { init as initBack } from './garment/back.js';
+import { init as initInsp } from './guide/inspirations.js';
 import { startBackend } from './services/backend.js';
 import { authGate } from './app/auth.js';
 import { loadCatalog } from './library/loader.js';
@@ -75,6 +77,8 @@ import { loadCatalog } from './library/loader.js';
   init29(); // i18n/i18n.js
   init30(); // ui/theme.js
   init31(); // app/boot.js
+  initBack();
+  initInsp();
   initPersist();
   initAccount();
   await loadCatalog();

@@ -8,6 +8,7 @@ import { qualification } from '../domain/fiche.js';
 import { ZONES, ZONE_FR } from '../domain/referentiel.js';
 import { empAvailable, empName, empsFor, moveTo, spotOf, zoneOf } from '../domain/emplacements.js';
 import { place } from '../editor/pieces.js';
+import { showFaceOf } from '../garment/back.js';
 import { checkProject } from '../domain/rules.js';
 import { sync } from '../editor/dock.js';
 import { guideSync } from '../embroidery/embroidery.js';
@@ -94,6 +95,7 @@ export function init() {
     const x = empsFor(state.cur).find(v => v.id === e.target.value);
     if (!state.sel || !x) return;
     if (moveTo(state.sel, state.cur, x)) place(state.sel);
+    showFaceOf(x);
     sync();
   });
   $('#zoneSel').addEventListener('change', e => {

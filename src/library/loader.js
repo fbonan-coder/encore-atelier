@@ -16,6 +16,7 @@ import { autoMaskOnShow, endMaskEdit } from '../editor/mask.js';
 import { makeEl } from '../editor/pieces.js';
 import { applyView } from '../editor/view.js';
 import { details } from '../garment/details.js';
+import { faceUI } from '../garment/back.js';
 import { renderPanel } from './palettes.js';
 import { loadMontage } from '../montage/montage.js';
 import { toast } from '../ui/toast.js';
@@ -113,7 +114,7 @@ export async function loadCatalog() {
 }
 export function refreshCounts() {
   const np = state.lib.pins.filter(d => !d.hidden).length,
-    nq = state.lib.parts.filter(d => !d.hidden && d.info?.technique !== 'broderie').length; // motifs are in Broderie
+    nq = state.lib.parts.filter(d => !d.hidden && !['broderie', 'perlage'].includes(d.info?.technique)).length; // motifs and shapes are in Broderie
   $('#cPins').textContent = np;
   $('#cParts').textContent = nq;
   $('#pinsEmpty').hidden = np > 0;
@@ -166,6 +167,8 @@ export function showGarment(g) {
   setStep(2);
   sync();
   autoMaskOnShow(g);
+  state.face = 'both';
+  faceUI();
 }
 /* a photo added from the "+" of the shop strip: staff add it to the catalogue, clients to Mon dressing */
 export async function addGarmentFile(f) {

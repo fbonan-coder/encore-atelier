@@ -92,6 +92,183 @@
   display: none;
 }
 
+/* sizes typed by the client */
+.emb-free {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.emb-free input {
+  width: 52px;
+  height: 30px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+.emb-mode.emb-seg {
+  margin-bottom: 4px;
+}
+.emb-mode.emb-seg button[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+/* beads: colour, picture if any, size */
+.emb-beads {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+.emb-beads button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.emb-beads button i,
+.emb-beads button img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.emb-beads button i {
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.75), var(--th) 45%, rgba(0, 0, 0, 0.55));
+}
+.emb-beads button.sequin i {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), var(--th) 45%, rgba(0, 0, 0, 0.45));
+}
+.emb-beads button small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.emb-beads button[aria-checked='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.emb-threads button.none {
+  background: repeating-linear-gradient(45deg, #fff 0 4px, #ddd 4px 8px);
+}
+.gt-rep {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 14px, #f4f1ea 14px 16px),
+    #24345a;
+  -webkit-mask: linear-gradient(#000, #000);
+  width: 70%;
+  height: 70%;
+  margin: auto;
+  background-size: 100% 100%;
+}
+.tbl-img {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px dashed var(--line-2);
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--muted);
+  overflow: hidden;
+}
+.tbl-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* front / back / both */
+.seg-face {
+  display: inline-flex;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+}
+.seg-face[hidden] {
+  display: none;
+}
+.seg-face button {
+  white-space: nowrap;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.seg-face button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+/* inspirations: admin grid and the « champ des possibles » */
+.insp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  padding: 16px;
+}
+.insp-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.insp-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--surface-2);
+}
+.gt-photo {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gt-insp {
+  grid-column: 1 / -1;
+}
+.gt-insp h3 {
+  margin: 8px 0 10px;
+  font-family: var(--serif, serif);
+  font-weight: 400;
+  font-size: 24px;
+}
+.gt-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.gt-strip figure {
+  flex: 0 0 180px;
+  margin: 0;
+  cursor: pointer;
+}
+.gt-strip img {
+  width: 180px;
+  height: 135px;
+  object-fit: cover;
+  display: block;
+}
+.gt-strip figcaption {
+  font-size: 12px;
+  padding-top: 4px;
+}
+.gt-strip figcaption small {
+  display: block;
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 /* ================= Téléphone : version simplifiée ================= */
 @media (max-width: 760px) {
   html,

@@ -59,6 +59,20 @@ Pour un nouveau texte : écrivez-le en français, puis ajoutez sa traduction dan
 - **Montage** `.encore.json` : `{ app:'encore-atelier', version:2, garment:{…, src, mask, fiche, photos, damages}, images:[…], pieces:[{img, x, y, w, r, z, zone, var, repairs}], view, shop }`. Les images sont en data URL.
 - **Sauvegarde** `encore-config.json` (Administration → Exporter / Importer) : `{ app:'encore-config', version:2, shop, ref, items:[{ id, cat, group, name, reference, prix, …, image }] }`.
 
+## Perles, réparation visible, tailles
+
+Le panneau Broderie a quatre modes : **Texte**, **Motif**, **Perlé** et **Réparation**. Le dessin des perles et des réparations est dans `src/embroidery/stitches.js` : `beads()` remplit la silhouette d’une forme du catalogue (technique Broderie ou Perlage) avec des perles ou sequins des **Matières** (famille perle ou sequin), à leur taille réelle, d’une couleur ou en dégradé entre deux références, et compte les perles (composition proportionnelle à la surface) ; `mending()` dessine sashiko (lignes, croix, vagues), boro ou reprisage tissé, sur un tissu de fond facultatif. Points et tissus sont dans le référentiel (`points`, `tissus`) ; la technique *Tissage / reprisage* est ajoutée aux référentiels existants (`refVersion` 2). Depuis l’étape Réparer du parcours, « Réparation visible » pose la réparation sur l’accident.
+
+Tailles : chaque technique a une taille min et max (cm, plus grand côté) ; un texte a une hauteur de lettres min et max (`texteHMin`, `texteHMax`) ; chaque emplacement a une largeur max (`maxw`). Le client peut saisir une taille libre, ramenée dans ces limites ; un élément trop large pour son emplacement ne peut pas être ajouté, et `rules.js` le signale. Les matières ont une image et des dimensions (largeur, hauteur, épaisseur en mm) : la largeur sert de diamètre aux perles.
+
+## Photo du dos
+
+`src/garment/back.js` : la photo du dos, facultative, est mise à côté de celle du devant dans une seule image (devant à sa taille, dos à la même hauteur). Les éléments posés, les accidents et l’étalonnage sont recalés ; la séparation est gardée dans `details(g).dos`. Les emplacements « Dos » utilisent la moitié droite ; le sélecteur Devant / Dos / Les deux zoome sur une moitié. Retirer le dos recadre l’image et retire ce qui était posé dessus.
+
+## Le champ des possibles
+
+`src/guide/inspirations.js` : photos de réalisations ajoutées dans *Administration → Inspirations*, chacune avec une technique et une légende (`state.REF.inspirations`, images réduites). Le choix de la technique du parcours guidé les montre, sur chaque carte et dans une galerie.
+
 ## Téléphone
 
 `src/styles/30-mobile.css` (jusqu’à 760 px) simplifie l’atelier : outils masqués pendant le parcours guidé, vêtement à la largeur de l’écran, et barre fixe en bas pour l’élément sélectionné (emplacement, plus petit / plus grand, retirer). Au doigt, on ne glisse plus les pièces : on les touche, elles se posent sur un emplacement et le vêtement revient à l’écran (`addAtSpot` dans `library/palettes.js`).

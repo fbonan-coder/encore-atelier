@@ -3,7 +3,8 @@ import { isClient } from '../commerce/catalogue.js';
 import { estimate } from './estimate.js';
 import { GTYPE_FR, fiche, supportOf } from './fiche.js';
 import { COLOR_FR, DAMAGE_FR, L, SUPPORTS, SUPPORT_FR, ZONE_FR, dn, techById, uniById, unisOf, forbiddenIn } from './referentiel.js';
-import { zoneOf } from './emplacements.js';
+import { empName, spotOf, zoneOf } from './emplacements.js';
+import { pieceGeom } from '../commerce/calibration.js';
 
 /* ---------- rules & checks ---------- */
 export function pieceCorners(p, g) {
@@ -57,6 +58,27 @@ export function checkProject(g, { client = isClient() } = {}) {
       if (bad) add('block', `Le texte « ${i.txt.text} » ne peut pas être brodé (« ${bad} » est exclu).`, [p.id]);
     }
     const t = techById(i.technique);
+    /* sizes: what the technique can do, and what fits the emplacement (only when the garment is calibrated) */
+    const gm = pieceGeom(p, g);
+    if (gm.cal) {
+      const big = Math.max(gm.wcm, gm.hcm),
+        f = v => String(Math.round(v * 10) / 10).replace('.', ',');
+      if (i.txt) {
+        const h = +i.txt.h || 0;
+        if (st.texteHMin && h && h < st.texteHMin - 0.05)
+          add('block', `${nm} : lettres trop petites pour être brodées (minimum ${f(st.texteHMin)} cm).`, [p.id]);
+        if (st.texteHMax && h > st.texteHMax + 0.05)
+          add('block', `${nm} : lettres trop grandes (maximum ${f(st.texteHMax)} cm).`, [p.id]);
+      } else if (t) {
+        if (t.tmin && big < t.tmin - 0.05)
+          add('block', `${nm} est trop petit pour la technique ${L(t)} (minimum ${f(t.tmin)} cm).`, [p.id]);
+        if (t.tmax && big > t.tmax + 0.05)
+          add('block', `${nm} est trop grand pour la technique ${L(t)} (maximum ${f(t.tmax)} cm).`, [p.id]);
+      }
+      const e = spotOf(p, g);
+      if (e?.maxw && gm.wcm > e.maxw * 1.05)
+        add('warn', `${nm} dépasse la largeur de l’emplacement « ${empName(e)} » (${f(e.maxw)} cm au plus).`, [p.id]);
+    }
     if (t && sup && !t.supports.includes(sup))
       add('block', `${L(t)} n’est pas réalisable sur ${SUPPORT_FR[sup].toLowerCase()} (${nm}).`, [p.id]);
     if (t && !sup && t.supports.length < SUPPORTS.length)

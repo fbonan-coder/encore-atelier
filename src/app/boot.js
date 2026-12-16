@@ -4,7 +4,9 @@ import { isClient } from '../commerce/catalogue.js';
 import { closeAllModals, esc, openModal } from '../commerce/documents.js';
 import { els } from '../core/dom.js';
 import { $ } from '../core/utils.js';
-import { L, colorFamily, dn, forbiddenIn, uniById } from '../domain/referentiel.js';
+import { L, colorFamily, dn, forbiddenIn, techById, uniById } from '../domain/referentiel.js';
+import { beads, mending } from '../embroidery/stitches.js';
+import { showFaceOf } from '../garment/back.js';
 import { empAvailable, empXY, empsFor, moveTo, spotOf } from '../domain/emplacements.js';
 import { damageCovered } from '../domain/rules.js';
 import { addDressingFiles } from '../dressing/dressing.js';
@@ -46,7 +48,16 @@ export function init() {
     addPhoto: f => addDressingFiles([f], { show: true }),
     /* right column: show a tab, or the embroidery panel in text or motif mode */
     setTab: k => state.rtabs?.set(k),
+    mendOver: dm => {
+      state.rtabs?.set('emb');
+      state.emb?.setMode('rep');
+      state.emb?.open(true);
+      state.emb?.target(dm);
+    },
+    insp: () => state.REF.inspirations || [],
+    beadCount: () => state.REF.matieres.filter(m => ['perle', 'sequin'].includes(m.family) && m.status !== 'hors').length,
     showEmb: m => {
+      /* text, motif, beads or visible mending */
       state.rtabs?.set('emb');
       state.emb?.setMode(m);
       state.emb?.open(true);
@@ -82,7 +93,11 @@ export function init() {
     empXY,
     empAvailable,
     spotOf,
-    moveTo,
+    moveTo: (p, g, e) => {
+      const ok = moveTo(p, g, e);
+      if (ok) showFaceOf(e);
+      return ok;
+    },
     forbidden: t => forbiddenIn(t),
     uniName: id => (id ? L(uniById(id)) : ''),
     /* motifs: pieces of the catalogue whose technique is embroidery */
@@ -90,7 +105,18 @@ export function init() {
       state.lib.parts.filter(
         d => !d.hidden && d.info?.technique === 'broderie' && !(isClient() && d.info?.valide === false),
       ),
+    /* shapes for beading: embroidery motifs and pieces whose technique is beading */
+    shapes: () =>
+      state.lib.parts.filter(
+        d =>
+          !d.hidden &&
+          ['broderie', 'perlage'].includes(d.info?.technique) &&
+          !(isClient() && d.info?.valide === false),
+      ),
     findDef: id => state.lib.parts.find(d => d.id === id),
+    tech: id => techById(id),
+    beads,
+    mending,
     addPiece: (d, x, y, e) => addPiece(d, x, y, e),
     refreshPiece: p => {
       p.def.v = (p.def.v || 0) + 1;
@@ -260,7 +286,7 @@ export function init() {
       counts();
       if (state.sel !== selSeen) {
         selSeen = state.sel;
-        if (state.sel && state.sel.def && state.sel.def.info && (state.sel.def.info.txt || state.sel.def.info.motif)) set('emb');
+        if (state.sel && state.sel.def && state.sel.def.info && (state.sel.def.info.txt || state.sel.def.info.motif || state.sel.def.info.perle || state.sel.def.info.reparation)) set('emb');
       }
       if (cur === 'ai' && isClient()) set('parts');
     }

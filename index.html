@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Bodoni+Moda:opsz,wght@6..96,400..700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Dancing+Script:wght@700&family=Graduate&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Bodoni+Moda:opsz,wght@6..96,400..700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Dancing+Script:wght@700&family=Graduate&family=UnifrakturMaguntia&family=Great+Vibes&display=swap"
     />
     <script>
       /* Applies the saved theme before first paint (avoids a flash). */
@@ -220,7 +220,9 @@
               <div class="g-links" id="gLinks" hidden>
                 <button class="linkbtn" type="button" data-g-act="fiche">Fiche de la pièce</button
                 ><button class="linkbtn" type="button" data-g-act="cal">Étalonner</button
-                ><button class="linkbtn" type="button" data-g-act="detect">Détecter depuis la photo</button>
+                ><button class="linkbtn" type="button" data-g-act="detect">Détecter depuis la photo</button
+                ><label class="linkbtn" id="lnkBack">Ajouter le dos<input type="file" accept="image/*" id="backFile" hidden /></label
+                ><button class="linkbtn" type="button" id="btnBackRm" hidden>Retirer le dos</button>
               </div>
               <div class="gpanel" id="gPanel" hidden>
                 <div class="gpanel-head">
@@ -252,6 +254,11 @@
             >
               <span class="sw"></span>Rendu réaliste
             </button>
+            <div class="seg-face" id="faceSeg" role="group" aria-label="Vue" hidden>
+              <button type="button" data-face="devant">Devant</button
+              ><button type="button" data-face="dos">Dos</button
+              ><button type="button" data-face="both">Les deux</button>
+            </div>
             <div class="zoom" role="group" aria-label="Zoom">
               <button type="button" id="zOut" title="Dézoomer (−)" aria-label="Dézoomer">−</button
               ><button type="button" id="zVal" title="Recadrer (0)">100 %</button
@@ -642,6 +649,7 @@
           <button type="button" role="tab" aria-selected="false" data-tab="uni">Univers et règles</button>
           <button type="button" role="tab" aria-selected="false" data-tab="emp">Emplacements</button>
           <button type="button" role="tab" aria-selected="false" data-tab="brd">Broderie</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="insp">Inspirations</button>
           <button type="button" role="tab" aria-selected="false" data-tab="art">Artisans</button>
           <button type="button" role="tab" aria-selected="false" data-tab="ia">Génération d’images</button>
           <button type="button" role="tab" aria-selected="false" data-tab="shop">Boutique et tarifs</button>
@@ -842,6 +850,17 @@
             >
             <textarea class="input" id="motsInterdits" rows="4" style="width: 100%; max-width: 640px"></textarea>
           </div>
+        </div>
+        <div class="cfg-pane" id="tab-insp" hidden>
+          <div class="cfg-bar">
+            <label class="check">Technique <select class="input" id="inspTech" style="height: 32px"></select></label
+            ><label class="btn primary"
+              >Ajouter des photos<input type="file" accept="image/*" multiple id="inspAdd" hidden /></label
+            ><span class="hint" style="font-size: 12px; color: var(--muted)"
+              >Le champ des possibles : vos réalisations, montrées aux clients quand ils choisissent une technique.</span
+            >
+          </div>
+          <div class="cfg-wrap"><div class="insp-grid" id="inspRows"></div></div>
         </div>
         <div class="cfg-pane" id="tab-art" hidden>
           <div class="cfg-bar">

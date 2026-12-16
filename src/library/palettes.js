@@ -6,6 +6,7 @@ import { $, norm } from '../core/utils.js';
 import { designDefaults, dn } from '../domain/referentiel.js';
 import { addPiece } from '../editor/pieces.js';
 import { freeSpot } from '../domain/emplacements.js';
+import { showFaceOf } from '../garment/back.js';
 
 /* ---------- Palettes ---------- */
 export function tile(def, container, filter = true) {
@@ -44,7 +45,7 @@ export function renderPanel(c) {
   const groups = new Map();
   for (const d of state.lib[c]) {
     if (d.hidden || (isClient() && d.info?.valide === false)) continue;
-    if (c === 'parts' && d.info?.technique === 'broderie') continue; // embroidery motifs: Broderie tab
+    if (c === 'parts' && ['broderie', 'perlage'].includes(d.info?.technique)) continue; // motifs and shapes: Broderie tab
     if (!groups.has(d.group)) groups.set(d.group, []);
     groups.get(d.group).push(d);
   }
@@ -132,6 +133,7 @@ export function inStage(ev) {
 /* a tap on a design: it goes to the first free emplacement it is allowed on (or the middle of the garment) */
 export function addAtSpot(def) {
   const at = state.cur && freeSpot(state.cur, def);
+  if (at) showFaceOf(at.e);
   const p = at
     ? addPiece(def, at.x, at.y, { zone: at.e.zone, spot: at.e.id })
     : addPiece(def, 0.5 + (Math.random() - 0.5) * 0.24, 0.42 + (Math.random() - 0.5) * 0.24);

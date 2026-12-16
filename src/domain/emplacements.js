@@ -10,7 +10,7 @@ import { L, ZONE_FR } from './referentiel.js';
 
 export const KIND_FR = { haut: 'Hauts', bas: 'Bas (jeans, jupes…)', tous: 'Tous' };
 export const FACE_FR = { devant: 'Devant', dos: 'Dos' };
-export const EXEC_FR = { machine: 'À la machine', main: 'À la main' };
+export const EXEC_FR = { machine: 'Brodé à la machine', main: 'Brodé à la main' };
 const BOTTOMS = ['jean', 'pantalon', 'jupe'];
 
 export const garmentKind = g => (g && BOTTOMS.includes(fiche(g).type) ? 'bas' : 'haut');
@@ -23,29 +23,41 @@ export const empName = e => (e ? L(e) : '');
 
 /* the garment's box on the photo (from its outline); a wide box means front and back side by side */
 const boxes = new WeakMap();
+/* bounding box of the garment's outline between two horizontal fractions of the picture */
+function bbox(m, a = 0, b = 1) {
+  let x0 = m.w,
+    y0 = m.h,
+    x1 = 0,
+    y1 = 0;
+  const X0 = Math.floor(a * m.w),
+    X1 = Math.ceil(b * m.w);
+  for (let y = 0; y < m.h; y += 2)
+    for (let x = X0; x < X1; x += 2)
+      if (m.alpha[y * m.w + x] > 127) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+  return x1 > x0 && y1 > y0 ? { x: x0 / m.w, y: y0 / m.h, w: (x1 - x0) / m.w, h: (y1 - y0) / m.h } : null;
+}
 export function garmentBox(g) {
-  const m = g.mask;
+  const m = g.mask,
+    split = g.fiche?.details?.dos?.split || 0;
   const c = boxes.get(g);
-  if (c && c.m === m && c.w === g.w && c.h === g.h) return c.box;
-  let b = { x: 0.15, y: 0.08, w: 0.7, h: 0.84 };
-  if (m && m.alpha) {
-    let x0 = m.w,
-      y0 = m.h,
-      x1 = 0,
-      y1 = 0;
-    for (let y = 0; y < m.h; y += 2)
-      for (let x = 0; x < m.w; x += 2)
-        if (m.alpha[y * m.w + x] > 127) {
-          if (x < x0) x0 = x;
-          if (x > x1) x1 = x;
-          if (y < y0) y0 = y;
-          if (y > y1) y1 = y;
-        }
-    if (x1 > x0 && y1 > y0) b = { x: x0 / m.w, y: y0 / m.h, w: (x1 - x0) / m.w, h: (y1 - y0) / m.h };
+  if (c && c.m === m && c.w === g.w && c.h === g.h && c.split === split) return c.box;
+  let box;
+  if (split) {
+    /* photo of the back added: front on the left of the split, back on the right */
+    const f = (m && m.alpha && bbox(m, 0, split)) || { x: 0.1 * split, y: 0.08, w: 0.8 * split, h: 0.84 };
+    const b = (m && m.alpha && bbox(m, split, 1)) || { x: split + 0.1 * (1 - split), y: 0.08, w: 0.8 * (1 - split), h: 0.84 };
+    box = { ...f, both: true, back: b };
+  } else {
+    const b = (m && m.alpha && bbox(m)) || { x: 0.15, y: 0.08, w: 0.7, h: 0.84 };
+    const both = (b.w * g.w) / (b.h * g.h) > 1.15; // front and back side by side: the front is on the left
+    box = { ...b, w: both ? b.w / 2 : b.w, both, back: both ? { ...b, x: b.x + b.w / 2, w: b.w / 2 } : null };
   }
-  const both = (b.w * g.w) / (b.h * g.h) > 1.15; // front and back side by side: the front is on the left
-  const box = { ...b, w: both ? b.w / 2 : b.w, both };
-  boxes.set(g, { m, w: g.w, h: g.h, box });
+  boxes.set(g, { m, w: g.w, h: g.h, split, box });
   return box;
 }
 /* the back can be used only when the photo shows it */
@@ -55,9 +67,10 @@ export const empAvailable = (g, e) => e.face !== 'dos' || hasBack(g);
 /* a point of the garment near the emplacement (moved inward when the preset falls outside the outline) */
 export function empXY(g, e) {
   if (!g || !e || !empAvailable(g, e)) return null;
-  const b = garmentBox(g),
+  const B = garmentBox(g),
+    b = e.face === 'dos' ? B.back : B,
     m = g.mask;
-  const cx = b.x + (e.face === 'dos' ? b.w : 0) + e.fx * b.w,
+  const cx = b.x + e.fx * b.w,
     cy = b.y + e.fy * b.h;
   if (!m || !m.alpha) return { x: cx, y: cy };
   const inside = (x, y) => {
@@ -66,7 +79,7 @@ export function empXY(g, e) {
     return X >= 0 && Y >= 0 && X < m.w && Y < m.h && m.alpha[Y * m.w + X] > 127;
   };
   if (inside(cx, cy)) return { x: cx, y: cy };
-  const mx = b.x + (e.face === 'dos' ? b.w : 0) + b.w / 2;
+  const mx = b.x + b.w / 2;
   for (let k = 1; k <= 20; k++) {
     const x = cx + ((mx - cx) * k) / 20,
       y = cy + (b.y + b.h / 2 - cy) * (k / 40);

@@ -49,32 +49,55 @@ export const REF0 = () => ({
     delaiMain: 3,
     /* words and symbols that are never embroidered (one per line or separated by commas) */
     motsInterdits: '卐, 卍, nazi, hitler, SS',
+    /* letter height of embroidered text (cm) */
+    texteHMin: 0.8,
+    texteHMax: 10,
+    refVersion: 2,
   },
   /* where an element can go, by kind of garment: position in the garment's box (front view, or the back
      when the photo shows both sides), surface (pricing coefficient, allowed zones) and how text or motif
      embroidery is done there */
   emplacements: [
-    { id: 'poitrine-g', fr: 'Poitrine gauche', en: 'Left chest', kind: 'haut', face: 'devant', fx: 0.68, fy: 0.3, zone: 'plat', broderie: 'machine' },
-    { id: 'poitrine-d', fr: 'Poitrine droite', en: 'Right chest', kind: 'haut', face: 'devant', fx: 0.32, fy: 0.3, zone: 'plat', broderie: 'machine' },
-    { id: 'manche-g', fr: 'Manche gauche', en: 'Left sleeve', kind: 'haut', face: 'devant', fx: 0.9, fy: 0.42, zone: 'manche', broderie: 'main' },
-    { id: 'manche-d', fr: 'Manche droite', en: 'Right sleeve', kind: 'haut', face: 'devant', fx: 0.1, fy: 0.42, zone: 'manche', broderie: 'main' },
-    { id: 'coude-g', fr: 'Coude gauche', en: 'Left elbow', kind: 'haut', face: 'devant', fx: 0.93, fy: 0.62, zone: 'manche', broderie: 'main' },
-    { id: 'coude-d', fr: 'Coude droit', en: 'Right elbow', kind: 'haut', face: 'devant', fx: 0.07, fy: 0.62, zone: 'manche', broderie: 'main' },
-    { id: 'col', fr: 'Col', en: 'Collar', kind: 'haut', face: 'devant', fx: 0.5, fy: 0.06, zone: 'col', broderie: 'main' },
-    { id: 'boutonniere', fr: 'Boutonnière', en: 'Buttonhole placket', kind: 'haut', face: 'devant', fx: 0.53, fy: 0.45, zone: 'couture', broderie: 'main' },
-    { id: 'poche-g', fr: 'Poche gauche', en: 'Left pocket', kind: 'haut', face: 'devant', fx: 0.68, fy: 0.74, zone: 'poche', broderie: 'main' },
-    { id: 'poche-d', fr: 'Poche droite', en: 'Right pocket', kind: 'haut', face: 'devant', fx: 0.32, fy: 0.74, zone: 'poche', broderie: 'main' },
-    { id: 'taille', fr: 'Taille', en: 'Waist', kind: 'haut', face: 'devant', fx: 0.5, fy: 0.9, zone: 'plat', broderie: 'machine' },
-    { id: 'dos', fr: 'Dos', en: 'Back', kind: 'haut', face: 'dos', fx: 0.5, fy: 0.35, zone: 'dos', broderie: 'machine' },
-    { id: 'b-taille', fr: 'Ceinture', en: 'Waistband', kind: 'bas', face: 'devant', fx: 0.5, fy: 0.04, zone: 'couture', broderie: 'main' },
-    { id: 'b-poche-g', fr: 'Poche gauche', en: 'Left pocket', kind: 'bas', face: 'devant', fx: 0.78, fy: 0.12, zone: 'poche', broderie: 'main' },
-    { id: 'b-poche-d', fr: 'Poche droite', en: 'Right pocket', kind: 'bas', face: 'devant', fx: 0.22, fy: 0.12, zone: 'poche', broderie: 'main' },
-    { id: 'b-jambe-g', fr: 'Jambe gauche', en: 'Left leg', kind: 'bas', face: 'devant', fx: 0.74, fy: 0.75, zone: 'plat', broderie: 'main' },
-    { id: 'b-jambe-d', fr: 'Jambe droite', en: 'Right leg', kind: 'bas', face: 'devant', fx: 0.26, fy: 0.75, zone: 'plat', broderie: 'main' },
-    { id: 'b-genou-g', fr: 'Genou gauche', en: 'Left knee', kind: 'bas', face: 'devant', fx: 0.74, fy: 0.52, zone: 'plat', broderie: 'main' },
-    { id: 'b-genou-d', fr: 'Genou droit', en: 'Right knee', kind: 'bas', face: 'devant', fx: 0.26, fy: 0.52, zone: 'plat', broderie: 'main' },
-    { id: 'b-dos', fr: 'Poches arrière', en: 'Back pockets', kind: 'bas', face: 'dos', fx: 0.5, fy: 0.2, zone: 'poche', broderie: 'main' },
+    { id: 'poitrine-g', fr: 'Poitrine gauche', en: 'Left chest', kind: 'haut', face: 'devant', fx: 0.68, fy: 0.3, zone: 'plat', broderie: 'machine', maxw: 12 },
+    { id: 'poitrine-d', fr: 'Poitrine droite', en: 'Right chest', kind: 'haut', face: 'devant', fx: 0.32, fy: 0.3, zone: 'plat', broderie: 'machine', maxw: 12 },
+    { id: 'manche-g', fr: 'Manche gauche', en: 'Left sleeve', kind: 'haut', face: 'devant', fx: 0.9, fy: 0.42, zone: 'manche', broderie: 'main', maxw: 9 },
+    { id: 'manche-d', fr: 'Manche droite', en: 'Right sleeve', kind: 'haut', face: 'devant', fx: 0.1, fy: 0.42, zone: 'manche', broderie: 'main', maxw: 9 },
+    { id: 'coude-g', fr: 'Coude gauche', en: 'Left elbow', kind: 'haut', face: 'devant', fx: 0.93, fy: 0.62, zone: 'manche', broderie: 'main', maxw: 12 },
+    { id: 'coude-d', fr: 'Coude droit', en: 'Right elbow', kind: 'haut', face: 'devant', fx: 0.07, fy: 0.62, zone: 'manche', broderie: 'main', maxw: 12 },
+    { id: 'col', fr: 'Col', en: 'Collar', kind: 'haut', face: 'devant', fx: 0.5, fy: 0.06, zone: 'col', broderie: 'main', maxw: 12 },
+    { id: 'boutonniere', fr: 'Boutonnière', en: 'Buttonhole placket', kind: 'haut', face: 'devant', fx: 0.53, fy: 0.45, zone: 'couture', broderie: 'main', maxw: 3 },
+    { id: 'poche-g', fr: 'Poche gauche', en: 'Left pocket', kind: 'haut', face: 'devant', fx: 0.68, fy: 0.74, zone: 'poche', broderie: 'main', maxw: 12 },
+    { id: 'poche-d', fr: 'Poche droite', en: 'Right pocket', kind: 'haut', face: 'devant', fx: 0.32, fy: 0.74, zone: 'poche', broderie: 'main', maxw: 12 },
+    { id: 'taille', fr: 'Taille', en: 'Waist', kind: 'haut', face: 'devant', fx: 0.5, fy: 0.9, zone: 'plat', broderie: 'machine', maxw: 30 },
+    { id: 'dos', fr: 'Dos', en: 'Back', kind: 'haut', face: 'dos', fx: 0.5, fy: 0.35, zone: 'dos', broderie: 'machine', maxw: 32 },
+    { id: 'b-taille', fr: 'Ceinture', en: 'Waistband', kind: 'bas', face: 'devant', fx: 0.5, fy: 0.04, zone: 'couture', broderie: 'main', maxw: 25 },
+    { id: 'b-poche-g', fr: 'Poche gauche', en: 'Left pocket', kind: 'bas', face: 'devant', fx: 0.78, fy: 0.12, zone: 'poche', broderie: 'main', maxw: 12 },
+    { id: 'b-poche-d', fr: 'Poche droite', en: 'Right pocket', kind: 'bas', face: 'devant', fx: 0.22, fy: 0.12, zone: 'poche', broderie: 'main', maxw: 12 },
+    { id: 'b-jambe-g', fr: 'Jambe gauche', en: 'Left leg', kind: 'bas', face: 'devant', fx: 0.74, fy: 0.75, zone: 'plat', broderie: 'main', maxw: 14 },
+    { id: 'b-jambe-d', fr: 'Jambe droite', en: 'Right leg', kind: 'bas', face: 'devant', fx: 0.26, fy: 0.75, zone: 'plat', broderie: 'main', maxw: 14 },
+    { id: 'b-genou-g', fr: 'Genou gauche', en: 'Left knee', kind: 'bas', face: 'devant', fx: 0.74, fy: 0.52, zone: 'plat', broderie: 'main', maxw: 14 },
+    { id: 'b-genou-d', fr: 'Genou droit', en: 'Right knee', kind: 'bas', face: 'devant', fx: 0.26, fy: 0.52, zone: 'plat', broderie: 'main', maxw: 14 },
+    { id: 'b-dos', fr: 'Poches arrière', en: 'Back pockets', kind: 'bas', face: 'dos', fx: 0.5, fy: 0.2, zone: 'poche', broderie: 'main', maxw: 14 },
   ],
+  /* fabrics put behind a visible mending (« Sans tissu » is always offered) */
+  tissus: [
+    { id: 'jean-brut', fr: 'Jean brut', en: 'Raw denim', hex: '#1f2f4f' },
+    { id: 'jean-delave', fr: 'Jean délavé', en: 'Washed denim', hex: '#6d88b3' },
+    { id: 'jean-noir', fr: 'Jean noir', en: 'Black denim', hex: '#2b2b30' },
+    { id: 'indigo', fr: 'Coton indigo', en: 'Indigo cotton', hex: '#2b3a6b' },
+    { id: 'lin-ecru', fr: 'Lin écru', en: 'Ecru linen', hex: '#e3dac6' },
+    { id: 'kaki', fr: 'Toile kaki', en: 'Khaki canvas', hex: '#6f6a4b' },
+  ],
+  /* visible mending stitches: the pattern is drawn by the app (lignes, croix, vagues, boro, tissage) */
+  points: [
+    { id: 'sashiko-lignes', fr: 'Sashiko en lignes', en: 'Sashiko lines', motif: 'lignes', tech: 'sashiko' },
+    { id: 'sashiko-croix', fr: 'Sashiko en croix', en: 'Sashiko crosses', motif: 'croix', tech: 'sashiko' },
+    { id: 'sashiko-vagues', fr: 'Sashiko en vagues', en: 'Sashiko waves', motif: 'vagues', tech: 'sashiko' },
+    { id: 'boro', fr: 'Boro (pièces superposées)', en: 'Boro (layered patches)', motif: 'boro', tech: 'sashiko' },
+    { id: 'tissage', fr: 'Reprisage tissé', en: 'Woven darning', motif: 'tissage', tech: 'tissage' },
+  ],
+  /* the « champ des possibles »: photos of finished work shown to clients, by technique */
+  inspirations: [],
   /* the Encore threads: colours offered to clients, by technique (DMC references; screen colours are approximations) */
   fils: [
     { id: '310', fr: 'Noir', en: 'Black', hex: '#141414', metal: false, tech: ['broderie', 'sashiko', 'perlage'] },
@@ -89,6 +112,8 @@ export const REF0 = () => ({
   techniques: [
     {
       id: 'patch',
+      tmin: 2,
+      tmax: 30,
       fr: 'Patch cousu ou thermocollé',
       en: 'Sewn or iron-on patch',
       fixedMin: 10,
@@ -101,6 +126,8 @@ export const REF0 = () => ({
     },
     {
       id: 'broderie',
+      tmin: 1,
+      tmax: 30,
       fr: 'Broderie',
       en: 'Embroidery',
       fixedMin: 20,
@@ -113,6 +140,8 @@ export const REF0 = () => ({
     },
     {
       id: 'perlage',
+      tmin: 2,
+      tmax: 25,
       fr: 'Perlage et sequins',
       en: 'Beading and sequins',
       fixedMin: 15,
@@ -125,6 +154,8 @@ export const REF0 = () => ({
     },
     {
       id: 'applique',
+      tmin: 3,
+      tmax: 40,
       fr: 'Appliqué de tissu',
       en: 'Fabric appliqué',
       fixedMin: 15,
@@ -137,6 +168,8 @@ export const REF0 = () => ({
     },
     {
       id: 'sashiko',
+      tmin: 3,
+      tmax: 30,
       fr: 'Sashiko (réparation visible)',
       en: 'Sashiko (visible mending)',
       fixedMin: 20,
@@ -148,7 +181,23 @@ export const REF0 = () => ({
       requires: ['matiere', 'epaisseur'],
     },
     {
+      id: 'tissage',
+      tmin: 2,
+      tmax: 20,
+      fr: 'Tissage / reprisage',
+      en: 'Weaving / darning',
+      fixedMin: 20,
+      perCm: 0,
+      perCm2: 1.4,
+      supports: ['tissu', 'epais', 'maille'],
+      repairs: ['trou', 'usure', 'accroc'],
+      photos: ['etiquette', 'zone', 'epaisseur'],
+      requires: ['matiere', 'epaisseur'],
+    },
+    {
       id: 'broche',
+      tmin: 1,
+      tmax: 10,
       fr: 'Broche épinglée',
       en: 'Pinned brooch',
       fixedMin: 2,
@@ -161,6 +210,8 @@ export const REF0 = () => ({
     },
     {
       id: 'clous',
+      tmin: 1,
+      tmax: 30,
       fr: 'Clous et rivets',
       en: 'Studs and rivets',
       fixedMin: 4,
@@ -298,7 +349,20 @@ export function mergeRef(base, s) {
   r.settings = { ...base.settings, ...(s.settings || {}) };
   r.settings.coefSupport = { ...base.settings.coefSupport, ...(s.settings?.coefSupport || {}) };
   r.settings.coefZone = { ...base.settings.coefZone, ...(s.settings?.coefZone || {}) };
-  for (const k of ['techniques', 'matieres', 'univers', 'rules', 'artisans', 'emplacements', 'fils']) if (!Array.isArray(r[k])) r[k] = base[k];
+  for (const k of ['techniques', 'matieres', 'univers', 'rules', 'artisans', 'emplacements', 'fils', 'tissus', 'points', 'inspirations']) if (!Array.isArray(r[k])) r[k] = base[k];
+  /* fields added after a referential was saved: taken from the defaults of the same id */
+  const fill = (k, fields) =>
+    r[k].forEach(x => {
+      const b = base[k].find(y => y.id === x.id);
+      if (b) for (const f of fields) if (x[f] === undefined && b[f] !== undefined) x[f] = b[f];
+    });
+  fill('techniques', ['tmin', 'tmax']);
+  fill('emplacements', ['maxw']);
+  /* version 2 adds the weaving / darning technique */
+  if ((s.settings?.refVersion || 1) < 2) {
+    for (const id of ['tissage']) if (!r.techniques.some(t => t.id === id)) r.techniques.push(base.techniques.find(t => t.id === id));
+    r.settings.refVersion = 2;
+  }
   return r;
 }
 state.refT = null;

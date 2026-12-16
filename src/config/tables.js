@@ -19,6 +19,7 @@ import {
   techById,
 } from '../domain/referentiel.js';
 import { EXEC_FR, FACE_FR, KIND_FR } from '../domain/emplacements.js';
+import { renderInsp } from '../guide/inspirations.js';
 import { renderStrip } from '../dressing/dressing.js';
 import { sync } from '../editor/dock.js';
 import { select } from '../editor/pieces.js';
@@ -26,6 +27,27 @@ import { refreshCounts } from '../library/loader.js';
 import { applyFilter, renderPanel } from '../library/palettes.js';
 import { toast } from '../ui/toast.js';
 
+/* an image kept in the referential: reduced (longest side max px), PNG if it has transparency */
+export function smallImage(file, max = 240, jpeg = false) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * k));
+      c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(jpeg || /jpe?g/i.test(file.type) ? c.toDataURL('image/jpeg', 0.82) : c.toDataURL('image/png'));
+    };
+    im.onerror = () => {
+      URL.revokeObjectURL(url);
+      rej(new Error('Image illisible'));
+    };
+    im.src = url;
+  });
+}
 /* --- generic editable tables --- */
 export function editTable({ tbody, thead, rows, cols, onChange, onDelete }) {
   thead.innerHTML =
@@ -53,6 +75,8 @@ export function editTable({ tbody, thead, rows, cols, onChange, onDelete }) {
               return `<td><input type="color" data-k="${c.k}" value="${esc(v || '#000000')}" style="width:40px;padding:0;border:0;background:none"></td>`;
             if (c.type === 'check')
               return `<td><input type="checkbox" class="chk" data-k="${c.k}" ${v ? 'checked' : ''}></td>`;
+            if (c.type === 'img')
+              return `<td><label class="tbl-img" title="Choisir une image">${v ? `<img alt="" src="${esc(v)}">` : '<span>+</span>'}<input type="file" accept="image/*" data-k="${c.k}" hidden></label></td>`;
             if (c.type === 'ro') return `<td style="font-size:12px;color:var(--muted)">${esc(v ?? '')}</td>`;
             return `<td><input data-k="${c.k}" class="${c.type === 'num' ? 'num' : ''} ${c.mono ? 'mono' : ''}" value="${esc(c.type === 'num' ? numFR(v) : (v ?? ''))}" placeholder="${esc(c.ph || '')}"></td>`;
           })
@@ -65,6 +89,17 @@ export function editTable({ tbody, thead, rows, cols, onChange, onDelete }) {
     if (!el) return;
     const r = rows[+el.closest('tr').dataset.i];
     const c = cols.find(x => x.k === el.dataset.k);
+    if (c.type === 'img') {
+      const f = el.files[0];
+      el.value = '';
+      if (f)
+        smallImage(f, c.max || 240).then(url => {
+          r[c.k] = url;
+          el.closest('label').innerHTML = `<img alt="" src="${esc(url)}"><input type="file" accept="image/*" data-k="${c.k}" hidden>`;
+          onChange();
+        });
+      return;
+    }
     let v = el.type === 'checkbox' ? el.checked : el.value;
     if (c.type === 'num') {
       v = el.value.trim() === '' ? null : parseNum(el.value);
@@ -126,6 +161,7 @@ export function renderMat() {
       renderMat();
     },
     cols: [
+      { h: 'Image', k: 'img', type: 'img', w: '64px' },
       { h: 'Référence', k: 'ref', mono: true, w: '110px' },
       { h: 'Nom', k: 'fr' },
       { h: 'Nom EN', k: 'en' },
@@ -138,6 +174,9 @@ export function renderMat() {
       },
       { h: 'Taille', k: 'size', w: '80px', ph: '3 mm' },
       { h: 'Variantes de taille', k: 'groupe', w: '130px', ph: 'même code = tailles au choix' },
+      { h: 'Largeur (mm)', k: 'lmm', type: 'num', w: '80px' },
+      { h: 'Hauteur (mm)', k: 'hmm', type: 'num', w: '80px' },
+      { h: 'Épaisseur (mm)', k: 'emm', type: 'num', w: '80px' },
       { h: 'Couleur', k: 'color', type: 'color', w: '60px' },
       { h: 'Coût unitaire', k: 'cost', type: 'num', w: '90px' },
       { h: 'Temps / unité (min)', k: 'timeMin', type: 'num', w: '100px' },
@@ -165,6 +204,8 @@ export function renderTech() {
       { h: 'Temps fixe (min)', k: 'fixedMin', type: 'num', w: '90px' },
       { h: 'Min / cm de contour', k: 'perCm', type: 'num', w: '90px' },
       { h: 'Min / cm²', k: 'perCm2', type: 'num', w: '80px' },
+      { h: 'Taille min (cm)', k: 'tmin', type: 'num', w: '80px', ph: '—' },
+      { h: 'Taille max (cm)', k: 'tmax', type: 'num', w: '80px', ph: '—' },
       { h: 'Supports compatibles', k: 'supports', type: 'chips', opts: SUPPORT_FR },
       { h: 'Répare', k: 'repairs', type: 'chips', opts: DAMAGE_FR },
       {
@@ -268,6 +309,7 @@ export function renderEmp() {
       pct('fy'),
       { h: 'Surface', k: 'zone', type: 'select', opts: ZONE_FR, w: '140px' },
       { h: 'Broderie', k: 'broderie', type: 'select', opts: EXEC_FR, w: '130px' },
+      { h: 'Largeur max (cm)', k: 'maxw', type: 'num', w: '90px', ph: '—' },
     ],
   });
 }
@@ -332,7 +374,7 @@ export function tarifsFill() {
 }
 
 /* --- tabs (override) --- */
-export const CFG_TABS = ['cat', 'mat', 'tech', 'uni', 'emp', 'brd', 'art', 'ia', 'shop'];
+export const CFG_TABS = ['cat', 'mat', 'tech', 'uni', 'emp', 'brd', 'insp', 'art', 'ia', 'shop'];
 export function openConfig() {
   toggleSettings(false);
   select(null);
@@ -574,7 +616,7 @@ export function init() {
         const p = $('#tab-' + k);
         if (p) p.hidden = k !== t.dataset.tab;
       });
-      ({ cat: cfgRender, mat: renderMat, tech: renderTech, uni: renderUni, emp: renderEmp, brd: renderBrd, art: renderArt, shop: tarifsFill })[
+      ({ cat: cfgRender, mat: renderMat, tech: renderTech, uni: renderUni, emp: renderEmp, brd: renderBrd, insp: renderInsp, art: renderArt, shop: tarifsFill })[
         t.dataset.tab
       ]?.();
     }),
