@@ -32,6 +32,10 @@ Un invité n’a pas d’analyse IA à l’ajout d’une photo : un compte n’e
 
 L’administration est rangée en cinq rubriques (`.cfg-rubs`) : **À faire**, **Catalogue** (pièces et vêtements, matières, inspirations), **Savoir-faire** (techniques, fils et broderie, emplacements, artisans), **Prix et règles** (boutique et tarifs, univers et exclusions) et **Réglages** (intelligence artificielle, mots interdits, sauvegarde). Chaque onglet de `.cfg-tabs` porte sa rubrique (`data-rub`) ; `src/config/home.js` n’affiche que les onglets de la rubrique choisie et retient le dernier onglet ouvert de chacune. Pour ouvrir un onglet depuis le code : `goTab('ia')`, ou `goTab('cat', 'noprice')` avec un filtre du catalogue. « À faire » (`renderHome`) recalcule à chaque ouverture ce qui manque : pièces non validées, sans prix, sans univers, matières sans coût, techniques sans artisan ou sans photo d’inspiration, coordonnées de la boutique, clé OpenAI. Chaque ligne ouvre l’onglet concerné, filtré. La première ouverture de la session arrive sur « À faire » s’il y a quelque chose à faire. Importer et exporter la configuration sont dans *Réglages → Sauvegarde*.
 
+## Fiches Techniques et Matières
+
+`src/config/sheets.js` remplace les tableaux par une liste et une fiche (`sheets()` : `row` pour la ligne, `form` pour la fiche, `set` pour l’écriture). Les unités sont celles de l’atelier : la fiche affiche des minutes pour 10 cm ou 10 cm², le référentiel garde `perCm` et `perCm2`. Le code d’une technique n’est plus modifiable (les pièces s’y réfèrent) ; les techniques de base (`CORE`) et ce qui est utilisé par une pièce ne se suppriment pas. Les blocs `data-part` sont rafraîchis après une saisie sans reconstruire la fiche.
+
 ## Rôles
 
 Avec Supabase, `backend.role` vaut `staff` (atelier) ou `client`. `isClient()` (`commerce/catalogue.js`) est vrai pour un compte client ; l’atelier peut prévisualiser le mode client avec `#client` dans l’adresse. Les éléments de classe `staff` sont masqués en mode client. Les règles d’accès réelles sont dans la base (RLS) : masquer un bouton n’est qu’un confort.

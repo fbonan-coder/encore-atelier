@@ -27,6 +27,7 @@ import { refreshCounts } from '../library/loader.js';
 import { applyFilter, renderPanel } from '../library/palettes.js';
 import { toast } from '../ui/toast.js';
 import { fillIA } from '../ai/settings.js';
+import { initSheets, renderMat, renderTech } from './sheets.js';
 import { initRubrics, onConfigOpen, renderHome } from './home.js';
 
 /* an image kept in the referential: reduced (longest side max px), PNG if it has transparency */
@@ -150,80 +151,6 @@ export function refChanged() {
   saveRef();
   markDirty();
   scheduleRefresh();
-}
-export function renderMat() {
-  editTable({
-    tbody: $('#matRows'),
-    thead: $('#matHead'),
-    rows: state.REF.matieres,
-    onChange: refChanged,
-    onDelete: i => {
-      state.REF.matieres.splice(i, 1);
-      refChanged();
-      renderMat();
-    },
-    cols: [
-      { h: 'Image', k: 'img', type: 'img', w: '64px' },
-      { h: 'Référence', k: 'ref', mono: true, w: '110px' },
-      { h: 'Nom', k: 'fr' },
-      { h: 'Nom EN', k: 'en' },
-      {
-        h: 'Famille',
-        k: 'family',
-        type: 'select',
-        opts: Object.fromEntries(Object.keys(FAMILIES).map(f => [f, f])),
-        w: '100px',
-      },
-      { h: 'Taille', k: 'size', w: '80px', ph: '3 mm' },
-      { h: 'Variantes de taille', k: 'groupe', w: '130px', ph: 'même code = tailles au choix' },
-      { h: 'Largeur (mm)', k: 'lmm', type: 'num', w: '80px' },
-      { h: 'Hauteur (mm)', k: 'hmm', type: 'num', w: '80px' },
-      { h: 'Épaisseur (mm)', k: 'emm', type: 'num', w: '80px' },
-      { h: 'Couleur', k: 'color', type: 'color', w: '60px' },
-      { h: 'Coût unitaire', k: 'cost', type: 'num', w: '90px' },
-      { h: 'Temps / unité (min)', k: 'timeMin', type: 'num', w: '100px' },
-      { h: 'Statut', k: 'status', type: 'select', opts: STATUS_FR, w: '150px' },
-      { h: 'Délai fourn. (j)', k: 'delayDays', type: 'num', w: '90px' },
-      { h: 'Quantité finie', k: 'qty', type: 'num', w: '90px', ph: 'illimitée' },
-    ],
-  });
-}
-export function renderTech() {
-  editTable({
-    tbody: $('#techRows'),
-    thead: $('#techHead'),
-    rows: state.REF.techniques,
-    onChange: refChanged,
-    onDelete: i => {
-      state.REF.techniques.splice(i, 1);
-      refChanged();
-      renderTech();
-    },
-    cols: [
-      { h: 'Code', k: 'id', mono: true, w: '90px' },
-      { h: 'Nom', k: 'fr' },
-      { h: 'Nom EN', k: 'en' },
-      { h: 'Temps fixe (min)', k: 'fixedMin', type: 'num', w: '90px' },
-      { h: 'Min / cm de contour', k: 'perCm', type: 'num', w: '90px' },
-      { h: 'Min / cm²', k: 'perCm2', type: 'num', w: '80px' },
-      { h: 'Taille min (cm)', k: 'tmin', type: 'num', w: '80px', ph: '—' },
-      { h: 'Taille max (cm)', k: 'tmax', type: 'num', w: '80px', ph: '—' },
-      { h: 'Supports compatibles', k: 'supports', type: 'chips', opts: SUPPORT_FR },
-      { h: 'Répare', k: 'repairs', type: 'chips', opts: DAMAGE_FR },
-      {
-        h: 'Questions à la cliente',
-        k: 'requires',
-        type: 'chips',
-        opts: { matiere: 'Matière', epaisseur: 'Épaisseur', entretien: 'Entretien', doublure: 'Doublure' },
-      },
-      {
-        h: 'Photos demandées',
-        k: 'photos',
-        type: 'chips',
-        opts: { etiquette: 'Étiquette', zone: 'Zone', epaisseur: 'Épaisseur', envers: 'Envers' },
-      },
-    ],
-  });
 }
 export function renderUni() {
   editTable({
@@ -424,42 +351,7 @@ export function fillUniFilter() {
 }
 
 export function init() {
-  $('#matAdd').addEventListener('click', () => {
-    state.REF.matieres.unshift({
-      id: newKey('m'),
-      ref: '',
-      fr: 'Nouvelle matière',
-      en: '',
-      family: 'perle',
-      size: '',
-      groupe: '',
-      color: '#000000',
-      cost: 0,
-      timeMin: 0,
-      status: 'stock',
-      delayDays: 0,
-      qty: null,
-    });
-    refChanged();
-    renderMat();
-    $('#matRows input')?.focus();
-  });
-  $('#techAdd').addEventListener('click', () => {
-    state.REF.techniques.push({
-      id: newKey('t'),
-      fr: 'Nouvelle technique',
-      en: '',
-      fixedMin: 10,
-      perCm: 0,
-      perCm2: 0,
-      supports: ['tissu', 'epais'],
-      repairs: [],
-      photos: ['etiquette', 'zone'],
-      requires: ['matiere'],
-    });
-    refChanged();
-    renderTech();
-  });
+  initSheets();
   $('#uniAdd').addEventListener('click', () => {
     state.REF.univers.push({ id: newKey('u'), fr: 'Nouvel univers', en: '', codes: '' });
     refChanged();

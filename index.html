@@ -758,36 +758,21 @@
 
         <div class="cfg-pane" id="tab-mat" hidden>
           <div class="cfg-bar">
-            <button class="btn" id="matAdd" type="button">Ajouter une matière</button
-            ><button class="btn" id="matImport" type="button">Importer le catalogue fournisseur (CSV)</button
-            ><input type="file" id="matFile" accept=".csv,text/csv" hidden /><span
-              class="hint"
-              style="font-size: 12px; color: var(--muted)"
-              >Seules les matières référencées sont proposées. Même code « variantes » = tailles au choix pour la
-              cliente.</span
-            >
+            <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5" /></svg><input class="input" id="matQ" type="search" placeholder="Rechercher une matière" aria-label="Rechercher une matière" /></div>
+            <button class="btn primary" id="matAdd" type="button">Ajouter une matière</button
+            ><button class="btn" id="matImport" type="button">Importer un fichier fournisseur (CSV)</button
+            ><input type="file" id="matFile" accept=".csv,text/csv" hidden />
           </div>
-          <div class="cfg-wrap">
-            <table class="cfg small">
-              <thead id="matHead"></thead>
-              <tbody id="matRows"></tbody>
-            </table>
-          </div>
+          <div class="md" id="matBox"></div>
         </div>
         <div class="cfg-pane" id="tab-tech" hidden>
           <div class="cfg-bar">
-            <button class="btn" id="techAdd" type="button">Ajouter une technique</button
-            ><span class="hint" style="font-size: 12px; color: var(--muted)"
-              >Temps de référence = temps fixe + contour + surface + temps des matières, × coefficients de support et de
-              zone. Valeurs issues des fiches signées par les artisans.</span
+            <button class="btn primary" id="techAdd" type="button">Ajouter une technique</button
+            ><span class="hint" style="font-size: 12.5px; color: var(--muted)"
+              >Choisissez une technique pour régler son temps, ses tailles et ce qu’elle permet.</span
             >
           </div>
-          <div class="cfg-wrap">
-            <table class="cfg small">
-              <thead id="techHead"></thead>
-              <tbody id="techRows"></tbody>
-            </table>
-          </div>
+          <div class="md" id="techBox"></div>
         </div>
         <div class="cfg-pane" id="tab-uni" hidden>
           <div class="cfg-bar">
