@@ -14,6 +14,7 @@ import { sync } from '../editor/dock.js';
 import { startMaskEdit } from '../editor/mask.js';
 import { addPiece, place } from '../editor/pieces.js';
 import { createEmbroidery } from '../embroidery/embroidery.js';
+import { createDraw } from '../embroidery/draw.js';
 import { analyzeGarment } from '../garment/analyze.js';
 import { createGuide } from '../guide/guide.js';
 import { setLang } from '../i18n/i18n.js';
@@ -80,6 +81,7 @@ export function init() {
   state.guide.init();
   state.emb = createEmbroidery({
     $,
+    draw: createDraw({ closeAllModals }),
     cur: () => state.cur,
     sel: () => state.sel,
     REF: () => state.REF,

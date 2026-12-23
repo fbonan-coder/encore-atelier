@@ -12,20 +12,39 @@ import { REMOTE } from './env.js';
 import { localDB } from './local-db.js';
 
 let R = null; // remote module, loaded only when Supabase is configured
-export const backend = { remote: REMOTE, role: 'staff', email: '', ready: false };
+/* guest: Supabase mode without an account. The catalogue and the settings are read from the server; the
+   dressing and the projects stay in this browser until the visitor signs in (then they move to the account).
+   An account is asked for only when needed: sending a project to the atelier, or the AI. */
+export const backend = { remote: REMOTE, role: 'staff', email: '', ready: false, guest: false };
 export const isStaff = () => backend.role === 'staff';
+let gateFn = null;
+const accountHooks = [];
+export const onAccount = fn => accountHooks.push(fn);
 
 const cache = {};
 
 export async function startBackend(gate) {
   if (REMOTE) {
     R = await import('./remote.js');
+    gateFn = gate;
     let user = await R.currentUser();
-    if (!user) user = await gate(R); // shows the sign-in screen, resolves once signed in
-    const s = await R.loadProfile(user);
-    backend.role = s.role;
-    backend.email = s.email;
-    Object.assign(cache, await R.settings.all());
+    if (!user) {
+      /* no account: try as a guest (needs migration 002, which lets anyone read the catalogue) */
+      try {
+        Object.assign(cache, await R.settings.all());
+        await R.catalog.probe();
+        backend.guest = true;
+        backend.role = 'client';
+      } catch (e) {
+        user = await gate(R); // older base: the sign-in screen first, as before
+      }
+    }
+    if (user) {
+      const s = await R.loadProfile(user);
+      backend.role = s.role;
+      backend.email = s.email;
+      Object.assign(cache, await R.settings.all());
+    }
   } else {
     try {
       for (const r of await localDB.all('settings')) cache[r.key] = r.value;
@@ -39,11 +58,50 @@ export async function signOut() {
   location.reload();
 }
 
+const online = () => R && !backend.guest;
 export const records = {
-  all: (store = 'dressing') => (R ? R.records.all(store) : localDB.all(store)),
-  put: (rec, store = 'dressing') => (R ? R.records.put(rec, store) : localDB.put(store, rec)),
-  del: (id, store = 'dressing') => (R ? R.records.del(id, store) : localDB.del(store, id)),
+  all: (store = 'dressing') => (online() ? R.records.all(store) : localDB.all(store)),
+  put: (rec, store = 'dressing') => (online() ? R.records.put(rec, store) : localDB.put(store, rec)),
+  del: (id, store = 'dressing') => (online() ? R.records.del(id, store) : localDB.del(store, id)),
 };
+
+/* asks a guest to sign in or create an account (reason: why it is needed now). Resolves true once signed
+   in; what the guest kept in this browser (dressing, projects, AI pieces) then moves to the account. */
+let asking = null,
+  declined = 0;
+export function requireAccount(reason, { soft = false } = {}) {
+  if (!R || !backend.guest) return Promise.resolve(true);
+  /* several requests at once (photo clean-up and analysis): one window */
+  if (asking) return asking;
+  /* automatic requests (AI after a photo) do not ask again right after « Plus tard » */
+  if (soft && Date.now() - declined < 5 * 60 * 1000) return Promise.resolve(false);
+  asking = signInNow(reason).finally(() => (asking = null));
+  return asking;
+}
+async function signInNow(reason) {
+  const user = await gateFn(R, { reason, closable: true });
+  if (!user) {
+    declined = Date.now();
+    return false;
+  }
+  const s = await R.loadProfile(user);
+  backend.guest = false;
+  backend.role = s.role;
+  backend.email = s.email;
+  for (const store of ['dressing', 'projects', 'aiPieces'])
+    try {
+      for (const rec of await localDB.all(store)) {
+        await R.records.put(rec, store);
+        await localDB.del(store, rec.id);
+      }
+    } catch (e) {
+      console.warn('transfert vers le compte', store, e);
+    }
+  /* the atelier's account: everything (admin, catalogue edits) is loaded again */
+  if (s.role === 'staff') location.reload();
+  accountHooks.forEach(fn => fn());
+  return true;
+}
 
 export const catalog = {
   async list() {
@@ -77,7 +135,15 @@ export const settings = {
   },
 };
 
-export function openaiFetch(path, opts) {
+export async function openaiFetch(path, opts) {
+  if (
+    R &&
+    backend.guest &&
+    !(await requireAccount('Créez un compte gratuit ou connectez-vous pour utiliser l’intelligence artificielle.', {
+      soft: true,
+    }))
+  )
+    return new Response(JSON.stringify({ error: { message: 'Connexion nécessaire.' } }), { status: 401 });
   if (R) return R.openaiFetch(path, opts);
   return fetch('https://api.openai.com/v1/' + path, opts);
 }

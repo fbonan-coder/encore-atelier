@@ -40,6 +40,18 @@ Avec Supabase, `backend.role` vaut `staff` (atelier) ou `client`. `isClient()` (
 
 `src/embroidery/embroidery.js` ajoute deux genres d’éléments brodés. **Motif** : une pièce du catalogue dont la technique est « Broderie » (elle n’apparaît alors plus dans l’onglet Pièces), teintée dans un fil Encore ou gardée dans ses couleurs, à une largeur en cm ; réglages dans `def.info.motif`. Les fils proposés viennent de *Administration → Broderie* (`state.REF.fils`, par technique) ; les mots et symboles interdits (`settings.motsInterdits`, `forbiddenIn`) bloquent l’ajout d’un texte et sont aussi contrôlés dans `rules.js`. **Texte** : un texte brodé. Le texte est dessiné au passé plat sur un canvas puis posé comme une pièce ordinaire (`cat: 'parts'`, technique `broderie`). Ses réglages (texte, police, hauteur des majuscules en cm, fil DMC, emplacement) sont dans `def.info.txt` : un montage rouvert garde la broderie modifiable. La hauteur en cm utilise l’étalonnage du vêtement, ou une estimation (vêtement d’environ 65 cm) s’il n’est pas étalonné. Chaque texte brodé ajoute un point « à vérifier » au contrôle : Encore relit le texte avant la réalisation. Les polices Dancing Script et Graduate viennent de Google Fonts ; Arial, Times New Roman et Courier New sont celles du système.
 
+## Forme libre
+
+`src/embroidery/draw.js` (`createDraw`) ouvre une feuille de dessin (doigt ou souris) : trait fin, moyen, épais, ou forme pleine (le tracé est fermé et rempli). « Utiliser cette forme » recadre le dessin et renvoie une silhouette PNG. Dans l’onglet Motif, le bouton « Dessiner ma forme » l’enregistre comme motif « Forme libre » (groupe « Vos formes », référence `MOT-LIBRE`), brodé au fil ou perlé comme les autres motifs. L’image est gardée dans l’élément (`info.motif.shape` ou `info.perle.shape`), donc un montage rouvert retrouve la forme.
+
+## Mode invité
+
+Sans compte, `backend.guest` est vrai : le catalogue est lu en ligne, les données personnelles (`records`) restent dans IndexedDB. `requireAccount(raison)` demande un compte (avec « Plus tard ») avant l’envoi d’un projet et avant tout appel à l’IA ; après connexion, les données locales sont copiées dans le compte. Voir `docs/BACKEND.md`.
+
+## Déclinaisons d’inspirations
+
+Dans *Administration → Inspirations*, « Décliner en pièces » envoie la photo à l’IA (édition d’image, deux résultats) et ajoute deux pièces de la technique de l’inspiration dans le catalogue, section « Déclinaisons », non validées et sans univers : l’atelier les relit, les nomme et les valide avant qu’elles soient proposées.
+
 ## Direction artistique
 
 `src/styles/16-direction-artistique-editoriale.css` est chargé en dernier : page blanche, encre noire, logotype Didone (Bodoni Moda), titres en Garamond (EB Garamond), libellés en capitales espacées, images et boutons à angles droits, filets fins entre les colonnes et court filet sous chaque titre. Il ne fait que redéfinir des variables et des styles : le retirer de `styles/index.css` rend l’ancien style.

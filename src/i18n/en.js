@@ -340,6 +340,45 @@ export const EN = {
   'Exporter en JSON': 'Export as JSON',
   Fermer: 'Close',
   Bibliothèque: 'Library',
+  // Forme libre, mode invité, déclinaisons
+  'Dessiner une forme': 'Draw a shape',
+  'Dessiner ma forme': 'Draw my own shape',
+  'Dessinez avec le doigt ou la souris. Un trait sera brodé ou perlé tel quel ; une forme pleine est fermée et remplie.':
+    'Draw with your finger or the mouse. A line is embroidered or beaded as drawn; a filled shape is closed and filled in.',
+  Outil: 'Tool',
+  'Trait fin': 'Fine line',
+  'Trait moyen': 'Medium line',
+  'Trait épais': 'Thick line',
+  'Forme pleine': 'Filled shape',
+  'Zone de dessin': 'Drawing area',
+  'Annuler le dernier trait': 'Undo last stroke',
+  'Tout effacer': 'Clear all',
+  'Utiliser cette forme': 'Use this shape',
+  'Vos formes': 'Your shapes',
+  'Forme libre': 'Free shape',
+  'Dessinez une forme avant de l’utiliser.': 'Draw a shape before using it.',
+  'Décliner en pièces': 'Turn into pieces',
+  'Créer avec l’IA deux pièces du catalogue dans l’esprit de cette photo':
+    'Use AI to create two catalogue pieces in the spirit of this photo',
+  'Création de deux pièces, {n} à {n} secondes…': 'Creating two pieces, {n} to {n} seconds…',
+  '{n} pièces ajoutées au catalogue, section «{q}», non validées : vérifiez-les dans l’onglet Catalogue.':
+    '{n} pieces added to the catalogue, section «{q}», not validated: check them in the Catalogue tab.',
+  '{n} pièce ajoutée au catalogue, section «{q}», non validée : vérifiez-la dans l’onglet Catalogue.':
+    '{n} piece added to the catalogue, section «{q}», not validated: check it in the Catalogue tab.',
+  Déclinaisons: 'Variations',
+  'Plus tard': 'Later',
+  'Vous n’êtes pas connecté : votre dressing reste dans ce navigateur.':
+    'You are not signed in: your wardrobe stays in this browser.',
+  'Se connecter ou créer un compte': 'Sign in or create an account',
+  'Créez un compte gratuit ou connectez-vous pour envoyer votre projet à l’atelier. Votre dressing vous suivra.':
+    'Create a free account or sign in to send your project to the atelier. Your wardrobe comes with you.',
+  'Créez un compte gratuit ou connectez-vous pour utiliser l’intelligence artificielle.':
+    'Create a free account or sign in to use artificial intelligence.',
+  'Créez un compte ou connectez-vous pour utiliser l’intelligence artificielle.':
+    'Create an account or sign in to use artificial intelligence.',
+  'Connexion nécessaire.': 'Sign-in required.',
+  'Catalogue réservé aux comptes': 'Catalogue available to signed-in accounts only',
+  Catalogue: 'Catalogue',
   Techniques: 'Techniques',
   'Univers et règles': 'Universes and rules',
   Artisans: 'Artisans',
@@ -401,7 +440,7 @@ export const EN = {
   'Retirer l’univers': 'Remove universe',
   'Créez d’abord un univers dans l’onglet Univers et règles.': 'First create a universe in the Universes and rules tab.',
   'Aucun univers : créez-en dans l’onglet Univers et règles': 'No universe: create one in the Universes and rules tab',
-  'Les univers sont des styles (filtre de l’atelier, parcours guidé, règles de mélange). Les sections ne servent qu’à ranger les pièces dans le panneau. Assignez les univers dans l’onglet Bibliothèque, pièce par pièce ou avec « Modifier les lignes affichées ».':
+  'Les univers sont des styles (filtre de l’atelier, parcours guidé, règles de mélange). Les sections ne servent qu’à ranger les pièces dans le panneau. Assignez les univers dans l’onglet Catalogue, pièce par pièce ou avec « Modifier les lignes affichées ».':
     'Universes are styles (atelier filter, guided path, mixing rules). Sections only arrange pieces in the panel. Assign universes in the Library tab, piece by piece or with “Edit the displayed rows”.',
   'Autoriser le mélange d’univers sur une même pièce': 'Allow mixing universes on the same piece',
   'Éléments max par pièce': 'Max items per piece',
@@ -638,8 +677,8 @@ export const EN = {
   'À CONFIRMER': 'TO CONFIRM',
   'AVIS ARTISAN': 'ARTISAN ADVICE',
   OK: 'OK',
-  'Bibliothèque, règles de style et faisabilité connue : rien à signaler.':
-    'Library, style rules and known feasibility: nothing to report.',
+  'Catalogue, règles de style et faisabilité connue : rien à signaler.':
+    'Catalogue, style rules and known feasibility: nothing to report.',
   'Le montage respecte la bibliothèque, les règles de style et la faisabilité connue.':
     'The design follows the library, the style rules and the known feasibility.',
   'Posez des éléments pour lancer le contrôle.': 'Place items to run the check.',

@@ -19,6 +19,7 @@ import { Q, fiche, qualification, supportOf } from '../domain/fiche.js';
 import { DAMAGE_FR, L, ZONE_FR, dn } from '../domain/referentiel.js';
 import { placeLabel } from '../domain/emplacements.js';
 import { checkProject, damageCovered } from '../domain/rules.js';
+import { requireAccount } from '../services/backend.js';
 import { DB } from '../dressing/dressing.js';
 import { sync } from '../editor/dock.js';
 import { select } from '../editor/pieces.js';
@@ -126,7 +127,7 @@ export function renderProject() {
     const issues = checkProject(g);
     const q = qualification(g);
     body.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;max-width:760px">
-      ${issues.length ? issues.map(x => `<div class="issue ${x.level}"><span class="b">${x.level === 'block' ? 'BLOQUANT' : 'À VÉRIFIER'}</span><span>${esc(x.msg)}</span></div>`).join('') : '<div class="issue ok"><span class="b">OK</span><span>Bibliothèque, règles de style et faisabilité connue : rien à signaler.</span></div>'}
+      ${issues.length ? issues.map(x => `<div class="issue ${x.level}"><span class="b">${x.level === 'block' ? 'BLOQUANT' : 'À VÉRIFIER'}</span><span>${esc(x.msg)}</span></div>`).join('') : '<div class="issue ok"><span class="b">OK</span><span>Catalogue, règles de style et faisabilité connue : rien à signaler.</span></div>'}
       ${q.unknown.length ? `<div class="issue"><span class="b">À CONFIRMER</span><span>${q.unknown.map(k => esc(Q[k].fr)).join(' · ')} : Encore confirmera avant la réalisation. La faisabilité n’est pas promise sur ces points.</span></div>` : ''}
       ${(g.damages || [])
         .filter(d => d.ask)
@@ -201,6 +202,9 @@ export const PSTATUS = {
   annule: 'Annulé',
 };
 export async function createProject() {
+  /* a guest sends the project to the atelier: an account is needed (the project and the dressing follow) */
+  if (!(await requireAccount('Créez un compte gratuit ou connectez-vous pour envoyer votre projet à l’atelier. Votre dressing vous suivra.')))
+    return;
   const g = state.cur;
   const est = estimate(g);
   const q = qualification(g);

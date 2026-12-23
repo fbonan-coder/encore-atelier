@@ -273,7 +273,13 @@ export function createEmbroidery(A) {
   /* ---------- motifs, beads, visible mending: elements sized by their width ---------- */
   const motifs = () => A.motifs();
   const shapes = () => A.shapes();
-  const baseOf = id => shapes().find(d => d.id === id) || A.findDef(id);
+  /* shapes drawn by the client (Dessiner ma forme): kept for the session, and in the element they made */
+  const FREE = new Map();
+  const freeShape = (id, src) => {
+    if (!FREE.has(id)) FREE.set(id, { id, name: 'Forme libre', src, info: { nom_en: 'Free shape' }, free: true });
+    return FREE.get(id);
+  };
+  const baseOf = id => FREE.get(id) || shapes().find(d => d.id === id) || A.findDef(id);
   const beadsList = () => (A.REF().matieres || []).filter(m => ['perle', 'sequin'].includes(m.family) && m.status !== 'hors');
   const beadOf = id => (A.REF().matieres || []).find(m => m.id === id) || null;
   const pointsList = () => A.REF().points || [];
@@ -400,8 +406,8 @@ export function createEmbroidery(A) {
         largeur: s.w,
         couleur: th ? th.hex : bi.couleur,
         famille: th ? A.colorFamily(th.hex) : bi.famille,
-        reference: (bi.reference || 'MOT') + (th ? '-' + th.id : ''),
-        motif: { of: base.id, name: base.name, thread: s.thread, w: s.w },
+        reference: base.free ? 'MOT-LIBRE' + (th ? '-' + th.id : '') : (bi.reference || 'MOT') + (th ? '-' + th.id : ''),
+        motif: { of: base.id, name: base.name, thread: s.thread, w: s.w, shape: base.free ? base.src : undefined },
       });
     } else if (mode === 'perle') {
       const base = baseOf(s.of),
@@ -422,7 +428,7 @@ export function createEmbroidery(A) {
         reference: 'PER-' + (a?.ref || ''),
         /* beads counted on the drawing, proportional to the surface if the size changes */
         compo: [...(r.counts || new Map())].map(([mat, qty]) => ({ mat, qty, scale: 'surface' })),
-        perle: { of: base.id, name: base.name, a: s.a, b: s.b, grad: s.grad, w: s.w },
+        perle: { of: base.id, name: base.name, a: s.a, b: s.b, grad: s.grad, w: s.w, shape: base.free ? base.src : undefined },
       });
     } else {
       const pt = pointOf(s.point),
@@ -576,6 +582,7 @@ export function createEmbroidery(A) {
           <span class="emb-l">Motif</span>
           <div class="emb-motifs" id="embMotifs"></div>
           <p class="emb-hint" id="embMotifNone" hidden>Aucun motif au catalogue pour l’instant.</p>
+          <button class="btn emb-draw" type="button" id="embDraw">Dessiner ma forme</button>
           <span class="emb-l">Réalisation</span>
           <div class="emb-mode emb-seg" role="radiogroup" aria-label="Réalisation"><button type="button" role="radio" data-finish="motif">Brodé au fil</button><button type="button" role="radio" data-finish="perle">Perlé</button></div>
           <div id="embPerle" hidden>
@@ -628,7 +635,7 @@ export function createEmbroidery(A) {
   const shapeGrid = (list, attr) => {
     const groups = new Map();
     for (const d of list) {
-      const k = A.uniName((d.info?.univers || [])[0]) || d.group || 'Autres motifs';
+      const k = d.free ? 'Vos formes' : A.uniName((d.info?.univers || [])[0]) || d.group || 'Autres motifs';
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(d);
     }
@@ -665,8 +672,8 @@ export function createEmbroidery(A) {
         })
         .join(''),
     );
-    const ms = motifs();
-    put('embMotifs', ms.map(d => d.id + d.src).join(), shapeGrid(ms, 'data-motif'));
+    const ms = [...FREE.values(), ...motifs()];
+    put('embMotifs', ms.map(d => d.id + d.src.length).join(), shapeGrid(ms, 'data-motif'));
     $('#embMotifNone').hidden = ms.length > 0;
     const bl = beadsList();
     const beadBtns = attr =>
@@ -797,6 +804,8 @@ export function createEmbroidery(A) {
       if (kind) {
         const i = p.def.info;
         if (kind === 'text') Object.assign(T, i.txt);
+        if (i.motif?.shape) freeShape(i.motif.of, i.motif.shape);
+        if (i.perle?.shape) freeShape(i.perle.of, i.perle.shape);
         if (kind === 'motif') Object.assign(M, { of: i.motif.of, thread: i.motif.thread, w: i.motif.w });
         if (kind === 'perle') Object.assign(P, { of: i.perle.of, a: i.perle.a, b: i.perle.b, grad: !!i.perle.grad, w: i.perle.w });
         if (kind === 'rep') Object.assign(R, i.reparation);
@@ -918,6 +927,15 @@ export function createEmbroidery(A) {
       else updateWidthEl();
     });
     $('#embAdd').addEventListener('click', () => (MODE === 'text' ? addNew() : addWidthEl(MODE)));
+    $('#embDraw').addEventListener('click', async () => {
+      const src = await A.draw.open();
+      if (!src) return;
+      const id = 'free-' + Date.now().toString(36);
+      freeShape(id, src);
+      M.of = id;
+      P.of = id;
+      paint();
+    });
     /* drag a motif or a shape onto the garment: it is added where it is dropped */
     const DT = 'application/x-encore-emb';
     $('#embBody').addEventListener('dragstart', e => {

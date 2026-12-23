@@ -7,7 +7,7 @@ try {
 } catch (e) {}
 const t = s => (en && EN[s]) || s;
 const tm = m => (en ? m.replace(/^([^:]+) : /, (x, a) => (EN[a] || a) + ': ') : m);
-export function authGate(R) {
+export function authGate(R, opts = {}) {
   return new Promise(resolve => {
     const box = document.createElement('div');
     box.id = 'authGate';
@@ -15,12 +15,13 @@ export function authGate(R) {
       <form class="auth-card" novalidate>
         <div class="brand"><span class="word">ENCORE</span><span class="slash">/</span><span class="sub">L’atelier</span></div>
         <h2 id="authTitle">${t('Connexion')}</h2>
-        <p class="auth-hint" id="authHint">${t('Connectez-vous pour retrouver votre dressing et vos projets.')}</p>
+        <p class="auth-hint" id="authHint">${opts.reason ? t(opts.reason) : t('Connectez-vous pour retrouver votre dressing et vos projets.')}</p>
         <label class="lbl">${t('E-mail')}<input class="input" type="email" id="authEmail" autocomplete="email" required /></label>
         <label class="lbl">${t('Mot de passe')}<input class="input" type="password" id="authPw" autocomplete="current-password" minlength="6" required /></label>
         <p class="auth-err" id="authErr" role="alert"></p>
         <button class="btn primary" type="submit" id="authGo">${t('Se connecter')}</button>
         <p class="auth-switch"><span id="authQ">${t('Pas encore de compte ?')}</span> <button class="linkbtn" type="button" id="authMode">${t('Créer un compte')}</button></p>
+        ${opts.closable ? `<p class="auth-switch"><button class="linkbtn" type="button" id="authLater">${t('Plus tard')}</button></p>` : ''}
       </form>`;
     document.body.appendChild(box);
     const $ = s => box.querySelector(s);
@@ -33,6 +34,13 @@ export function authGate(R) {
       $('#authPw').autocomplete = signup ? 'new-password' : 'current-password';
       $('#authErr').textContent = '';
     };
+    if (opts.closable)
+      $('#authLater').addEventListener('click', () => {
+        box.remove();
+        resolve(null);
+      });
+    /* a guest asked to sign in: start with « Créer un compte » */
+    if (opts.closable) signup = true;
     $('#authMode').addEventListener('click', () => {
       signup = !signup;
       mode();
@@ -69,6 +77,7 @@ export function authGate(R) {
         $('#authGo').disabled = false;
       }
     });
+    mode();
     setTimeout(() => $('#authEmail').focus(), 0);
   });
 }

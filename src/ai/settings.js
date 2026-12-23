@@ -46,13 +46,15 @@ export function needKey() {
   toast('Renseignez votre clé OpenAI pour lancer la génération.');
   return true;
 }
-export async function parse(res) {
+export async function parse(res, all = false) {
   let j = null;
   try {
     j = await res.json();
   } catch (e) {}
   if (!res.ok) {
     const m = j?.error?.message || '';
+    if (res.status === 401 && backend.guest)
+      throw new Error('Créez un compte ou connectez-vous pour utiliser l’intelligence artificielle.');
     if (res.status === 401)
       throw new Error(
         backend.remote
@@ -67,14 +69,17 @@ export async function parse(res) {
       );
     throw new Error(m || `Erreur HTTP ${res.status}.`);
   }
-  const d = j?.data?.[0];
-  if (d?.b64_json) return 'data:image/png;base64,' + d.b64_json;
-  if (d?.url) return d.url;
+  const one = d => (d?.b64_json ? 'data:image/png;base64,' + d.b64_json : d?.url || null);
+  if (all) {
+    const l = (j?.data || []).map(one).filter(Boolean);
+    if (l.length) return l;
+  } else if (one(j?.data?.[0])) return one(j.data[0]);
   throw new Error('La réponse ne contient pas d’image.');
 }
 export async function api(path, opts) {
   try {
-    return await parse(await openaiFetch(path, opts));
+    const { all, ...o } = opts || {};
+    return await parse(await openaiFetch(path, o), all);
   } catch (e) {
     if (e instanceof TypeError) throw new Error('Impossible de joindre l’API OpenAI. Vérifiez votre connexion.');
     throw e;

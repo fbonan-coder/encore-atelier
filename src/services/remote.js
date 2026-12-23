@@ -159,6 +159,11 @@ export const records = {
 /* ---------- catalogue (table designs, images in the public bucket "catalog") ---------- */
 const publicURL = path => sb.storage.from('catalog').getPublicUrl(path).data.publicUrl;
 export const catalog = {
+  /* readable without an account? (raises if not: migration 002 not applied) */
+  async probe() {
+    const { error } = await sb.from('designs').select('id').limit(1);
+    fail(error, 'Catalogue réservé aux comptes');
+  },
   async list() {
     const { data, error } = await sb.from('designs').select('*').order('created_at');
     fail(error, 'Lecture du catalogue impossible');
