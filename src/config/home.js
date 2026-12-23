@@ -9,6 +9,7 @@ import { allDefs } from './config.js';
 import { cfgRender } from './library-config.js';
 import { key } from '../ai/settings.js';
 import { INSP_TECH, inspFor } from '../guide/inspirations.js';
+import { countNewProjects, openProjects } from '../project/projects-list.js';
 import { backend } from '../services/backend.js';
 
 const L = x => x?.fr || x?.nom || x?.id || '';
@@ -59,6 +60,7 @@ export function initRubrics() {
   $('#homeRows').addEventListener('click', e => {
     const a = e.target.closest('[data-go]');
     if (!a) return;
+    if (a.dataset.go === 'projects') return openProjects('a_attribuer');
     const [tab, filter] = a.dataset.go.split(':');
     goTab(tab, filter);
     if (tab === 'insp' && filter && $('#inspTech')) $('#inspTech').value = filter;
@@ -69,6 +71,7 @@ let opened = false;
 /* the first opening of the session starts on « À faire »; later ones come back where the atelier was */
 export function onConfigOpen() {
   const todo = renderHome();
+  countNewProjects().then(renderHome);
   if (!opened) {
     opened = true;
     goTab(todo ? 'home' : 'cat');
@@ -77,7 +80,14 @@ export function onConfigOpen() {
 
 /* ---------- « À faire » ---------- */
 function todos() {
-  const out = { valider: [], completer: [], boutique: [] };
+  const out = { projets: [], valider: [], completer: [], boutique: [] };
+  if (state.newProjects)
+    out.projets.push({
+      n: state.newProjects,
+      t: state.newProjects > 1 ? 'nouveaux projets à attribuer' : 'nouveau projet à attribuer',
+      h: 'Envoyés par les clients, sans artisan pour l’instant.',
+      go: 'projects',
+    });
   const defs = allDefs(),
     R = state.REF;
   const drafts = defs.filter(d => d.cat !== 'garments' && d.info?.valide === false);
@@ -106,6 +116,14 @@ function todos() {
         go: 'cat:nouni',
       });
   }
+  const noMat = state.lib.garments.filter(g => !g.fromFile && !g.hidden && !(g.details?.compo || []).some(c => c.m));
+  if (noMat.length)
+    out.completer.push({
+      n: noMat.length,
+      t: noMat.length > 1 ? 'vêtements sans composition' : 'vêtement sans composition',
+      h: 'Sans la matière, le prix est moins précis et la faisabilité n’est pas contrôlée. À remplir dans la fiche du vêtement.',
+      go: 'cat:garments',
+    });
   const noCost = (R.matieres || []).filter(m => m.cost == null || m.cost === '');
   if (noCost.length)
     out.completer.push({
@@ -143,7 +161,9 @@ function todos() {
     out.boutique.push({
       n: 0,
       t: 'Pas d’e-mail de boutique',
-      h: 'Les demandes des clients n’arrivent chez personne.',
+      h: backend.remote
+        ? 'Il figure sur les devis. Les projets, eux, arrivent bien dans « Projets ».'
+        : 'Les demandes des clients n’arrivent chez personne.',
       go: 'shop',
     });
   if (!shop.nom) out.boutique.push({ n: 0, t: 'Nom de la boutique manquant', h: 'Il figure sur les devis.', go: 'shop' });
@@ -157,6 +177,7 @@ function todos() {
   return out;
 }
 const SECTIONS = [
+  ['projets', 'Projets reçus'],
   ['valider', 'À valider'],
   ['completer', 'À compléter'],
   ['boutique', 'Boutique et réglages'],

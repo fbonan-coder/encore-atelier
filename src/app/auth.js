@@ -20,20 +20,41 @@ export function authGate(R, opts = {}) {
         <label class="lbl">${t('Mot de passe')}<input class="input" type="password" id="authPw" autocomplete="current-password" minlength="6" required /></label>
         <p class="auth-err" id="authErr" role="alert"></p>
         <button class="btn primary" type="submit" id="authGo">${t('Se connecter')}</button>
-        <p class="auth-switch"><span id="authQ">${t('Pas encore de compte ?')}</span> <button class="linkbtn" type="button" id="authMode">${t('Créer un compte')}</button></p>
+        <p class="auth-switch" id="authForgotP"><button class="linkbtn" type="button" id="authForgot">${t('Mot de passe oublié ?')}</button></p>
+        <p class="auth-switch" id="authSwitch"><span id="authQ">${t('Pas encore de compte ?')}</span> <button class="linkbtn" type="button" id="authMode">${t('Créer un compte')}</button></p>
         ${opts.closable ? `<p class="auth-switch"><button class="linkbtn" type="button" id="authLater">${t('Plus tard')}</button></p>` : ''}
       </form>`;
     document.body.appendChild(box);
     const $ = s => box.querySelector(s);
     let signup = false;
+    const said = m => {
+      $('#authErr').classList.remove('ok');
+      $('#authErr').textContent = m;
+    };
     const mode = () => {
       $('#authTitle').textContent = t(signup ? 'Créer un compte' : 'Connexion');
       $('#authGo').textContent = t(signup ? 'Créer le compte' : 'Se connecter');
       $('#authQ').textContent = t(signup ? 'Vous avez déjà un compte ?' : 'Pas encore de compte ?');
       $('#authMode').textContent = t(signup ? 'Se connecter' : 'Créer un compte');
       $('#authPw').autocomplete = signup ? 'new-password' : 'current-password';
-      $('#authErr').textContent = '';
+      $('#authForgotP').hidden = signup;
+      said('');
     };
+    $('#authForgot').addEventListener('click', async () => {
+      const email = $('#authEmail').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        said(t('Indiquez d’abord votre adresse e-mail ci-dessus.'));
+        $('#authEmail').focus();
+        return;
+      }
+      try {
+        await R.forgotPassword(email);
+        said(t('Si un compte existe avec cette adresse, un e-mail vient de partir avec un lien pour choisir un nouveau mot de passe.'));
+        $('#authErr').classList.add('ok');
+      } catch (err) {
+        said(tm(err.message));
+      }
+    });
     if (opts.closable)
       $('#authLater').addEventListener('click', () => {
         box.remove();
@@ -49,6 +70,18 @@ export function authGate(R, opts = {}) {
       e.preventDefault();
       const email = $('#authEmail').value.trim(),
         pw = $('#authPw').value;
+      if (opts.recover) {
+        if (pw.length < 6) return said(t('Choisissez un mot de passe d’au moins 6 caractères.'));
+        try {
+          await R.newPassword(pw);
+          history.replaceState(null, '', location.pathname);
+          box.remove();
+          resolve(true);
+        } catch (err) {
+          said(tm(err.message));
+        }
+        return;
+      }
       if (!email || pw.length < 6) {
         $('#authErr').textContent = t('Indiquez votre e-mail et un mot de passe d’au moins 6 caractères.');
         return;
@@ -78,6 +111,13 @@ export function authGate(R, opts = {}) {
       }
     });
     mode();
-    setTimeout(() => $('#authEmail').focus(), 0);
+    if (opts.recover) {
+      $('#authTitle').textContent = t('Nouveau mot de passe');
+      $('#authHint').textContent = t('Choisissez votre nouveau mot de passe.');
+      $('#authGo').textContent = t('Enregistrer');
+      $('#authPw').autocomplete = 'new-password';
+      $('#authEmail').closest('label').hidden = $('#authForgotP').hidden = $('#authSwitch').hidden = true;
+    }
+    setTimeout(() => $(opts.recover ? '#authPw' : '#authEmail').focus(), 0);
   });
 }

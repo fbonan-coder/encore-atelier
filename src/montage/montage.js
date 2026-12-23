@@ -6,6 +6,7 @@ import { $, clamp, norm, slug } from '../core/utils.js';
 import { maskFromCanvas } from '../editor/mask.js';
 import { addGarmentThumb, showGarment } from '../library/loader.js';
 import { backend, isStaff } from '../services/backend.js';
+import { relinkShape } from './draft.js';
 import { toast } from '../ui/toast.js';
 
 export async function toDataURL(src) {
@@ -51,7 +52,7 @@ export async function montageJSON() {
       fiche: state.cur.fiche || null,
       photos: state.cur.photos || null,
       damages: state.cur.damages || null,
-      dressing: !!state.cur.dressing,
+      dressing: !!(state.cur.dressing || state.cur.own),
       src: await toDataURL(state.cur.src),
     },
     view: { ...state.view },
@@ -67,6 +68,7 @@ export async function montageJSON() {
         r: p.r,
         z: p.z,
         zone: p.zone || 'plat',
+        spot: p.spot || undefined,
         var: p.var || null,
         repairs: p.repairs || null,
       })),
@@ -153,7 +155,7 @@ export async function loadMontage(file) {
         path: im.path || '',
         cut: !!im.cut,
         /* prices and technique of the catalogue as it is now, when the piece is still in it */
-        info: (im.path && all.find(d => d.path === im.path)?.info) || im.info || null,
+        info: (im.path && all.find(d => d.path === im.path)?.info) || relinkShape(im.info) || null,
       }
     );
   });
@@ -178,6 +180,7 @@ export async function loadMontage(file) {
         ? { x: +data.view.x || 0, y: +data.view.y || 0, z: clamp(+data.view.z, 0.25, 8) }
         : null,
     fromFile: file.name,
+    own: !!G.dressing, // the client's own garment, not one of the shop
   };
   try {
     const im = await loadImg(g.src);
@@ -213,6 +216,7 @@ export async function loadMontage(file) {
       r: +p.r || 0,
       z,
       zone: p.zone || 'plat',
+      spot: p.spot || undefined,
       var: p.var || undefined,
       repairs: p.repairs || undefined,
     });

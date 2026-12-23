@@ -1,6 +1,6 @@
 /* Local mode: everything lives in this browser's IndexedDB (database "encore-atelier").
-   Stores: dressing, aiPieces, projects (per-user records), designs (the catalogue), settings (shop, referential). */
-const STORES = ['dressing', 'aiPieces', 'projects', 'designs', 'settings'];
+   Stores: dressing, aiPieces, projects (per-user records), designs (the catalogue), settings (shop, referential), drafts (automatic save, see montage/draft.js). */
+const STORES = ['dressing', 'aiPieces', 'projects', 'designs', 'settings', 'drafts'];
 let _db = null,
   _p = null;
 
@@ -10,7 +10,7 @@ function open() {
   _p = new Promise((res, rej) => {
     let r;
     try {
-      r = indexedDB.open('encore-atelier', 4);
+      r = indexedDB.open('encore-atelier', 5);
     } catch (e) {
       rej(e);
       return;

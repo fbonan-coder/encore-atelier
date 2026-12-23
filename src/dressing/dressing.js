@@ -14,6 +14,8 @@ state.stripSrc = 'shop';
 state.dbOK = true;
 /* storage of Mon dressing, the AI pieces and the projects: see services/backend.js */
 export const DB = records;
+let dressingLoaded;
+export const dressingReady = new Promise(r => (dressingLoaded = r));
 export function dbFail() {
   if (state.dbOK) {
     state.dbOK = false;
@@ -238,5 +240,6 @@ export function init() {
       state.dbOK = false;
     }
     renderStrip();
+    dressingLoaded();
   })();
 }

@@ -8,14 +8,51 @@ import { DB } from '../dressing/dressing.js';
 import { gdText } from '../garment/details.js';
 import { loadMontage } from '../montage/montage.js';
 import { PSTATUS } from './project.js';
+import { isClient } from '../commerce/catalogue.js';
+import { range } from '../domain/estimate.js';
+import { newProjectsCount, requireAccount } from '../services/backend.js';
 import { toast } from '../ui/toast.js';
 
 /* ---------- Liste des projets ---------- */
 state.pjCache = [];
-export async function openProjects() {
+/* new projects waiting for the atelier: badge on the button, line in « À faire » */
+export async function countNewProjects() {
+  if (isClient()) return 0;
+  try {
+    state.newProjects = await newProjectsCount();
+  } catch (e) {}
+  const b = $('#pjBadge');
+  b.hidden = !state.newProjects;
+  b.textContent = state.newProjects || '';
+  return state.newProjects;
+}
+/* the client follows their projects with simple words */
+const CLIENT_STATUS = {
+  a_attribuer: ['Reçu', 'L’atelier l’a bien reçu et va l’étudier.'],
+  attribue: ['Pris en charge', 'Un artisan a été choisi pour votre pièce.'],
+  en_cours: ['En réalisation', 'L’artisan travaille sur votre pièce.'],
+  controle: ['Contrôle qualité', 'Votre pièce est terminée, nous la vérifions.'],
+  termine: ['Terminé', 'Votre pièce est prête.'],
+  annule: ['Annulé', 'Ce projet n’est plus en cours.'],
+};
+function renderMine() {
+  const box = $('#pjMine');
+  box.innerHTML = state.pjCache.length
+    ? state.pjCache
+        .map(p => {
+          const [s, h] = CLIENT_STATUS[p.status];
+          return `<article class="pj-card" data-id="${esc(p.id)}"><img alt="" src="${esc(p.thumb)}"><div><h3>${esc(p.name)}</h3><p class="pj-ref"><span>${esc(p.ref)}</span> · <span>${new Date(p.created).toLocaleDateString(state.LANG === 'en' ? 'en-GB' : 'fr-FR')}</span> · <span>${range(p.estimate.low, p.estimate.high)}</span></p><p class="pj-st"><b>${s}</b> <span>${h}</span></p><button class="btn" type="button" data-pa="open">Revoir la création</button></div></article>`;
+        })
+        .join('')
+    : '<div class="cfg-empty">Vous n’avez pas encore envoyé de projet. Composez votre pièce, puis touchez « Envoyer ma création ».</div>';
+}
+export async function openProjects(filter = '') {
+  const mine = isClient();
+  if (mine && !(await requireAccount('Connectez-vous pour retrouver les projets que vous avez envoyés.'))) return;
   try {
     state.pjCache = (await DB.all('projects')).map(cleanProject).sort((a, b) => b.created - a.created);
   } catch (e) {
+    toast('Projets indisponibles : ' + e.message);
     state.pjCache = [];
   }
   const f = $('#pjFilter');
@@ -24,7 +61,16 @@ export async function openProjects() {
     Object.entries(PSTATUS)
       .map(([k, v]) => `<option value="${k}">${v}</option>`)
       .join('');
-  renderProjects();
+  $('#pjTitle').textContent = mine ? 'Mes projets' : 'Projets';
+  $('#pjFilter').hidden = mine;
+  $('#pjTable').hidden = mine;
+  $('#pjMine').hidden = !mine;
+  f.value = filter;
+  if (mine) renderMine();
+  else {
+    renderProjects();
+    countNewProjects();
+  }
   openModal('#projectsModal');
 }
 /* a project comes from the client's browser: pictures must be pictures, numbers numbers, lists lists */
@@ -135,12 +181,27 @@ export function init() {
       p.history.push({ t: Date.now(), status: p.status, note: 'Artisan : ' + (a?.nom || 'aucun') });
       if (p.artisan && p.status === 'a_attribuer') {
         p.status = 'attribue';
+        p.history.push({ t: Date.now(), status: 'attribue', note: 'Statut : ' + PSTATUS.attribue });
       }
     }
     p.updated = Date.now();
-    await DB.put(p, 'projects');
+    try {
+      await DB.put(p, 'projects');
+    } catch (err) {
+      toast('Modification non enregistrée : ' + err.message);
+    }
     renderProjects();
+    countNewProjects();
   });
+  $('#pjMine').addEventListener('click', async e => {
+    const p = e.target.closest('[data-pa]') && state.pjCache.find(x => x.id === e.target.closest('[data-id]').dataset.id);
+    if (!p) return;
+    closeAllModals();
+    await loadMontage(new File([p.montage], p.name + '.encore.json', { type: 'application/json' }));
+    state.guide?.resume();
+  });
+  countNewProjects();
+  document.addEventListener('visibilitychange', () => !document.hidden && countNewProjects());
   $('#pjRows').addEventListener('click', async e => {
     const b = e.target.closest('[data-pa]');
     if (!b) return;

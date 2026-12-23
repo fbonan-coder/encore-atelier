@@ -63,6 +63,15 @@
             ><span class="tip">Enregistrer le montage<span class="k">Ctrl S</span></span>
           </button>
           <span class="tb-sep" aria-hidden="true"></span>
+          <button type="button" class="tb" id="btnUndo" aria-label="Annuler la dernière action" disabled>
+            <svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></svg
+            ><span class="tip">Annuler la dernière action<span class="k">Ctrl Z</span></span>
+          </button>
+          <button type="button" class="tb" id="btnRedo" aria-label="Rétablir" disabled>
+            <svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5" /><path d="M20 9H10a6 6 0 0 0 0 12h3" /></svg
+            ><span class="tip">Rétablir<span class="k">Ctrl Y</span></span>
+          </button>
+          <span class="tb-sep" aria-hidden="true"></span>
           <button type="button" class="tb" id="btnMask" aria-label="Contour du vêtement">
             <svg class="i" viewBox="0 0 24 24">
               <circle cx="6" cy="6" r="3" />
@@ -89,7 +98,7 @@
               <path d="m7 13 2 2M10 10l2 2M13 7l2 2" /></svg
             ><span class="tip" id="calLbl">Étalonner le vêtement</span>
           </button>
-          <button type="button" class="tb" id="btnRecap" aria-label="Récapitulatif et prix">
+          <button type="button" class="tb staff" id="btnRecap" aria-label="Récapitulatif et prix">
             <svg class="i" viewBox="0 0 24 24">
               <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
               <path d="M9 8h6M9 12h6M9 16h3" /></svg
@@ -102,23 +111,23 @@
               <circle cx="15" cy="15" r="2" /></svg
             ><span class="tip">Fiche de pose</span>
           </button>
-          <button type="button" class="tb staff" id="btnSend2" aria-label="Envoyer à la boutique">
+          <button type="button" class="tb staff local-only" id="btnSend2" aria-label="Envoyer à la boutique">
             <svg class="i" viewBox="0 0 24 24">
               <path d="m22 2-7 20-4-9-9-4z" />
               <path d="M22 2 11 13" /></svg
             ><span class="tip">Envoyer à la boutique</span>
           </button>
-          <button type="button" class="tb" id="btnProject" aria-label="Valider le projet">
+          <button type="button" class="tb staff" id="btnProject" aria-label="Valider le projet">
             <svg class="i" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="9" />
               <path d="m8 12 3 3 5-6" /></svg
             ><span class="tip">Valider le projet</span>
           </button>
-          <button type="button" class="tb staff" id="btnProjects" aria-label="Projets">
+          <button type="button" class="tb" id="btnProjects" aria-label="Projets">
             <svg class="i" viewBox="0 0 24 24">
               <rect x="3" y="4" width="18" height="16" rx="2" />
               <path d="M9 4v16M15 4v16" /></svg
-            ><span class="tip">Projets</span>
+            ><span class="cfg-badge" id="pjBadge" hidden></span><span class="tip">Projets</span>
           </button>
         </nav>
         <div class="actions">
@@ -191,6 +200,7 @@
             <div class="pop-sec remote-only">
               <h3>Compte</h3>
               <p class="account-line" id="accountLine"></p>
+              <button class="btn client-only" id="btnMyProjects" type="button">Mes projets</button>
               <button class="btn" id="btnSignOut" type="button">Se déconnecter</button>
             </div>
             <div class="pop-sec staff">
@@ -1097,6 +1107,8 @@
           </div>
         </div>
         <div class="cfg-wrap">
+          <div id="pjMine" class="pj-mine" hidden></div>
+          <div id="pjTable">
           <table class="cfg pj">
             <thead>
               <tr>
@@ -1114,8 +1126,30 @@
             <tbody id="pjRows"></tbody>
           </table>
           <div class="cfg-empty" id="pjEmpty" hidden>
-            Aucun projet validé pour l’instant. Validez un montage avec l’icône « Valider le projet ».
+            Aucun projet pour l’instant. Les projets envoyés par les clients arrivent ici.
           </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="doneModal" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="doneTitle" style="width: min(620px, 100%)">
+        <div class="done">
+          <img id="doneImg" alt="Votre création" />
+          <div>
+            <h2 id="doneTitle">Votre projet est parti</h2>
+            <p>L’atelier l’a reçu. Vous n’avez rien d’autre à envoyer.</p>
+            <div class="kv">
+              <span>Référence</span><b id="doneRef"></b><span>Estimation</span><span id="donePrice"></span
+              ><span>Réponse à</span><span id="doneMail"></span>
+            </div>
+            <p class="hint">L’atelier vérifie la faisabilité, puis vous contacte pour confirmer le prix et le dépôt de votre pièce.</p>
+          </div>
+        </div>
+        <div class="sheet-foot">
+          <button class="btn" type="button" id="doneProjects">Voir mes projets</button>
+          <button class="btn primary" type="button" data-close>Continuer</button>
         </div>
       </div>
     </div>

@@ -98,13 +98,17 @@ export function projectTechs(g) {
   }
   return [...s].map(techById).filter(Boolean);
 }
+/* a garment of the shop is known to the atelier: the client is not asked about it, nor for photos */
+export const isOwn = g => !!(g.dressing || g.own);
 export function requiredFields(g) {
+  if (!isOwn(g)) return [];
   const s = new Set();
   projectTechs(g).forEach(t => (t.requires || []).forEach(f => s.add(f)));
   if (!s.size && g.pieces.length) s.add('matiere');
   return [...s];
 }
 export function requiredPhotos(g) {
+  if (!isOwn(g)) return [];
   const s = [];
   const seen = new Set();
   const techs = projectTechs(g);
@@ -137,6 +141,6 @@ export function qualification(g) {
   const unknown = fields.filter(k => f[k] === 'inconnu');
   const missing = fields.filter(k => !f[k]);
   const missingPhotos = photos.filter(k => !g.photos[k]);
-  const level = !missing.length && !unknown.length && !missingPhotos.length && f.type ? 'qualifiee' : 'reperee';
+  const level = !missing.length && !unknown.length && !missingPhotos.length && (f.type || !isOwn(g)) ? 'qualifiee' : 'reperee';
   return { fields, photos, missing, unknown, missingPhotos, level };
 }

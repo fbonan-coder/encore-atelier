@@ -402,6 +402,53 @@ export const EN = {
     '{n} catalogue items could not be shown (image not loaded). They are kept: reload the page.',
   '{n} article du catalogue n’a pas pu être affiché (image non chargée). Il est conservé : rechargez la page.':
     '{n} catalogue item could not be shown (image not loaded). It is kept: reload the page.',
+  // Projet envoyé, Mes projets, sauvegarde automatique, mot de passe oublié
+  'Mes projets': 'My projects',
+  Rétablir: 'Redo',
+  'Envoyer à l’atelier': 'Send to the atelier',
+  'Votre projet est parti': 'Your project is on its way',
+  'L’atelier l’a reçu. Vous n’avez rien d’autre à envoyer.': 'The atelier has received it. There is nothing else to send.',
+  'Réponse à': 'Reply to',
+  'L’atelier vérifie la faisabilité, puis vous contacte pour confirmer le prix et le dépôt de votre pièce.':
+    'The atelier checks feasibility, then contacts you to confirm the price and how to drop off your garment.',
+  'Voir mes projets': 'See my projects',
+  'Votre création': 'Your creation',
+  'Votre création a été retrouvée.': 'Your creation has been restored.',
+  'Connectez-vous pour retrouver les projets que vous avez envoyés.': 'Sign in to find the projects you have sent.',
+  'Vous n’avez pas encore envoyé de projet. Composez votre pièce, puis touchez « Envoyer ma création ».':
+    'You have not sent a project yet. Compose your garment, then tap “Send my creation”.',
+  'Revoir la création': 'View the creation',
+  Reçu: 'Received',
+  'L’atelier l’a bien reçu et va l’étudier.': 'The atelier has received it and will review it.',
+  'Pris en charge': 'Accepted',
+  'Un artisan a été choisi pour votre pièce.': 'An artisan has been chosen for your garment.',
+  'En réalisation': 'In progress',
+  'L’artisan travaille sur votre pièce.': 'The artisan is working on your garment.',
+  'Votre pièce est terminée, nous la vérifions.': 'Your garment is finished and being checked.',
+  'Votre pièce est prête.': 'Your garment is ready.',
+  'Ce projet n’est plus en cours.': 'This project is no longer active.',
+  'Aucun projet pour l’instant. Les projets envoyés par les clients arrivent ici.':
+    'No projects yet. Projects sent by clients arrive here.',
+  'Indiquez votre nom.': 'Enter your name.',
+  'Indiquez une adresse e-mail valide.': 'Enter a valid e-mail address.',
+  'Projets reçus': 'Projects received',
+  'nouveaux projets à attribuer': 'new projects to assign',
+  'nouveau projet à attribuer': 'new project to assign',
+  'Envoyés par les clients, sans artisan pour l’instant.': 'Sent by clients, without an artisan yet.',
+  'vêtements sans composition': 'garments without composition',
+  'vêtement sans composition': 'garment without composition',
+  'Sans la matière, le prix est moins précis et la faisabilité n’est pas contrôlée. À remplir dans la fiche du vêtement.':
+    'Without the material, the price is less accurate and feasibility is not checked. Fill it in on the garment sheet.',
+  'Il figure sur les devis. Les projets, eux, arrivent bien dans « Projets ».':
+    'It appears on quotes. Projects still arrive in “Projects”.',
+  'Mot de passe oublié ?': 'Forgotten password?',
+  'Indiquez d’abord votre adresse e-mail ci-dessus.': 'First enter your e-mail address above.',
+  'Si un compte existe avec cette adresse, un e-mail vient de partir avec un lien pour choisir un nouveau mot de passe.':
+    'If an account exists with this address, an e-mail is on its way with a link to choose a new password.',
+  'Nouveau mot de passe': 'New password',
+  'Choisissez votre nouveau mot de passe.': 'Choose your new password.',
+  'Choisissez un mot de passe d’au moins 6 caractères.': 'Choose a password of at least 6 characters.',
+  Enregistrer: 'Save',
   // Administration : rubriques et « À faire »
   'Rubriques de l’administration': 'Admin sections',
   'À faire': 'To do',
@@ -771,8 +818,9 @@ export const EN = {
   'Indiquez le type de pièce.': 'Specify the garment type.',
   'Des points bloquants empêchent la validation (étape Contrôles).':
     'Blocking issues prevent confirmation (Checks step).',
-  'Il manque {n} photo (ou cochez «{q}»).': '{n} photo missing (or tick “{q}”).',
-  'Il manque {n} photos (ou cochez «{q}»).': '{n} photos missing (or tick “{q}”).',
+  'Il manque {n} photo à l’étape «{q}». Vous pouvez aussi cocher «{q}».': '{n} photo missing in step “{q}”. You can also tick “{q}”.',
+  'Il manque {n} photos à l’étape «{q}». Vous pouvez aussi cocher «{q}».': '{n} photos missing in step “{q}”. You can also tick “{q}”.',
+  'Annuler la dernière action': 'Undo last action',
   '{n} point bloquant à corriger dans l’atelier.': '{n} blocking issue to fix in the atelier.',
   '{n} points bloquants à corriger dans l’atelier.': '{n} blocking issues to fix in the atelier.',
   'Posez au moins un élément pour composer un projet.': 'Place at least one item to build a project.',
@@ -1294,6 +1342,12 @@ export const EN = {
 };
 
 export const EN_RE = [
+  [
+    '^Ce projet a déjà été envoyé \\((.+)\\)\\. Modifiez-le pour en envoyer un nouveau\\.$',
+    'This project has already been sent ($1). Change it to send a new one.',
+  ],
+  ['^Projets indisponibles : (.*)$', 'Projects unavailable: $1'],
+  ['^Le projet n’a pas pu être envoyé : (.*)$', 'The project could not be sent: $1'],
   ['^(\\d+) vêtements?, (\\d+) broches?, (\\d+) pièces? chargés$', '$1 garment(s), $2 brooch(es), $3 piece(s) loaded'],
   ['^catalogue : (\\d+) lignes?$', 'catalogue: $1 line(s)'],
   ['^(\\d+) fichiers? ignorés?$', '$1 file(s) ignored'],

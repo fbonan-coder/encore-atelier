@@ -99,7 +99,8 @@ export function init() {
   $('#btnDamage').addEventListener('click', () => (state.dmgMode ? endDamage() : startDamage()));
   $('#btnFiche').addEventListener('click', openFiche);
   $('#btnProject').addEventListener('click', () => openProject('est'));
-  $('#btnProjects').addEventListener('click', openProjects);
+  $('#btnProjects').addEventListener('click', () => openProjects());
+  $('#btnMyProjects').addEventListener('click', () => openProjects());
   document.addEventListener(
     'keydown',
     e => {

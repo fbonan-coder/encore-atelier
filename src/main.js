@@ -42,6 +42,8 @@ import { init as initInsp } from './guide/inspirations.js';
 import { init as initSeed } from './config/seed-defaults.js';
 import { startBackend } from './services/backend.js';
 import { authGate } from './app/auth.js';
+import { init as initDraft, restoreDrafts } from './montage/draft.js';
+import { init as initHistory } from './editor/history.js';
 import { loadCatalog } from './library/loader.js';
 
 (async () => {
@@ -83,5 +85,8 @@ import { loadCatalog } from './library/loader.js';
   initSeed();
   initPersist();
   initAccount();
+  initDraft();
+  initHistory();
   await loadCatalog();
+  await restoreDrafts();
 })();

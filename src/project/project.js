@@ -15,11 +15,11 @@ import {
 import { openSend } from '../commerce/send.js';
 import { $, newId, round5 } from '../core/utils.js';
 import { estimate, range, variantsOf } from '../domain/estimate.js';
-import { Q, fiche, qualification, supportOf } from '../domain/fiche.js';
+import { Q, fiche, isOwn, qualification, supportOf } from '../domain/fiche.js';
 import { DAMAGE_FR, L, ZONE_FR, dn } from '../domain/referentiel.js';
 import { placeLabel } from '../domain/emplacements.js';
 import { checkProject, damageCovered } from '../domain/rules.js';
-import { requireAccount } from '../services/backend.js';
+import { backend, requireAccount } from '../services/backend.js';
 import { DB } from '../dressing/dressing.js';
 import { sync } from '../editor/dock.js';
 import { select } from '../editor/pieces.js';
@@ -33,7 +33,12 @@ import { toast } from '../ui/toast.js';
 /* ---------- Projet ---------- */
 state.pr = null;
 // {step, img}
-export const STEPS = ['est', 'prep', 'ctl', 'val'];
+/* no « Préparer la commande » for a garment of the shop: the atelier knows it */
+export const steps = () => (isOwn(state.cur) ? ['est', 'prep', 'ctl', 'val'] : ['est', 'ctl', 'val']);
+/* what makes two sendings the same project */
+const sentSig = g =>
+  JSON.stringify([g.pieces.map(p => [p.def.name, p.x, p.y, p.w, p.r, p.var]), (g.damages || []).length]);
+const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export async function openProject(step = 'est') {
   if (!state.cur) {
     toast('Choisissez d’abord un vêtement.');
@@ -46,7 +51,23 @@ export async function openProject(step = 'est') {
   select(null);
   fiche(state.cur);
   await Promise.all(state.cur.pieces.map(p => ensureAr(p.def)));
-  state.pr = { step, img: null, deposit: false, client: { ...(state.cur.client || {}) }, notes: '' };
+  /* changed since it was sent: a new project, with its own reference */
+  if (state.cur.sent && state.cur.sent.sig !== sentSig(state.cur)) {
+    state.cur.sent = null;
+    state.cur.ref = null;
+  }
+  let saved = {};
+  if (isClient())
+    try {
+      saved = JSON.parse(localStorage.getItem('encore.client') || '{}');
+    } catch (e) {}
+  state.pr = {
+    step,
+    img: null,
+    deposit: false,
+    client: { ...(isClient() ? { email: backend.email } : {}), ...saved, ...(state.cur.client || {}) },
+    notes: '',
+  };
   $('#prRef').textContent = orderRef(state.cur);
   openModal('#projModal');
   renderProject();
@@ -59,18 +80,23 @@ export function lineRange(price, spread) {
   return range(round5(price * (1 - spread)), Math.max(round5(price * (1 + spread)), round5(price * (1 - spread)) + 5));
 }
 export function canValidate() {
+  if (state.cur.sent)
+    return { ok: false, why: `Ce projet a déjà été envoyé (${state.cur.sent.ref}). Modifiez-le pour en envoyer un nouveau.` };
   const issues = checkProject(state.cur);
   const q = qualification(state.cur);
   if (issues.some(x => x.level === 'block'))
     return { ok: false, why: 'Des points bloquants empêchent la validation (étape Contrôles).' };
   if (q.missing.length)
     return { ok: false, why: 'Répondez aux questions de l’étape « Préparer la commande » (ou « Je ne sais pas »).' };
-  if (!fiche(state.cur).type) return { ok: false, why: 'Indiquez le type de pièce.' };
+  if (isOwn(state.cur) && !fiche(state.cur).type) return { ok: false, why: 'Indiquez le type de pièce.' };
   if (q.missingPhotos.length && !state.pr.deposit)
     return {
       ok: false,
-      why: `Il manque ${q.missingPhotos.length} photo${q.missingPhotos.length > 1 ? 's' : ''} (ou cochez « photos prises au dépôt »).`,
+      why: `Il manque ${q.missingPhotos.length} photo${q.missingPhotos.length > 1 ? 's' : ''} à l’étape « Préparer la commande ». Vous pouvez aussi cocher « photos prises au dépôt ».`,
     };
+  const c = state.pr.client;
+  if (!c.name) return { ok: false, why: 'Indiquez votre nom.', soft: true };
+  if (!MAIL.test(c.email || '')) return { ok: false, why: 'Indiquez une adresse e-mail valide.', soft: true };
   return { ok: true };
 }
 export function renderProject() {
@@ -80,6 +106,9 @@ export function renderProject() {
   const staff = !isClient();
   document.querySelectorAll('#prSteps [data-step]').forEach(b => {
     b.setAttribute('aria-selected', String(b.dataset.step === state.pr.step));
+    const i = steps().indexOf(b.dataset.step);
+    b.hidden = i < 0;
+    b.querySelector('.n').textContent = i + 1;
   });
   if (state.pr.step === 'est') {
     body.innerHTML = `<div class="pr-grid"><div style="display:flex;flex-direction:column;gap:12px"><div class="doc-img"><img id="prImg" alt="Montage"></div>
@@ -106,7 +135,7 @@ export function renderProject() {
         )
         .join('')}
       </tbody></table>
-      <div class="doc-notes">${est.approx ? '<span>Fourchette élargie : ' + [!calInfo(g) ? 'vêtement non étalonné' : '', !supportOf(g) ? 'matière de la pièce non précisée' : '', est.items.some(e => !e.article && !e.mats.length) ? 'élément sans prix ni composition' : ''].filter(Boolean).join(', ') + '.</span>' : ''}
+      <div class="doc-notes">${est.approx ? '<span>Fourchette élargie : ' + [!calInfo(g) ? (staff ? 'vêtement non étalonné' : 'taille du vêtement non précisée') : '', !supportOf(g) && (staff || isOwn(g)) ? 'matière de la pièce non précisée' : '', est.items.some(e => !e.article && !e.mats.length) ? 'élément sans prix ni composition' : ''].filter(Boolean).join(', ') + '.</span>' : ''}
         <span>Le prix ne bouge pas s’il reste dans cette fourchette. S’il en sort à réception, vous validez à nouveau ou récupérez votre pièce.</span></div></div></div>`;
     if (state.pr.img) $('#prImg').src = state.pr.img.toDataURL('image/jpeg', 0.9);
     body.querySelectorAll('[data-pv]').forEach(s =>
@@ -146,12 +175,13 @@ export function renderProject() {
         <label class="lbl">E-mail<input class="input" type="email" data-c="email" value="${esc(state.pr.client.email || '')}"></label>
         <label class="lbl">Téléphone<input class="input" type="tel" data-c="phone" value="${esc(state.pr.client.phone || '')}"></label>
         <label class="lbl full">Précisions pour l’artisan<textarea class="input" data-c="notes">${esc(state.pr.notes || '')}</textarea></label>
-        ${q.missingPhotos.length && staff ? `<label class="check full"><input type="checkbox" id="prDeposit" ${state.pr.deposit ? 'checked' : ''}> Les photos seront prises au dépôt de la pièce (${q.missingPhotos.length} manquante${q.missingPhotos.length > 1 ? 's' : ''})</label>` : ''}
+        ${q.missingPhotos.length ? `<label class="check full"><input type="checkbox" id="prDeposit" ${state.pr.deposit ? 'checked' : ''}> Les photos seront prises au dépôt de la pièce (${q.missingPhotos.length} manquante${q.missingPhotos.length > 1 ? 's' : ''})</label>` : ''}
       </form></div>`;
     body.querySelectorAll('[data-c]').forEach(i =>
       i.addEventListener('input', () => {
         if (i.dataset.c === 'notes') state.pr.notes = i.value;
         else state.pr.client[i.dataset.c] = i.value.trim();
+        footer();
       }),
     );
     $('#prDeposit')?.addEventListener('change', e => {
@@ -162,19 +192,19 @@ export function renderProject() {
   footer();
 }
 export function footer() {
-  const i = STEPS.indexOf(state.pr.step);
+  const i = steps().indexOf(state.pr.step);
   $('#prPrev').hidden = i === 0;
   const nx = $('#prNext');
   const note = $('#prNote');
   note.className = 'pr-foot-note';
   note.textContent = '';
   if (state.pr.step === 'val') {
-    nx.textContent = 'Valider le projet';
+    nx.textContent = isClient() ? 'Envoyer à l’atelier' : 'Valider le projet';
     const v = canValidate();
-    nx.disabled = !v.ok;
+    nx.disabled = !v.ok || !!state.pr.busy;
     if (!v.ok) {
       note.textContent = v.why;
-      note.classList.add('err');
+      note.classList.toggle('err', !v.soft);
     }
   } else {
     nx.disabled = false;
@@ -225,7 +255,7 @@ export async function createProject() {
     created: Date.now(),
     updated: Date.now(),
     name: g.name,
-    dressing: !!g.dressing,
+    dressing: isOwn(g),
     thumb: sm.toDataURL('image/jpeg', 0.85),
     client: { ...state.pr.client },
     notes: state.pr.notes || '',
@@ -270,14 +300,34 @@ export async function createProject() {
   try {
     await DB.put(rec, 'projects');
   } catch (e) {
-    toast('Impossible d’enregistrer le projet dans ce navigateur.');
+    toast('Le projet n’a pas pu être envoyé : ' + e.message);
     return;
   }
   g.client = { ...(g.client || {}), ...state.pr.client };
+  if (isClient())
+    try {
+      const { name, email, phone } = state.pr.client;
+      localStorage.setItem('encore.client', JSON.stringify({ name, email, phone }));
+    } catch (e) {}
+  /* with the database the project is at the atelier: nothing else to send */
+  if (isClient() && !backend.remote) {
+    closeAllModals();
+    openSend();
+    return;
+  }
+  g.sent = { ref: rec.ref, sig: sentSig(g) };
+  sync();
   closeAllModals();
+  if (isClient()) {
+    $('#doneRef').textContent = rec.ref;
+    $('#donePrice').textContent = range(rec.estimate.low, rec.estimate.high);
+    $('#doneMail').textContent = rec.client.email;
+    $('#doneImg').src = rec.thumb;
+    openModal('#doneModal');
+    return;
+  }
   toast(`Projet ${rec.ref} validé : ${range(rec.estimate.low, rec.estimate.high)}.`);
-  if (isClient()) openSend();
-  else openProjects();
+  openProjects();
 }
 export async function annotatedFull(g) {
   const c = await annotated(g);
@@ -298,6 +348,7 @@ export async function annotatedFull(g) {
 }
 
 export function init() {
+  $('#doneProjects').addEventListener('click', () => openProjects());
   $('#prSteps').addEventListener('click', e => {
     const b = e.target.closest('[data-step]');
     if (!b || !state.pr) return;
@@ -305,20 +356,28 @@ export function init() {
     renderProject();
   });
   $('#prPrev').addEventListener('click', () => {
-    const i = STEPS.indexOf(state.pr.step);
+    const i = steps().indexOf(state.pr.step);
     if (i > 0) {
-      state.pr.step = STEPS[i - 1];
+      state.pr.step = steps()[i - 1];
       renderProject();
     }
   });
   $('#prNext').addEventListener('click', async () => {
-    const i = STEPS.indexOf(state.pr.step);
+    const i = steps().indexOf(state.pr.step);
     if (state.pr.step !== 'val') {
-      state.pr.step = STEPS[i + 1];
+      state.pr.step = steps()[i + 1];
       renderProject();
       return;
     }
-    await createProject();
+    if (state.pr.busy) return;
+    state.pr.busy = true;
+    footer();
+    try {
+      await createProject();
+    } finally {
+      state.pr.busy = false;
+      if (!$('#projModal').hidden) footer();
+    }
   });
   $('#prPng').addEventListener('click', async () => {
     const R = buildRecap(state.cur);

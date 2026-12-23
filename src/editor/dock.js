@@ -13,6 +13,8 @@ import { resetView, zoomCenter } from './view.js';
 import { knockout } from './white-bg.js';
 import { updateBadge } from '../library/loader.js';
 import { v1Sync } from '../project/ui-common.js';
+import { scheduleDraft } from '../montage/draft.js';
+import { track } from './history.js';
 import { toast } from '../ui/toast.js';
 
 /* ---------- Dock ---------- */
@@ -78,6 +80,8 @@ export function sync() {
     $('#gLinks').hidden = true;
   }
   v1Sync();
+  track();
+  scheduleDraft();
 }
 
 export function init() {
@@ -106,6 +110,7 @@ export function init() {
     if (state.sel) {
       state.sel.z = ++state.zTop;
       place(state.sel);
+      sync();
     }
   });
   $('#btnDup').addEventListener('click', () => {

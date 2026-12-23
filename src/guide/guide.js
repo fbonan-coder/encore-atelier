@@ -594,5 +594,13 @@ export function createGuide(A) {
       if (G.ready && G.on && G.step !== 'photo') render();
     },
     setGuided,
+    /* a creation found again (automatic save, project opened again): straight to the garment */
+    resume() {
+      if (!G.on || !A.cur()) return;
+      G.goal = damages().length ? 'both' : 'decorate';
+      G.tech = 'parts';
+      G.step = 'decorate';
+      render();
+    },
   };
 }

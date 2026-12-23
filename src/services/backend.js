@@ -28,6 +28,8 @@ export async function startBackend(gate) {
     R = await import('./remote.js');
     gateFn = gate;
     let user = await R.currentUser();
+    /* back from the « forgotten password » e-mail */
+    if (user && R.recovering) await gate(R, { recover: true });
     if (!user) {
       /* no account: try as a guest (needs the security migration, which gives everyone a catalogue without the costs) */
       try {
@@ -102,6 +104,13 @@ async function signInNow(reason) {
   accountHooks.forEach(fn => fn());
   return true;
 }
+
+export const newProjectsCount = async () =>
+  online()
+    ? R.records.countNew()
+    : R
+      ? 0
+      : (await localDB.all('projects')).filter(p => p.status === 'a_attribuer').length;
 
 export const catalog = {
   async list() {

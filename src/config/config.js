@@ -13,7 +13,8 @@ import { toast } from '../ui/toast.js';
 
 state.cfgDirty = false;
 state.cfgTimer = null;
-export const allDefs = () => [...state.lib.parts, ...state.lib.pins, ...state.lib.garments];
+/* the catalogue: a garment opened from a montage or a client's project is not part of it */
+export const allDefs = () => [...state.lib.parts, ...state.lib.pins, ...state.lib.garments].filter(d => !d.fromFile);
 export const defById = id => allDefs().find(d => d.id === id);
 export const KIND = { parts: 'Pièce', pins: 'Broche', garments: 'Vêtement' };
 export const numFR = v => (v == null || v === '' ? '' : String(v).replace('.', ','));

@@ -4,6 +4,8 @@ import { createClient } from '@supabase/supabase-js';
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from './env.js';
 import { blobToDataURL, dataURLtoBlob, extOf, sha256 } from './blobs.js';
 
+/* read before the client consumes the address */
+export const recovering = /[#&?]type=recovery/.test(location.hash + location.search);
 export const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true },
 });
@@ -34,6 +36,16 @@ export async function signUp(email, password) {
   const { data, error } = await sb.auth.signUp({ email, password });
   fail(error, 'Création du compte impossible');
   return { user: data.session ? data.user : null, needsConfirm: !data.session };
+}
+/* « Mot de passe oublié »: an e-mail with a link that opens the app again, signed in, to choose a new password.
+   The address of the site must be in Supabase → Authentication → URL Configuration. */
+export async function forgotPassword(email) {
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  fail(error, 'Envoi impossible');
+}
+export async function newPassword(password) {
+  const { error } = await sb.auth.updateUser({ password });
+  fail(error, 'Mot de passe non enregistré');
 }
 export async function signOut() {
   await sb.auth.signOut();
@@ -132,6 +144,15 @@ export const records = {
       }
     }
     return out;
+  },
+  async countNew() {
+    const { data, error } = await sb
+      .from('records')
+      .select('id')
+      .eq('store', 'projects')
+      .eq('data->>status', 'a_attribuer');
+    fail(error, 'Lecture impossible');
+    return data.length;
   },
   async put(rec, store) {
     const owner = owners.get(store + ':' + rec.id) || session.user.id;

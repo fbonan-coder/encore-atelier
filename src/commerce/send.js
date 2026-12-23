@@ -5,6 +5,7 @@ import { openModal, recapPNG } from './documents.js';
 import { $ } from '../core/utils.js';
 import { range } from '../domain/estimate.js';
 import { montageJSON } from '../montage/montage.js';
+import { openProject } from '../project/project.js';
 import { buildRecap } from '../project/recap.js';
 import { toast } from '../ui/toast.js';
 
@@ -45,7 +46,8 @@ export function copyText(t, label) {
 
 export function init() {
   $('#rSend').addEventListener('click', openSend);
-  $('#btnSend').addEventListener('click', openSend);
+  /* the client's only way to send: the project (price, questions, checks), then the atelier receives it */
+  $('#btnSend').addEventListener('click', () => openProject('est'));
   $('#sendForm').addEventListener('submit', async e => {
     e.preventDefault();
     const name = $('#cName').value.trim(),

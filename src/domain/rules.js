@@ -1,7 +1,7 @@
 import { state } from '../core/state.js';
 import { isClient } from '../commerce/catalogue.js';
 import { estimate } from './estimate.js';
-import { GTYPE_FR, fiche, supportOf } from './fiche.js';
+import { GTYPE_FR, fiche, isOwn, supportOf } from './fiche.js';
 import { COLOR_FR, DAMAGE_FR, L, SUPPORTS, SUPPORT_FR, ZONE_FR, dn, techById, uniById, unisOf, forbiddenIn } from './referentiel.js';
 import { empName, spotOf, zoneOf } from './emplacements.js';
 import { pieceGeom } from '../commerce/calibration.js';
@@ -81,7 +81,7 @@ export function checkProject(g, { client = isClient() } = {}) {
     }
     if (t && sup && !t.supports.includes(sup))
       add('block', `${L(t)} n’est pas réalisable sur ${SUPPORT_FR[sup].toLowerCase()} (${nm}).`, [p.id]);
-    if (t && !sup && t.supports.length < SUPPORTS.length)
+    if (t && !sup && !(client && !isOwn(g)) && t.supports.length < SUPPORTS.length)
       add('warn', `Faisabilité de ${nm} à confirmer : matière de la pièce inconnue.`, [p.id]);
     if (i.stock != null && i.stock <= 0) add('block', `${nm} est épuisé.`, [p.id]);
     unisOf(p.def).forEach(u => unis.add(u));
