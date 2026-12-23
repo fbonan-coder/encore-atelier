@@ -231,3 +231,139 @@ table.cfg .th-img {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- Rubriques et « À faire » ---- */
+.cfg-rubs {
+  display: flex;
+  gap: 2px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+.cfg-rubs button {
+  border: 0;
+  background: none;
+  padding: 13px 14px 12px;
+  font-size: 14.5px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cfg-rubs button[aria-current='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+  font-weight: 500;
+}
+.cfg-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--paper, #fff);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+.cfg-tabs {
+  background: var(--soft, #f7f7f5);
+}
+.cfg-tabs button {
+  padding: 9px 12px 8px;
+  font-size: 13px;
+}
+.cfg-tabs[hidden] {
+  display: none;
+}
+.home-todo {
+  max-width: 760px;
+  padding: 18px 22px 40px;
+}
+.home-recap {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 18px;
+}
+.home-todo h3 {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 22px 0 6px;
+}
+.home-todo ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.home-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  padding: 12px 4px;
+  cursor: pointer;
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: normal;
+  height: auto;
+}
+.home-item:hover {
+  background: var(--soft, #f7f7f5);
+}
+.home-txt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.home-t {
+  font-size: 14px;
+  font-weight: 500;
+}
+.home-t b {
+  font-size: 15px;
+  margin-right: 2px;
+}
+.home-h {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.home-go {
+  color: var(--muted);
+}
+.home-ok {
+  font-size: 15px;
+  padding: 14px 0;
+}
+#tab-save .warn-line {
+  color: var(--muted);
+}
+#tab-save .shop-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 600px;
+}
+#tab-save h3:not(:first-child) {
+  margin-top: 18px;
+}
+.cfg-rubs,
+.cfg-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cfg-rubs button,
+.cfg-tabs button {
+  white-space: nowrap;
+  flex: none;
+}

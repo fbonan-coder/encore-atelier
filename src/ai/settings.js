@@ -41,8 +41,10 @@ export function toggleSettings(open) {
 export function needKey() {
   if (key()) return false;
   const admin = $('#btnConfig');
-  if (admin) admin.click();
-  else toggleSettings(true);
+  if (admin) {
+    admin.click();
+    document.querySelector('.cfg-tabs [data-tab="ia"]')?.click();
+  } else toggleSettings(true);
   toast('Renseignez votre clé OpenAI pour lancer la génération.');
   return true;
 }

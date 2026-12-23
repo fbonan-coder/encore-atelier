@@ -26,6 +26,7 @@ import { select } from '../editor/pieces.js';
 import { refreshCounts } from '../library/loader.js';
 import { applyFilter, renderPanel } from '../library/palettes.js';
 import { toast } from '../ui/toast.js';
+import { initRubrics, onConfigOpen, renderHome } from './home.js';
 
 /* an image kept in the referential: reduced (longest side max px), PNG if it has transparency */
 export function smallImage(file, max = 240, jpeg = false) {
@@ -340,6 +341,9 @@ export function renderBrd() {
   });
   $('#coefMain').value = numFR(state.REF.settings.coefMain);
   $('#delaiMain').value = numFR(state.REF.settings.delaiMain);
+  fillMots();
+}
+function fillMots() {
   $('#motsInterdits').value = state.REF.settings.motsInterdits || '';
 }
 export function renderArt() {
@@ -374,7 +378,7 @@ export function tarifsFill() {
 }
 
 /* --- tabs (override) --- */
-export const CFG_TABS = ['cat', 'mat', 'tech', 'uni', 'emp', 'brd', 'insp', 'art', 'ia', 'shop'];
+export const CFG_TABS = ['home', 'cat', 'mat', 'tech', 'uni', 'emp', 'brd', 'insp', 'art', 'ia', 'shop', 'mots', 'save'];
 export function openConfig() {
   toggleSettings(false);
   select(null);
@@ -383,7 +387,8 @@ export function openConfig() {
   shopFormFill();
   tarifsFill();
   openModal('#configModal');
-  setTimeout(() => $('#cfgQ').focus(), 0);
+  onConfigOpen();
+  setTimeout(() => !$('#tab-cat').hidden && $('#cfgQ').focus(), 0);
 }
 
 /* --- library UI overrides --- */
@@ -616,10 +621,11 @@ export function init() {
         const p = $('#tab-' + k);
         if (p) p.hidden = k !== t.dataset.tab;
       });
-      ({ cat: cfgRender, mat: renderMat, tech: renderTech, uni: renderUni, emp: renderEmp, brd: renderBrd, insp: renderInsp, art: renderArt, shop: tarifsFill })[
+      ({ home: renderHome, mots: fillMots, cat: cfgRender, mat: renderMat, tech: renderTech, uni: renderUni, emp: renderEmp, brd: renderBrd, insp: renderInsp, art: renderArt, shop: tarifsFill })[
         t.dataset.tab
       ]?.();
     }),
   );
+  initRubrics();
   $('#uniFilter').addEventListener('change', () => applyFilter());
 }

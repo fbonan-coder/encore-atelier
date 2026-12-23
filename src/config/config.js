@@ -47,7 +47,11 @@ export function cfgList() {
     if (f === 'motifs' && !(d.cat === 'parts' && ['broderie', 'perlage'].includes(d.info?.technique))) return false;
     if (f === 'parts' && ['broderie', 'perlage'].includes(d.info?.technique)) return false;
     if (f === 'hidden' && !d.hidden) return false;
-    if (f === 'noprice' && d.info?.prix != null) return false;
+    /* pieces sold as such (garments and embroidery motifs are priced otherwise) */
+    if (f === 'noprice' && (d.info?.prix != null || d.cat === 'garments' || ['broderie', 'perlage'].includes(d.info?.technique)))
+      return false;
+    if (f === 'draft' && !(d.cat !== 'garments' && d.info?.valide === false)) return false;
+    if (f === 'nouni' && (d.cat === 'garments' || (d.info?.univers || []).length)) return false;
     if (f === 'new' && !d._new) return false;
     if (
       q &&

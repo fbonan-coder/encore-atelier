@@ -98,8 +98,8 @@ async function decline(x, card) {
     refreshLibraryUI();
     st.textContent =
       k > 1
-        ? `${k} pièces ajoutées au catalogue, section « Déclinaisons », non validées : vérifiez-les dans l’onglet Catalogue.`
-        : `${k} pièce ajoutée au catalogue, section « Déclinaisons », non validée : vérifiez-la dans l’onglet Catalogue.`;
+        ? `${k} pièces ajoutées au catalogue, section « Déclinaisons », non validées : à vérifier dans « À faire ».`
+        : `${k} pièce ajoutée au catalogue, section « Déclinaisons », non validée : à vérifier dans « À faire ».`;
     if (!$('#tab-cat').hidden) cfgRender();
   } catch (e) {
     st.className = 'insp-st err';

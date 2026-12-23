@@ -620,42 +620,38 @@
       <div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
         <div class="sheet-head">
           <h2 id="cfgTitle">Administration</h2>
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
-            <button class="btn" id="cfgImportBtn" type="button">
-              <svg class="i" viewBox="0 0 24 24">
-                <path d="M12 4v11" />
-                <path d="m7 10 5 5 5-5" />
-                <path d="M4 20h16" /></svg
-              >Importer
-            </button>
-            <input type="file" id="cfgImport" accept=".json,application/json" hidden />
-            <label class="check" title="Intègre toutes les images dans le fichier de sauvegarde"
-              ><input type="checkbox" id="cfgWithImg" /> Inclure les images</label
-            >
-            <button class="btn" id="cfgExportBtn" type="button">
-              <svg class="i" viewBox="0 0 24 24">
-                <path d="M12 15V4" />
-                <path d="m7 9 5-5 5 5" />
-                <path d="M4 20h16" /></svg
-              >Exporter en JSON
-            </button>
+          <div style="display: flex; gap: 8px; align-items: center">
             <button class="btn ghost" data-close type="button">Fermer</button>
           </div>
         </div>
+        <nav class="cfg-rubs" aria-label="Rubriques de l’administration">
+          <button type="button" data-rub="home" aria-current="true">À faire<span class="cfg-badge" id="homeBadge" hidden></span></button>
+          <button type="button" data-rub="catalogue">Catalogue</button>
+          <button type="button" data-rub="savoir">Savoir-faire</button>
+          <button type="button" data-rub="prix">Prix et règles</button>
+          <button type="button" data-rub="reglages">Réglages</button>
+        </nav>
         <div class="cfg-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected="true" data-tab="cat">Catalogue</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="mat">Matières</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="tech">Techniques</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="uni">Univers et règles</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="emp">Emplacements</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="brd">Broderie</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="insp">Inspirations</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="art">Artisans</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="ia">Génération d’images</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="shop">Boutique et tarifs</button>
+          <button type="button" role="tab" aria-selected="true" data-tab="home" data-rub="home">À faire</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="cat" data-rub="catalogue">Pièces et vêtements</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="mat" data-rub="catalogue">Matières</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="insp" data-rub="catalogue">Inspirations</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="tech" data-rub="savoir">Techniques</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="brd" data-rub="savoir">Fils et broderie</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="emp" data-rub="savoir">Emplacements</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="art" data-rub="savoir">Artisans</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="shop" data-rub="prix">Boutique et tarifs</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="uni" data-rub="prix">Univers et exclusions</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="ia" data-rub="reglages">Intelligence artificielle</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="mots" data-rub="reglages">Mots interdits</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="save" data-rub="reglages">Sauvegarde</button>
         </div>
 
-        <div class="cfg-pane" id="tab-cat">
+        <div class="cfg-pane" id="tab-home">
+          <div class="cfg-wrap"><div class="home-todo" id="homeRows"></div></div>
+        </div>
+
+        <div class="cfg-pane" id="tab-cat" hidden>
           <div class="cfg-bar">
             <div class="search">
               <svg class="i" viewBox="0 0 24 24">
@@ -669,7 +665,9 @@
               <option value="motifs">Motifs</option>
               <option value="pins">Broches</option>
               <option value="garments">Vêtements</option>
-              <option value="noprice">Sans prix</option>
+              <option value="noprice">Pièces sans prix</option>
+              <option value="draft">Non validés</option>
+              <option value="nouni">Sans univers</option>
               <option value="hidden">Masqués</option>
               <option value="new">Ajoutés récemment</option>
             </select>
@@ -781,7 +779,7 @@
             <button class="btn" id="uniAdd" type="button">Ajouter un univers</button
             ><span class="hint" style="font-size: 12px; color: var(--muted)"
               >Les univers sont des styles (filtre de l’atelier, parcours guidé, règles de mélange). Les sections ne
-              servent qu’à ranger les pièces dans le panneau. Assignez les univers dans l’onglet Catalogue, pièce par
+              servent qu’à ranger les pièces dans le panneau. Assignez les univers dans Catalogue → Pièces et vêtements, pièce par
               pièce ou avec « Modifier les lignes affichées ».</span
             ><label class="check"
               ><input type="checkbox" id="mixUni" /> Autoriser le mélange d’univers sur une même pièce</label
@@ -844,14 +842,7 @@
               <tbody id="filRows"></tbody>
             </table>
           </div>
-          <div class="cfg-bar" style="border-top: 1px solid var(--line); align-items: flex-start; flex-direction: column">
-            <label for="motsInterdits"><b style="font-size: 13px">Mots et symboles interdits</b></label>
-            <span class="hint" style="font-size: 12px; color: var(--muted)"
-              >Un par ligne ou séparés par des virgules. Majuscules et accents ignorés ; un mot n’est refusé que
-              s’il est écrit en entier. Le client ne peut pas ajouter un texte qui en contient un.</span
-            >
-            <textarea class="input" id="motsInterdits" rows="4" style="width: 100%; max-width: 640px"></textarea>
-          </div>
+
         </div>
         <div class="cfg-pane" id="tab-insp" hidden>
           <div class="cfg-bar">
@@ -924,6 +915,28 @@
               <option value="gpt-image-2"></option>
               <option value="gpt-image-1.5"></option>
             </datalist>
+          </div>
+        </div>
+        <div class="cfg-pane" id="tab-mots" hidden>
+          <div class="cfg-bar" style="align-items: flex-start; flex-direction: column">
+            <label for="motsInterdits"><b style="font-size: 13px">Mots et symboles interdits</b></label>
+            <span class="hint" style="font-size: 12px; color: var(--muted)"
+              >Un par ligne ou séparés par des virgules. Majuscules et accents ignorés ; un mot n’est refusé que
+              s’il est écrit en entier. Le client ne peut pas ajouter un texte qui en contient un.</span
+            >
+            <textarea class="input" id="motsInterdits" rows="8" style="width: 100%; max-width: 640px"></textarea>
+          </div>
+        </div>
+        <div class="cfg-pane" id="tab-save" hidden>
+          <div class="shop-form">
+            <h3>Sauvegarde</h3>
+            <p>Téléchargez tout le paramétrage (catalogue, matières, techniques, emplacements, univers, tarifs) dans un fichier, pour le garder en lieu sûr ou le copier vers une autre boutique.</p>
+            <label class="check" title="Intègre toutes les images dans le fichier de sauvegarde"><input type="checkbox" id="cfgWithImg" /> Inclure les images (fichier plus lourd, mais complet)</label>
+            <div><button class="btn" id="cfgExportBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4" /><path d="m7 9 5-5 5 5" /><path d="M4 20h16" /></svg>Télécharger la sauvegarde</button></div>
+            <h3>Restaurer</h3>
+            <p class="warn-line">L’import met à jour les éléments existants et ajoute les nouveaux ; rien n’est supprimé. Faites d’abord une sauvegarde de l’état actuel.</p>
+            <div><button class="btn" id="cfgImportBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M4 20h16" /></svg>Importer une sauvegarde</button></div>
+            <input type="file" id="cfgImport" accept=".json,application/json" hidden />
           </div>
         </div>
         <div class="cfg-pane" id="tab-shop" hidden>

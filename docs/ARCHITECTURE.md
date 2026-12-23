@@ -20,6 +20,10 @@
 
 L’administration (`src/config/`) modifie les objets `state.lib` en mémoire et appelle `markDirty()` après chaque changement. `config/persist.js` programme alors un enregistrement : il compare chaque article à sa dernière version enregistrée (`d._snap`, `d._src`) et n’écrit que les différences. Un article enregistré a un `dbId` et `path = 'db:<id>'`. Les articles ajoutés pendant la session portent `_new` (filtre « Ajoutés récemment »). Les pièces IA (`d.ai`) restent personnelles et passent par `records`.
 
+## Administration : rubriques et « À faire »
+
+L’administration est rangée en cinq rubriques (`.cfg-rubs`) : **À faire**, **Catalogue** (pièces et vêtements, matières, inspirations), **Savoir-faire** (techniques, fils et broderie, emplacements, artisans), **Prix et règles** (boutique et tarifs, univers et exclusions) et **Réglages** (intelligence artificielle, mots interdits, sauvegarde). Chaque onglet de `.cfg-tabs` porte sa rubrique (`data-rub`) ; `src/config/home.js` n’affiche que les onglets de la rubrique choisie et retient le dernier onglet ouvert de chacune. Pour ouvrir un onglet depuis le code : `goTab('ia')`, ou `goTab('cat', 'noprice')` avec un filtre du catalogue. « À faire » (`renderHome`) recalcule à chaque ouverture ce qui manque : pièces non validées, sans prix, sans univers, matières sans coût, techniques sans artisan ou sans photo d’inspiration, coordonnées de la boutique, clé OpenAI. Chaque ligne ouvre l’onglet concerné, filtré. La première ouverture de la session arrive sur « À faire » s’il y a quelque chose à faire. Importer et exporter la configuration sont dans *Réglages → Sauvegarde*.
+
 ## Rôles
 
 Avec Supabase, `backend.role` vaut `staff` (atelier) ou `client`. `isClient()` (`commerce/catalogue.js`) est vrai pour un compte client ; l’atelier peut prévisualiser le mode client avec `#client` dans l’adresse. Les éléments de classe `staff` sont masqués en mode client. Les règles d’accès réelles sont dans la base (RLS) : masquer un bouton n’est qu’un confort.
