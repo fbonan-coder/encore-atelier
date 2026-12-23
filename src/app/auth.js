@@ -13,7 +13,7 @@ export function authGate(R, opts = {}) {
     box.id = 'authGate';
     box.innerHTML = `
       <form class="auth-card" novalidate>
-        <div class="brand"><span class="word">ENCORE</span><span class="slash">/</span><span class="sub">L’atelier</span></div>
+        <div class="brand"><span class="word"><img class="logo" src="/encore.png" alt="Encore" /></span><span class="slash">/</span><span class="sub">L’atelier</span></div>
         <h2 id="authTitle">${t('Connexion')}</h2>
         <p class="auth-hint" id="authHint">${opts.reason ? t(opts.reason) : t('Connectez-vous pour retrouver votre dressing et vos projets.')}</p>
         <label class="lbl">${t('E-mail')}<input class="input" type="email" id="authEmail" autocomplete="email" required /></label>

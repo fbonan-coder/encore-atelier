@@ -115,6 +115,22 @@ h3,
   line-height: 0.95;
   letter-spacing: -0.02em;
 }
+.brand .logo {
+  display: block;
+  height: 1.3em;
+  width: auto;
+  mix-blend-mode: multiply;
+}
+:root[data-theme='dark'] .brand .logo {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .brand .logo {
+    filter: invert(1);
+    mix-blend-mode: screen;
+  }
+}
 .brand .slash {
   display: none;
 }
