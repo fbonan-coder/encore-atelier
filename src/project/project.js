@@ -230,7 +230,7 @@ export async function createProject() {
     client: { ...state.pr.client },
     notes: state.pr.notes || '',
     deposit: state.pr.deposit,
-    estimate: { low: est.low, high: est.high, minutes: est.minutes, forfait: est.forfait, delaiJours: est.delaiJours },
+    estimate: { low: est.low, high: est.high, minutes: est.minutes, delaiJours: est.delaiJours },
     techs: [...new Set(est.items.map(e => e.tech?.id).filter(Boolean))],
     fiche: { ...f, support: supportOf(g) },
     level: q.level,

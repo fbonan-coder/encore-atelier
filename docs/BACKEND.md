@@ -1,11 +1,11 @@
 # Back-end Supabase
 
-Le back-end tient en quelques fichiers : `supabase/migrations/001_init.sql` (base, règles d’accès, stockage), `supabase/migrations/002_guests.sql` (lecture du catalogue sans compte, pour le mode invité) et `supabase/functions/openai/index.ts` (appels OpenAI). Le front-end n’y accède qu’à travers `src/services/`.
+Le back-end tient en quelques fichiers : `supabase/migrations/001_init.sql` (base, règles d’accès, stockage), `supabase/migrations/20261223150000_securite.sql` (mode invité, données internes protégées, projets non modifiables, limites de l’IA) et `supabase/functions/openai/index.ts` (appels OpenAI). Le front-end n’y accède qu’à travers `src/services/`.
 
 ## 1. Mise en place
 
 1. Créez un projet sur [supabase.com](https://supabase.com) (ou laissez Bolt le créer, voir `BOLT_PROMPT.md`).
-2. **Base** : collez le contenu de `supabase/migrations/001_init.sql`, puis celui de `002_guests.sql`, dans *SQL Editor* et exécutez-les dans cet ordre (ou `supabase db push` avec la CLI). Les scripts peuvent être relancés sans risque. Sans `002_guests.sql`, l’application demande un compte dès l’ouverture (pas de mode invité).
+2. **Base** : collez le contenu de `supabase/migrations/001_init.sql`, puis celui de `20261223150000_securite.sql`, dans *SQL Editor* et exécutez-les dans cet ordre (ou `supabase db push` avec la CLI). Les scripts peuvent être relancés sans risque. Sans la migration « securite », l’application demande un compte dès l’ouverture (pas de mode invité).
 3. **Fonction OpenAI** :
    ```bash
    supabase functions deploy openai
@@ -94,4 +94,14 @@ Dans l’ancienne version à dossier, ouvrez le répertoire, puis *Configuration
 
 ## Mode invité
 
-Avec `002_guests.sql`, un visiteur sans compte voit le catalogue et les réglages (lecture seule) et peut essayer l’atelier : son dressing et ses montages restent dans son navigateur (IndexedDB). Un compte lui est demandé seulement pour envoyer un projet à l’atelier ou pour utiliser l’IA (`requireAccount()` dans `src/services/backend.js`, fenêtre de connexion avec « Plus tard »). À la création du compte ou à la connexion, son dressing, ses projets et ses pièces IA locaux sont copiés dans son compte puis effacés du navigateur. Si la migration n’a pas été appliquée, la lecture anonyme échoue et l’application revient à l’ancien comportement (connexion obligatoire).
+Avec la migration « securite », un visiteur sans compte voit le catalogue et les réglages (lecture seule) et peut essayer l’atelier : son dressing et ses montages restent dans son navigateur (IndexedDB). Un compte lui est demandé seulement pour envoyer un projet à l’atelier ou pour utiliser l’IA (`requireAccount()` dans `src/services/backend.js`, fenêtre de connexion avec « Plus tard »). À la création du compte ou à la connexion, son dressing, ses projets et ses pièces IA locaux sont copiés dans son compte puis effacés du navigateur. Si la migration n’a pas été appliquée, la lecture anonyme échoue et l’application revient à l’ancien comportement (connexion obligatoire).
+
+## Ce que voit un client
+
+Les tables `designs` et `settings` ne sont lisibles que par l’atelier. Les clients et les visiteurs passent par `public_catalog()` et `public_settings()` : pièces masquées ou non validées retirées, artisans retirés, marge intégrée aux tarifs (marge et taux de chute renvoyés à 0, taux horaire et coûts déjà majorés). L’estimation calculée dans le navigateur est donc la même que celle de l’atelier, sans révéler la marge ni les coûts. **Tout nouveau champ confidentiel ajouté au référentiel doit être retiré dans `public_settings()`.**
+
+Un projet envoyé n’est plus modifiable ni supprimable par le client ; il commence toujours « à attribuer ». L’estimation reste calculée dans le navigateur du client : c’est une indication, que l’atelier confirme.
+
+## Limites de l’IA
+
+La fonction `openai` appelle `ai_take()` avant chaque demande et la refuse au-delà des limites du jour (*Réglages → Intelligence artificielle* : 10 images et 20 analyses par client, 100 images pour tous les clients par défaut ; l’atelier n’est pas limité). Sans la migration, la fonction refuse tous les appels.

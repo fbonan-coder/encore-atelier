@@ -29,10 +29,10 @@ export async function startBackend(gate) {
     gateFn = gate;
     let user = await R.currentUser();
     if (!user) {
-      /* no account: try as a guest (needs migration 002, which lets anyone read the catalogue) */
+      /* no account: try as a guest (needs the security migration, which gives everyone a catalogue without the costs) */
       try {
-        Object.assign(cache, await R.settings.all());
         await R.catalog.probe();
+        Object.assign(cache, await R.settings.all());
         backend.guest = true;
         backend.role = 'client';
       } catch (e) {

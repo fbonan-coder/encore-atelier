@@ -14,7 +14,7 @@ docs/ARCHITECTURE.md et docs/BACKEND.md.
 Règles impératives :
 - Ne convertis PAS le front en React ou dans un autre framework, ne réécris pas les modules existants.
   Modifie seulement ce qui est nécessaire, en respectant docs/ARCHITECTURE.md.
-- Le back-end est déjà écrit : supabase/migrations/001_init.sql, 002_guests.sql et supabase/functions/openai/index.ts.
+- Le back-end est déjà écrit : supabase/migrations/001_init.sql, 20261223150000_securite.sql et supabase/functions/openai/index.ts.
   Ne change pas le schéma sans raison ; tout accès aux données passe par src/services/backend.js.
 - La clé OpenAI ne doit jamais être envoyée au navigateur.
 - L’interface est en français, en vouvoyant l’utilisateur ; tout nouveau texte a sa traduction dans
@@ -25,7 +25,7 @@ Règles impératives :
 
 ```
 Connecte ce projet à Supabase (intégration Supabase de Bolt).
-1. Exécute supabase/migrations/001_init.sql puis supabase/migrations/002_guests.sql sur la base.
+1. Exécute supabase/migrations/001_init.sql puis supabase/migrations/20261223150000_securite.sql sur la base.
 2. Déploie l’Edge Function supabase/functions/openai et ajoute le secret OPENAI_API_KEY
    (je te donnerai la clé).
 3. Renseigne VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY dans les variables d’environnement.
@@ -51,9 +51,12 @@ les contrôles de src/domain/rules.js, refuse le projet s’il y a un point bloq
 l’estimation serveur dans le projet et décrémente le stock des pièces utilisées (designs.info.stock).
 ```
 
-## Mise à jour : mode invité (si la base existe déjà)
+## Mise à jour : sécurité et mode invité (si la base existe déjà)
 
 ```
-Exécute supabase/migrations/002_guests.sql sur la base Supabase (lecture du catalogue et des réglages
-sans compte, pour le mode invité). Ne modifie pas le code du front.
+1. Récupère la dernière version de la branche main depuis GitHub.
+2. Exécute supabase/migrations/20261223150000_securite.sql sur la base Supabase, tel quel.
+3. Redéploie la fonction supabase/functions/openai/index.ts, telle quelle.
+4. Publie le site.
+Ne modifie aucun fichier du projet et n’exécute pas d’autre migration.
 ```

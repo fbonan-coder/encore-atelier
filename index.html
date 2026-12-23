@@ -909,6 +909,13 @@
               ><input type="checkbox" id="cleanPhotosIn" checked /> Mettre au propre les nouvelles photos (fond blanc,
               vêtement déplié)</label
             >
+            <div class="remote-only ia-lim">
+              <h3>Limites par jour</h3>
+              <p>Chaque image créée par l’IA est facturée par OpenAI. Ces limites s’appliquent aux clients, pas à l’atelier.</p>
+              <label class="lbl">Images par client<input class="input" type="number" min="0" id="iaImagesJour" /></label>
+              <label class="lbl">Analyses de photo par client<input class="input" type="number" min="0" id="iaAnalysesJour" /></label>
+              <label class="lbl">Images pour tous les clients réunis<input class="input" type="number" min="0" id="iaImagesTotal" /></label>
+            </div>
             <datalist id="models">
               <option value="gpt-image-2.5-sunburst">Qualité et retouches précises</option>
               <option value="gpt-image-2.5-flare">Rapide</option>

@@ -26,6 +26,7 @@ import { select } from '../editor/pieces.js';
 import { refreshCounts } from '../library/loader.js';
 import { applyFilter, renderPanel } from '../library/palettes.js';
 import { toast } from '../ui/toast.js';
+import { fillIA } from '../ai/settings.js';
 import { initRubrics, onConfigOpen, renderHome } from './home.js';
 
 /* an image kept in the referential: reduced (longest side max px), PNG if it has transparency */
@@ -621,7 +622,7 @@ export function init() {
         const p = $('#tab-' + k);
         if (p) p.hidden = k !== t.dataset.tab;
       });
-      ({ home: renderHome, mots: fillMots, cat: cfgRender, mat: renderMat, tech: renderTech, uni: renderUni, emp: renderEmp, brd: renderBrd, insp: renderInsp, art: renderArt, shop: tarifsFill })[
+      ({ home: renderHome, mots: fillMots, ia: fillIA, cat: cfgRender, mat: renderMat, tech: renderTech, uni: renderUni, emp: renderEmp, brd: renderBrd, insp: renderInsp, art: renderArt, shop: tarifsFill })[
         t.dataset.tab
       ]?.();
     }),

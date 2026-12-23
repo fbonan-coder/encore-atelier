@@ -1,3 +1,5 @@
+import { state } from '../core/state.js';
+import { saveRef } from '../domain/referentiel.js';
 import { backend, openaiFetch } from '../services/backend.js';
 import { $ } from '../core/utils.js';
 import { closeMenus } from '../ui/menus.js';
@@ -30,7 +32,20 @@ export const normModel = v =>
     .toLowerCase()
     .replace(/[\s_]+/g, '-')
     .replace(/-+/g, '-');
-export const model = () => normModel(modelEl.value) || 'gpt-image-2';
+export const model = () =>
+  (backend.remote ? normModel(state.REF.settings.iaModel || '') : normModel(modelEl.value)) || 'gpt-image-2';
+/* Réglages → Intelligence artificielle, with accounts: models and daily limits, saved for everyone */
+const IA_FIELDS = [
+  ['#model', 'iaModel', 'gpt-image-2'],
+  ['#visionModelIn', 'iaVision', 'gpt-4.1-mini'],
+  ['#iaImagesJour', 'iaImagesJour', 10],
+  ['#iaAnalysesJour', 'iaAnalysesJour', 20],
+  ['#iaImagesTotal', 'iaImagesTotal', 100],
+];
+export function fillIA() {
+  if (!backend.remote) return;
+  for (const [id, k, d] of IA_FIELDS) $(id).value = state.REF.settings[k] ?? d;
+}
 export function toggleSettings(open) {
   if (open) closeMenus();
   const s = $('#settings');
@@ -89,6 +104,15 @@ export async function api(path, opts) {
 }
 
 export function init() {
+  if (backend.remote)
+    for (const [id, k, d] of IA_FIELDS)
+      $(id).addEventListener('change', e => {
+        const v = e.target.value.trim();
+        state.REF.settings[k] =
+          typeof d === 'number' ? (v !== '' && +v >= 0 ? Math.floor(+v) : d) : (k === 'iaModel' ? normModel(v) : v) || d;
+        e.target.value = state.REF.settings[k];
+        saveRef();
+      });
   try {
     const k = localStorage.getItem('encore.key');
     if (k) {

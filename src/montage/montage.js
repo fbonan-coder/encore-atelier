@@ -5,6 +5,7 @@ import { loadImg, prettify } from '../core/dom.js';
 import { $, clamp, norm, slug } from '../core/utils.js';
 import { maskFromCanvas } from '../editor/mask.js';
 import { addGarmentThumb, showGarment } from '../library/loader.js';
+import { backend, isStaff } from '../services/backend.js';
 import { toast } from '../ui/toast.js';
 
 export async function toDataURL(src) {
@@ -120,23 +121,26 @@ export async function loadMontage(file) {
     toast('« ' + file.name + ' » n’est pas un montage lisible.');
     return;
   }
-  if (data?.app === 'encore-config') {
+  if (data?.app === 'encore-config' && isStaff()) {
     const r = await applyConfig(data);
     markClean();
     toast(`Configuration chargée : ${r.updated + r.added} articles.`);
     return;
   }
-  if (data?.app !== 'encore-atelier' || !data.garment?.src) {
+  /* pictures must be inside the file: nothing is fetched from elsewhere */
+  const inside = v => typeof v === 'string' && /^data:image\//.test(v);
+  if (data?.app !== 'encore-atelier' || !inside(data.garment?.src)) {
     toast('« ' + file.name + ' » n’est pas un montage Encore.');
     return;
   }
-  if (data.shop && !state.shop.nom && !state.catalogue.length) {
+  if (!backend.remote && data.shop && !state.shop.nom && !state.catalogue.length) {
     for (const k of Object.keys(SHOP0))
       if (k !== 'mode' && data.shop[k] != null && data.shop[k] !== '') state.shop[k] = data.shop[k];
     shopLine();
   }
   const all = [...state.lib.pins, ...state.lib.parts];
   const defs = (data.images || []).map(im => {
+    if (!inside(im.src)) return null;
     const same = !im.cut && im.path && all.find(d => d.path === im.path && !d.cut);
     return (
       same || {
@@ -148,7 +152,8 @@ export async function loadMontage(file) {
         group: im.group || '',
         path: im.path || '',
         cut: !!im.cut,
-        info: im.info || null,
+        /* prices and technique of the catalogue as it is now, when the piece is still in it */
+        info: (im.path && all.find(d => d.path === im.path)?.info) || im.info || null,
       }
     );
   });

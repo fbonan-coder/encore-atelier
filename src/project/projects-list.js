@@ -14,7 +14,7 @@ import { toast } from '../ui/toast.js';
 state.pjCache = [];
 export async function openProjects() {
   try {
-    state.pjCache = (await DB.all('projects')).sort((a, b) => b.created - a.created);
+    state.pjCache = (await DB.all('projects')).map(cleanProject).sort((a, b) => b.created - a.created);
   } catch (e) {
     state.pjCache = [];
   }
@@ -26,6 +26,29 @@ export async function openProjects() {
       .join('');
   renderProjects();
   openModal('#projectsModal');
+}
+/* a project comes from the client's browser: pictures must be pictures, numbers numbers, lists lists */
+const pic = v => (typeof v === 'string' && /^(data:image\/|blob:)/.test(v) ? v : '');
+const num = v => (Number.isFinite(+v) ? +v : 0);
+const arr = v => (Array.isArray(v) ? v : []);
+export function cleanProject(p) {
+  const e = p.estimate || {},
+    t = p.tech || {};
+  return {
+    ...p,
+    id: String(p.id),
+    thumb: pic(p.thumb),
+    created: num(p.created),
+    status: PSTATUS[p.status] ? p.status : 'a_attribuer',
+    estimate: { ...e, low: num(e.low), high: num(e.high), minutes: num(e.minutes), delaiJours: num(e.delaiJours) },
+    techs: arr(p.techs),
+    toConfirm: arr(p.toConfirm),
+    warnings: arr(p.warnings),
+    damages: arr(p.damages),
+    history: arr(p.history),
+    photos: Object.fromEntries(Object.entries(p.photos || {}).filter(([, v]) => pic(v))),
+    tech: { ...t, img: pic(t.img), cal: t.cal ? String(t.cal) : null, rows: arr(t.rows).map(r => ({ ...r, mats: arr(r.mats) })) },
+  };
 }
 export function suggestArtisans(rec) {
   const load = a =>
@@ -43,7 +66,7 @@ export function renderProjects() {
     .map(p => {
       const sug = suggestArtisans(p);
       const sid = new Set(sug.map(a => a.id));
-      return `<tr data-id="${p.id}"><td><img class="cfg-thumb" alt="" src="${p.thumb}"></td><td class="mono" style="font-family:var(--mono);font-size:12px">${esc(p.ref)}</td><td>${esc(p.name)}<span class="sub" style="display:block;font-size:11.5px;color:var(--muted)">${p.level === 'qualifiee' ? 'Pièce qualifiée' : 'Pièce repérée'}${p.toConfirm?.length ? ' · à confirmer' : ''}</span></td>
+      return `<tr data-id="${esc(p.id)}"><td><img class="cfg-thumb" alt="" src="${esc(p.thumb)}"></td><td class="mono" style="font-family:var(--mono);font-size:12px">${esc(p.ref)}</td><td>${esc(p.name)}<span class="sub" style="display:block;font-size:11.5px;color:var(--muted)">${p.level === 'qualifiee' ? 'Pièce qualifiée' : 'Pièce repérée'}${p.toConfirm?.length ? ' · à confirmer' : ''}</span></td>
     <td>${esc(p.client?.name || '—')}</td><td class="num" style="white-space:nowrap">${money(p.estimate.low)} – ${money(p.estimate.high)}</td>
     <td><select data-pj="status">${Object.entries(PSTATUS)
       .map(([k, v]) => `<option value="${k}"${k === p.status ? ' selected' : ''}>${v}</option>`)
@@ -63,22 +86,22 @@ export function printTech(p) {
   const photos = Object.entries(p.photos || {})
     .map(
       ([k, src]) =>
-        `<figure style="margin:0;width:42mm"><img src="${src}" style="width:42mm;height:32mm;object-fit:cover;border-radius:3pt"><figcaption style="font-size:7.5pt;color:#6f6f6a">${esc(slotLabel(k).fr)}</figcaption></figure>`,
+        `<figure style="margin:0;width:42mm"><img src="${esc(src)}" style="width:42mm;height:32mm;object-fit:cover;border-radius:3pt"><figcaption style="font-size:7.5pt;color:#6f6f6a">${esc(slotLabel(k).fr)}</figcaption></figure>`,
     )
     .join('');
   $('#printArea').innerHTML =
     `<div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-weight:600;letter-spacing:.3em;font-size:9pt">ENCORE <span style="color:#aaa;font-weight:300">/</span> <i style="font-family:'Instrument Serif',Georgia,serif;letter-spacing:0;font-weight:400;font-size:13pt">L’atelier</i></div><div style="font-family:'Geist Mono',monospace;font-size:8.5pt;color:#6f6f6a;text-align:right">${esc(p.ref)}<br>${new Date().toLocaleDateString(state.LANG === 'en' ? 'en-GB' : 'fr-FR')}</div></div>
   <h1 style="font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28pt;margin:8pt 0 2pt">Fiche technique</h1><div style="color:#6f6f6a;margin-bottom:10pt">${esc(p.name)} · ${esc(a?.nom || 'Artisan à attribuer')}</div>
-  <div style="display:flex;gap:16pt;margin-bottom:12pt"><img src="${p.tech.img}" style="width:70mm;border-radius:4pt;background:#f4f4f1"><div style="columns:2;column-gap:14pt;flex:1">
+  <div style="display:flex;gap:16pt;margin-bottom:12pt"><img src="${esc(p.tech.img)}" style="width:70mm;border-radius:4pt;background:#f4f4f1"><div style="columns:2;column-gap:14pt;flex:1">
     ${kv('Type de pièce', GTYPE_FR[f.type])}${kv('Matière', opt('matiere', f.matiere))}${kv('Épaisseur', opt('epaisseur', f.epaisseur))}${kv('Entretien', opt('entretien', f.entretien))}${kv('Doublure', opt('doublure', f.doublure))}${kv('Support (coefficient)', f.support ? SUPPORT_FR[f.support] : 'À confirmer')}${gdText(
       f.details,
     )
       .map(([k, v]) => kv(k, v))
       .join('')}
-    ${kv('Étalonnage', p.tech.cal ? p.tech.cal + ' cm (col → bas)' : 'Non étalonné')}${kv('Délai', p.estimate.delaiJours + ' jours ouvrés')}${kv('Temps de référence', duration(p.estimate.minutes))}${kv('Forfait artisan', money(p.estimate.forfait))}</div></div>
+    ${kv('Étalonnage', p.tech.cal ? p.tech.cal + ' cm (col → bas)' : 'Non étalonné')}${kv('Délai', p.estimate.delaiJours + ' jours ouvrés')}${kv('Temps de référence', duration(p.estimate.minutes))}${kv('Forfait artisan', money((p.estimate.minutes / 60) * (state.REF.settings.taux || 0)))}</div></div>
   <table style="width:100%;border-collapse:collapse;font-size:9pt"><thead><tr>${['N°', 'Élément', 'Technique · zone', 'Position du centre', 'Taille', 'Angle', 'Matières', 'Temps'].map((h, i) => `<th style="text-align:${i >= 4 && i !== 6 ? 'right' : 'left'};font-size:7.5pt;letter-spacing:.06em;text-transform:uppercase;color:#6f6f6a;padding:4pt;border-bottom:1pt solid #141414">${h}</th>`).join('')}</tr></thead>
-  <tbody>${p.tech.rows.map(r => `<tr>${[r.n, r.name + (r.ref ? `<div style="color:#6f6f6a;font-size:8pt">${esc(r.ref)}</div>` : ''), esc(r.tech) + '<div style="color:#6f6f6a;font-size:8pt">' + esc(r.zone) + '</div>', esc(r.pos), esc(r.size), esc(r.angle), r.mats.length ? r.mats.map(esc).join('<br>') : '—', r.minutes + ' min'].map((v, i) => `<td style="padding:5pt 4pt;border-bottom:.5pt solid #dcdcd6;vertical-align:top;text-align:${i >= 4 && i !== 6 ? 'right' : 'left'}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
-  ${p.damages?.length ? `<p style="font-size:9pt;margin:10pt 0 0"><b>Accidents à traiter :</b> ${p.damages.map(d => `${esc(DAMAGE_FR[d.type])} (${esc(d.size)}, ${esc(ZONE_FR[d.zone] || '')})${d.ask ? ' — solution sur mesure demandée' : ''}`).join(' · ')}</p>` : ''}
+  <tbody>${p.tech.rows.map(r => `<tr>${[esc(r.n), esc(r.name) + (r.ref ? `<div style="color:#6f6f6a;font-size:8pt">${esc(r.ref)}</div>` : ''), esc(r.tech) + '<div style="color:#6f6f6a;font-size:8pt">' + esc(r.zone) + '</div>', esc(r.pos), esc(r.size), esc(r.angle), r.mats.length ? r.mats.map(esc).join('<br>') : '—', esc(r.minutes) + ' min'].map((v, i) => `<td style="padding:5pt 4pt;border-bottom:.5pt solid #dcdcd6;vertical-align:top;text-align:${i >= 4 && i !== 6 ? 'right' : 'left'}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  ${p.damages?.length ? `<p style="font-size:9pt;margin:10pt 0 0"><b>Accidents à traiter :</b> ${p.damages.map(d => `${esc(DAMAGE_FR[d.type] || '')} (${esc(d.size)}, ${esc(ZONE_FR[d.zone] || '')})${d.ask ? ' — solution sur mesure demandée' : ''}`).join(' · ')}</p>` : ''}
   ${p.toConfirm?.length ? `<p style="font-size:9pt;margin:6pt 0 0"><b>À confirmer à réception :</b> ${p.toConfirm.map(k => esc(Q[k]?.fr || k)).join(' · ')}</p>` : ''}
   ${p.warnings?.length ? `<p style="font-size:9pt;margin:6pt 0 0"><b>Points d’attention :</b> ${p.warnings.map(esc).join(' · ')}</p>` : ''}
   ${p.notes ? `<p style="font-size:9pt;margin:6pt 0 0"><b>Précisions :</b> ${esc(p.notes)}</p>` : ''}

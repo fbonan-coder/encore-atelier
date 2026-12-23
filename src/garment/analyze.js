@@ -1,4 +1,4 @@
-import { openaiFetch } from '../services/backend.js';
+import { backend, openaiFetch } from '../services/backend.js';
 import { state } from '../core/state.js';
 import { key } from '../ai/settings.js';
 import { startCal } from '../commerce/calibration.js';
@@ -20,6 +20,8 @@ import { toast } from '../ui/toast.js';
    two points found on the outline (middle of the collar, bottom) and a length estimated from type and size. */
 export const VISION_MODEL0 = 'gpt-4.1-mini';
 export const visionModel = () => {
+  /* with accounts, the atelier's choice applies to every client */
+  if (backend.remote) return state.REF.settings.iaVision || VISION_MODEL0;
   try {
     return localStorage.getItem('encore.visionModel') || VISION_MODEL0;
   } catch (e) {
@@ -257,7 +259,7 @@ export function renderAnalyze(g, state) {
       ${cleanBlock(g)}
       <div class="ana-cal">
         <label class="gd-l" for="anaLen">${bottom ? 'Longueur de la taille au bas' : 'Longueur du milieu du col au bas'}${g.cal ? '' : '<em class="gd-sup">supposé</em>'}</label>
-        <div class="ana-len"><input class="input" id="anaLen" type="number" min="10" max="200" step="0.5" value="${lenVal}"><span>cm</span></div>
+        <div class="ana-len"><input class="input" id="anaLen" type="number" min="10" max="200" step="0.5" value="${esc(lenVal)}"><span>cm</span></div>
         <p class="hint">${d._len ? `Estimation d’après la photo : ${d._len} cm.` : `Estimation pour ${esc((GTYPE_FR[f.type] || 'ce vêtement').toLowerCase())}${d.taille ? ' taille ' + esc(d.taille) : ''} : ${guess} cm.`} Mesurez le dos posé à plat pour plus de précision. Elle sert à poser les éléments à leur taille réelle.</p>
         <button class="linkbtn" type="button" id="anaPts">Placer les deux points moi-même</button>
       </div>
@@ -411,6 +413,7 @@ export function init() {
     if (vi) {
       vi.value = visionModel();
       vi.addEventListener('change', () => {
+        if (backend.remote) return;
         try {
           localStorage.setItem('encore.visionModel', vi.value.trim() || VISION_MODEL0);
         } catch (e) {}

@@ -386,6 +386,22 @@ export const EN = {
   '{n} techniques': '{n} techniques',
   '{n} artisan': '{n} artisan',
   '{n} artisans': '{n} artisans',
+  // Sécurité, limites IA
+  'Limites par jour': 'Daily limits',
+  'Chaque image créée par l’IA est facturée par OpenAI. Ces limites s’appliquent aux clients, pas à l’atelier.':
+    'Every AI image is billed by OpenAI. These limits apply to clients, not to the atelier.',
+  'Images par client': 'Images per client',
+  'Analyses de photo par client': 'Photo analyses per client',
+  'Images pour tous les clients réunis': 'Images for all clients together',
+  'Vous avez atteint la limite du jour pour l’intelligence artificielle. Elle sera de nouveau disponible demain.':
+    'You have reached today’s limit for artificial intelligence. It will be available again tomorrow.',
+  'L’intelligence artificielle est très demandée aujourd’hui. Réessayez demain.':
+    'Artificial intelligence is in high demand today. Please try again tomorrow.',
+  'Trop de projets envoyés aujourd’hui. Réessayez demain.': 'Too many projects sent today. Please try again tomorrow.',
+  '{n} articles du catalogue n’ont pas pu être affichés (image non chargée). Ils sont conservés : rechargez la page.':
+    '{n} catalogue items could not be shown (image not loaded). They are kept: reload the page.',
+  '{n} article du catalogue n’a pas pu être affiché (image non chargée). Il est conservé : rechargez la page.':
+    '{n} catalogue item could not be shown (image not loaded). It is kept: reload the page.',
   // Administration : rubriques et « À faire »
   'Rubriques de l’administration': 'Admin sections',
   'À faire': 'To do',

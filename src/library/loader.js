@@ -71,10 +71,13 @@ export async function loadCatalog() {
   rows.sort((a, b) => coll.compare((a.section || '') + '/' + a.name, (b.section || '') + '/' + b.name));
   state.lib = { garments: [], pins: [], parts: [] };
   state.catIds = new Set();
+  let failed = 0;
   for (const r of rows) {
     if (!state.lib[r.kind]) continue;
-    state.catIds.add(r.id);
-    if (!r.image) continue;
+    if (!r.image) {
+      failed++;
+      continue;
+    }
     const src = await fileSrc(r.image);
     if (src.startsWith('blob:')) state.urls.push(src);
     const d = rowToDef(r, src);
@@ -84,11 +87,20 @@ export async function loadCatalog() {
         d.w = im.naturalWidth || 1000;
         d.h = im.naturalHeight || 1200;
       } catch (e) {
+        failed++;
         continue;
       }
     }
     state.lib[d.cat].push(d);
+    /* only what is really shown can later be deleted: a piece whose image did not load stays in the base */
+    state.catIds.add(r.id);
   }
+  if (failed && isStaff())
+    toast(
+      failed > 1
+        ? `${failed} articles du catalogue n’ont pas pu être affichés (image non chargée). Ils sont conservés : rechargez la page.`
+        : '1 article du catalogue n’a pas pu être affiché (image non chargée). Il est conservé : rechargez la page.',
+    );
   if (tok !== state.loadSeq) return;
   reattachAI();
   state.catalogue = [];

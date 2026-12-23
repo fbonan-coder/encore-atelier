@@ -47,10 +47,11 @@ async function upload(bucket, folder, blob) {
   if (uploaded.has(k)) return path;
   const { error } = await sb.storage.from(bucket).upload(path, blob, {
     contentType: blob.type || 'application/octet-stream',
-    upsert: true,
+    upsert: false,
     cacheControl: '31536000',
   });
-  fail(error, 'Envoi du fichier impossible');
+  /* the name is the hash of the content: a file already there is the same file */
+  if (error && !/exist|duplicate/i.test(error.message || '')) fail(error, 'Envoi du fichier impossible');
   uploaded.add(k);
   return path;
 }
@@ -156,24 +157,51 @@ export const records = {
   },
 };
 
+/* Clients and guests read the catalogue and the settings through functions that leave out the costs, the margin
+   and the artisans (migration 20261223150000_securite.sql). On a base without it: the tables, as before. */
+const noFunction = e => e && (e.code === 'PGRST202' || e.code === '42883' || /could not find the function|not mocked/i.test(e.message || ''));
+async function publicRead(fn, table) {
+  if (session.role !== 'staff') {
+    const { data, error } = await sb.rpc(fn);
+    if (!noFunction(error)) return { data, error };
+  }
+  return table();
+}
+
 /* ---------- catalogue (table designs, images in the public bucket "catalog") ---------- */
+/* one more try after a network failure */
+async function fetchImage(url, again = true) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.blob();
+  } catch (e) {
+    if (!again) throw e;
+    await new Promise(r => setTimeout(r, 600));
+    return fetchImage(url, false);
+  }
+}
 const publicURL = path => sb.storage.from('catalog').getPublicUrl(path).data.publicUrl;
 export const catalog = {
-  /* readable without an account? (raises if not: migration 002 not applied) */
+  /* readable without an account? (raises if not: security migration not applied) */
   async probe() {
-    const { error } = await sb.from('designs').select('id').limit(1);
+    const { error } = await sb.rpc('public_settings');
     fail(error, 'Catalogue réservé aux comptes');
   },
   async list() {
-    const { data, error } = await sb.from('designs').select('*').order('created_at');
+    const { data, error } = await publicRead('public_catalog', () =>
+      sb.from('designs').select('*').order('created_at'),
+    );
     fail(error, 'Lecture du catalogue impossible');
     // images are fetched as blobs so that the canvas is never tainted
     return Promise.all(
       data.map(async r => {
         let image = null;
         try {
-          if (r.image_path) image = await (await fetch(publicURL(r.image_path))).blob();
-        } catch (e) {}
+          if (r.image_path) image = await fetchImage(publicURL(r.image_path));
+        } catch (e) {
+          console.warn('image', r.name, e);
+        }
         return { ...r, image };
       }),
     );
@@ -197,8 +225,9 @@ export const catalog = {
 /* ---------- settings (shop, referential) ---------- */
 export const settings = {
   async all() {
-    const { data, error } = await sb.from('settings').select('key, value');
+    const { data, error } = await publicRead('public_settings', () => sb.from('settings').select('key, value'));
     fail(error, 'Lecture des réglages impossible');
+    if (!Array.isArray(data)) return data || {};
     return Object.fromEntries(data.map(r => [r.key, r.value]));
   },
   async set(key, value) {
