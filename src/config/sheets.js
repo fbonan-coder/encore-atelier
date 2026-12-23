@@ -17,14 +17,14 @@ const NEW_TECH = 'Nouvelle technique',
 const isNew = x => !x.fr || x.fr === NEW_TECH || x.fr === NEW_MAT;
 
 /* ---------- pieces of a sheet ---------- */
-const sec = (title, body, hint = '') =>
+export const sec = (title, body, hint = '') =>
   `<section class="md-sec"><h4>${title}</h4>${hint ? `<p class="hint">${hint}</p>` : ''}${body}</section>`;
-const text = (k, label, v, ph = '') =>
+export const text = (k, label, v, ph = '') =>
   `<label class="md-f"><span>${label}</span><input class="input" data-k="${k}" value="${esc(v ?? '')}" placeholder="${esc(ph)}"></label>`;
 /* a number inside a sentence */
-const num = (k, v, ph = '') =>
+export const num = (k, v, ph = '') =>
   `<input class="input md-num" inputmode="decimal" data-k="${k}" data-num value="${esc(numFR(v))}" placeholder="${esc(ph)}">`;
-const line = (label, before, field, after, k = '') =>
+export const line = (label, before, field, after, k = '') =>
   `<label class="md-line"${k ? ` data-line="${k}"` : ''}><span class="md-lbl">${label}</span><span class="md-say">${before ? `<span>${before}</span>` : ''}${field}<span>${after}</span></span></label>`;
 const picks = (k, opts, on) =>
   `<div class="md-picks">${Object.entries(opts)
@@ -33,13 +33,13 @@ const picks = (k, opts, on) =>
         `<button type="button" data-pick="${k}" data-v="${v}" aria-pressed="${(on || []).includes(v)}"><i aria-hidden="true"></i><span>${esc(l)}</span></button>`,
     )
     .join('')}</div>`;
-const choose = (k, label, opts, v) =>
+export const choose = (k, label, opts, v) =>
   `<label class="md-f"><span>${label}</span><select class="input" data-k="${k}">${Object.entries(opts)
     .map(([o, l]) => `<option value="${o}"${o === v ? ' selected' : ''}>${esc(l)}</option>`)
     .join('')}</select></label>`;
-const english = v =>
+export const english = v =>
   `<details class="md-more"><summary>Traduction anglaise</summary>${text('en', 'Nom en anglais', v)}</details>`;
-const foot = (used, locked) =>
+export const foot = (used, locked) =>
   `<div class="md-foot"><span>${used.html}</span>${
     locked ? `<span class="hint">${locked}</span>` : '<button type="button" class="linkbtn danger" data-remove>Supprimer</button>'
   }</div>`;

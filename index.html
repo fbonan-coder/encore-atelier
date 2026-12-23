@@ -810,19 +810,12 @@
         </div>
         <div class="cfg-pane" id="tab-emp" hidden>
           <div class="cfg-bar">
-            <button class="btn" id="empAdd" type="button">Ajouter un emplacement</button
-            ><span class="hint" style="font-size: 12px; color: var(--muted)"
-              >Les emplacements proposés selon le vêtement. La position est en % du vêtement vu de face (0 = gauche de la
-              photo, 100 = droite). La surface sert au prix et aux zones autorisées ; l’exécution décide de la broderie à la
-              main ou à la machine.</span
+            <button class="btn primary" id="empAdd" type="button">Ajouter un emplacement</button
+            ><span class="hint" style="font-size: 12.5px; color: var(--muted)"
+              >Déplacez les points sur la silhouette. Sur chaque vêtement, ils s’adaptent à sa forme.</span
             >
           </div>
-          <div class="cfg-wrap">
-            <table class="cfg small">
-              <thead id="empHead"></thead>
-              <tbody id="empRows"></tbody>
-            </table>
-          </div>
+          <div class="emp" id="empBox"></div>
         </div>
         <div class="cfg-pane" id="tab-brd" hidden>
           <div class="cfg-bar">

@@ -558,6 +558,27 @@ export const EN = {
   'Nom du groupe': 'Group name',
   'Donnez le même nom de groupe à chaque taille : le client pourra passer de l’une à l’autre.':
     'Give each size the same group name: the client can switch between them.',
+  // Emplacements : silhouette
+  'Déplacez les points sur la silhouette. Sur chaque vêtement, ils s’adaptent à sa forme.':
+    'Move the points on the outline. On each garment, they adapt to its shape.',
+  'Hauts et bas': 'Tops and bottoms',
+  'Gauche et droite : du point de vue de la personne qui porte le vêtement.':
+    'Left and right: from the point of view of the person wearing the garment.',
+  'Aucun emplacement de ce côté.': 'No placement on this side.',
+  'Choisissez un point sur la silhouette, ou ajoutez un emplacement.': 'Choose a point on the outline, or add a placement.',
+  'Nouvel emplacement': 'New placement',
+  'Glissez le point sur la silhouette, ou utilisez les flèches du clavier.': 'Drag the point on the outline, or use the arrow keys.',
+  'Déplacer aussi': 'Also move',
+  'Revenir à la position d’origine': 'Back to the original position',
+  'temps normal': 'normal time',
+  '+{n} % de temps': '+{n}% time',
+  '{n} cm max': '{n} cm max',
+  'Largeur maximale': 'Maximum width',
+  'Temps multiplié par {n}, délai allongé de {n} jours.': 'Time multiplied by {n}, lead time extended by {n} days.',
+  'Type d’endroit': 'Kind of place',
+  'Influe sur le temps de travail, donc sur le prix': 'Affects the working time, therefore the price',
+  Côté: 'Side',
+  'Le client peut l’utiliser seulement s’il ajoute une photo du dos.': 'The client can use it only after adding a photo of the back.',
   // Administration : rubriques et « À faire »
   'Rubriques de l’administration': 'Admin sections',
   'À faire': 'To do',

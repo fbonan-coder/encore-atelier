@@ -18,7 +18,6 @@ import {
   saveRef,
   techById,
 } from '../domain/referentiel.js';
-import { EXEC_FR, FACE_FR, KIND_FR } from '../domain/emplacements.js';
 import { renderInsp } from '../guide/inspirations.js';
 import { renderStrip } from '../dressing/dressing.js';
 import { sync } from '../editor/dock.js';
@@ -27,6 +26,7 @@ import { refreshCounts } from '../library/loader.js';
 import { applyFilter, renderPanel } from '../library/palettes.js';
 import { toast } from '../ui/toast.js';
 import { fillIA } from '../ai/settings.js';
+import { initPlaces, renderEmp } from './places.js';
 import { initSheets, renderMat, renderTech } from './sheets.js';
 import { initRubrics, onConfigOpen, renderHome } from './home.js';
 
@@ -210,38 +210,6 @@ export function renderUni() {
   $('#mixUni').checked = !!state.REF.settings.mixUnivers;
   $('#maxEl').value = numFR(state.REF.settings.maxElements);
 }
-export function renderEmp() {
-  const pct = k => ({
-    h: k === 'fx' ? 'Position ←→ (%)' : 'Position ↑↓ (%)',
-    k,
-    type: 'num',
-    w: '90px',
-    get: r => Math.round((r[k] ?? 0.5) * 1000) / 10,
-    set: (r, v) => (r[k] = Math.max(0, Math.min(100, v ?? 50)) / 100),
-  });
-  editTable({
-    tbody: $('#empRows'),
-    thead: $('#empHead'),
-    rows: state.REF.emplacements,
-    onChange: refChanged,
-    onDelete: i => {
-      state.REF.emplacements.splice(i, 1);
-      refChanged();
-      renderEmp();
-    },
-    cols: [
-      { h: 'Emplacement', k: 'fr' },
-      { h: 'Nom EN', k: 'en' },
-      { h: 'Vêtements', k: 'kind', type: 'select', opts: KIND_FR, w: '170px' },
-      { h: 'Face', k: 'face', type: 'select', opts: FACE_FR, w: '90px' },
-      pct('fx'),
-      pct('fy'),
-      { h: 'Surface', k: 'zone', type: 'select', opts: ZONE_FR, w: '140px' },
-      { h: 'Broderie', k: 'broderie', type: 'select', opts: EXEC_FR, w: '130px' },
-      { h: 'Largeur max (cm)', k: 'maxw', type: 'num', w: '90px', ph: '—' },
-    ],
-  });
-}
 export function renderBrd() {
   editTable({
     tbody: $('#filRows'),
@@ -366,24 +334,7 @@ export function init() {
     refChanged();
     renderUni();
   });
-  $('#empAdd').addEventListener('click', () => {
-    state.REF.emplacements.push({
-      id: newKey('e'),
-      fr: 'Nouvel emplacement',
-      en: '',
-      kind: 'haut',
-      face: 'devant',
-      fx: 0.5,
-      fy: 0.5,
-      zone: 'plat',
-      broderie: 'machine',
-    });
-    refChanged();
-    renderEmp();
-    const inp = $('#empRows tr:last-child input[data-k="fr"]');
-    inp?.focus();
-    inp?.select();
-  });
+  initPlaces();
   $('#filAdd').addEventListener('click', () => {
     state.REF.fils.push({ id: 'DMC', fr: 'Nouveau fil', en: '', hex: '#777777', metal: false, tech: ['broderie'] });
     refChanged();

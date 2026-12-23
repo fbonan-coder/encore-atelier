@@ -296,3 +296,178 @@
     gap: 0;
   }
 }
+
+/* ---- Emplacements: list, silhouette, sheet ---- */
+.emp {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 270px minmax(320px, 1fr) minmax(300px, 380px);
+}
+.emp-n {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 12px;
+}
+.emp .md-item {
+  padding: 9px 18px;
+}
+.emp .md-item[aria-current='true'] .emp-n {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.emp-mid {
+  overflow: auto;
+  padding: 18px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  background: var(--surface-2);
+}
+.emp-segs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.emp-segs .emb-mode {
+  width: 190px;
+}
+.emp-fig {
+  position: relative;
+  width: min(100%, 480px, calc((100vh - 345px) * var(--r, 0.93)));
+  min-width: 220px;
+  margin: 10px 0;
+  flex: none;
+}
+.emp-fig svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.emp-fig path {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.emp-fig path.sh {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 0.6;
+}
+.emp-fig path.dot {
+  stroke-width: 1.8;
+}
+.emp-pt {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+}
+.emp-pt:active {
+  cursor: grabbing;
+}
+.emp-pt i {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-style: normal;
+  font-size: 12px;
+}
+.emp-pt span {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: -5px;
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+.emp-pt:hover,
+.emp-pt[aria-pressed='true'] {
+  z-index: 2;
+}
+.emp-pt:hover span,
+.emp-pt[aria-pressed='true'] span {
+  opacity: 1;
+}
+.emp-pt[aria-pressed='true'] i {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.emp-pt:focus-visible {
+  outline: 2px solid var(--sel, #2a63f6);
+  outline-offset: -4px;
+}
+.emp-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+.emp-sheet {
+  border-left: 1px solid var(--line);
+  padding: 20px 24px 50px;
+}
+.emp-sheet .md-line {
+  grid-template-columns: 130px 1fr;
+}
+.emp-sheet .md-sec {
+  padding: 16px 0;
+}
+.emp-sheet .emb-mode {
+  margin-top: 8px;
+}
+@media (max-width: 1000px) {
+  .emp {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  .emp-list {
+    display: none;
+  }
+  .emp-mid,
+  .emp-sheet {
+    overflow: visible;
+    flex: none;
+  }
+  .emp-sheet {
+    border-left: 0;
+  }
+  .emp-fig {
+    width: min(86%, 340px);
+  }
+}
+
+.emp-sheet .emb-mode button {
+  letter-spacing: 0.03em;
+}

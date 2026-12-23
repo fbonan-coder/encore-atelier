@@ -36,6 +36,10 @@ L’administration est rangée en cinq rubriques (`.cfg-rubs`) : **À faire**, *
 
 `src/config/sheets.js` remplace les tableaux par une liste et une fiche (`sheets()` : `row` pour la ligne, `form` pour la fiche, `set` pour l’écriture). Les unités sont celles de l’atelier : la fiche affiche des minutes pour 10 cm ou 10 cm², le référentiel garde `perCm` et `perCm2`. Le code d’une technique n’est plus modifiable (les pièces s’y réfèrent) ; les techniques de base (`CORE`) et ce qui est utilisé par une pièce ne se suppriment pas. Les blocs `data-part` sont rafraîchis après une saisie sans reconstruire la fiche.
 
+## Emplacements sur la silhouette
+
+`src/config/places.js` affiche les emplacements comme des points numérotés sur un dessin (hauts ou bas, devant ou dos). Le dessin remplit exactement sa boîte : `fx` et `fy` sont donc les mêmes fractions que celles appliquées à la boîte du vêtement par `empXY()`. Déplacer « Poche gauche » déplace « Poche droite » en miroir (jumeau trouvé par le nom), sauf si la case est décochée.
+
 ## Rôles
 
 Avec Supabase, `backend.role` vaut `staff` (atelier) ou `client`. `isClient()` (`commerce/catalogue.js`) est vrai pour un compte client ; l’atelier peut prévisualiser le mode client avec `#client` dans l’adresse. Les éléments de classe `staff` sont masqués en mode client. Les règles d’accès réelles sont dans la base (RLS) : masquer un bouton n’est qu’un confort.
