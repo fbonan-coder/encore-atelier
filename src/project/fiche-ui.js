@@ -9,6 +9,8 @@ import { sync } from '../editor/dock.js';
 import { select } from '../editor/pieces.js';
 import { analyzeGarment } from '../garment/analyze.js';
 import { renderDetails, wireDetails } from '../garment/details.js';
+import { isClient } from '../commerce/catalogue.js';
+import { requireAccount } from '../services/backend.js';
 import { toast } from '../ui/toast.js';
 
 /* ---------- Fiche de la pièce ---------- */
@@ -34,7 +36,7 @@ export function renderFiche(box, g, { onChange } = {}) {
   const unknownN = q.fields.filter(k => f[k] === 'inconnu').length;
   box.innerHTML = `<div class="fiche-l" style="display:flex;flex-direction:column;gap:12px">
       <div class="ph"><img alt=""></div>
-      <div class="kv"><span>Niveau</span><span><span class="lvl ${q.level}">${levelLabel(q.level)}</span></span>
+      <div class="kv">${isClient() ? '' : `<span>Niveau</span><span><span class="lvl ${q.level}">${levelLabel(q.level)}</span></span>`}
         <span>Couleur</span><span class="swatch" id="fCol"><i></i><em>…</em></span>
         <span>Support</span><span>${sup ? SUPPORT_FR[sup] : 'À préciser'}</span>
         <span>Techniques</span><span>${
@@ -103,7 +105,8 @@ export function renderFiche(box, g, { onChange } = {}) {
   });
   const gdb = box.querySelector('#gdBox');
   wireDetails(gdb, g, () => renderFiche(box, g, { onChange }));
-  box.querySelector('#gdDetect')?.addEventListener('click', () => {
+  box.querySelector('#gdDetect')?.addEventListener('click', async () => {
+    if (!(await requireAccount('Créez un compte gratuit ou connectez-vous pour utiliser l’intelligence artificielle.'))) return;
     closeAllModals();
     analyzeGarment(g).then(() => {
       if (state.cur === g) openFiche();

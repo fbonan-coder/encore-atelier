@@ -105,3 +105,7 @@ Un projet envoyé n’est plus modifiable ni supprimable par le client ; il comm
 ## Limites de l’IA
 
 La fonction `openai` appelle `ai_take()` avant chaque demande et la refuse au-delà des limites du jour (*Réglages → Intelligence artificielle* : 10 images et 20 analyses par client, 100 images pour tous les clients par défaut ; l’atelier n’est pas limité). Sans la migration, la fonction refuse tous les appels.
+
+## Mot de passe oublié
+
+L’e-mail envoyé par Supabase ramène sur l’application. L’adresse du site doit figurer dans *Authentication → URL Configuration* (Site URL et Redirect URLs), sinon le lien ouvre une autre page.

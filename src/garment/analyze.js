@@ -2,7 +2,7 @@ import { backend, openaiFetch } from '../services/backend.js';
 import { state } from '../core/state.js';
 import { key } from '../ai/settings.js';
 import { startCal } from '../commerce/calibration.js';
-import { num1, parseNum } from '../commerce/catalogue.js';
+import { isClient, num1, parseNum } from '../commerce/catalogue.js';
 import { esc, openModal } from '../commerce/documents.js';
 import { loadImg } from '../core/dom.js';
 import { $ } from '../core/utils.js';
@@ -271,7 +271,7 @@ export function renderAnalyze(g, state) {
     <div class="ana-r">
       <p class="ana-state ${state.cls || ''}">${state.msg}</p>
       <label class="gd-f" for="anaType"><span class="gd-l">Type de pièce${typeSup}</span><select class="input" id="anaType"><option value="">—</option>${GTYPES.map(t => `<option value="${t}"${f.type === t ? ' selected' : ''}>${esc(GTYPE_FR[t])}</option>`).join('')}</select></label>
-      <div id="anaGd">${renderDetails(g, { open: true })}</div>
+      <div id="anaGd">${renderDetails(g, { open: !isClient() || !!box._gdOpen })}</div>
     </div>`;
   box.querySelector('.ana-ph img').src = g.src;
   $('#anaModal')._state = state;
@@ -285,6 +285,7 @@ export function renderAnalyze(g, state) {
       }),
   );
   wireDetails(box.querySelector('#anaGd'), g, () => renderAnalyze(g, state));
+  box.querySelector('#anaGd details')?.addEventListener('toggle', e => (box._gdOpen = e.target.open));
   box.querySelector('#anaType').onchange = e => {
     f.type = e.target.value;
     delete f._autoType;
@@ -346,9 +347,12 @@ export async function runAnalysis(g) {
     }, 1500);
   if (!$('#anaModal').hidden) renderAnalyze(g, state);
 }
+/* a guest is not asked for an account just after the first photo: no AI, straight to the creation. What the
+   atelier needs to know is asked when the project is sent. */
 export function analyzeGarment(g) {
-  if (!g) return Promise.resolve();
+  if (!g || backend.guest) return Promise.resolve();
   $('#anaModal')._g = g;
+  $('#anaBody')._gdOpen = false;
   openModal('#anaModal');
   runAnalysis(g);
   if (cleanOn() && !g.srcClean && !g.pieces.length && key()) runClean(g);
@@ -394,6 +398,7 @@ export function init() {
     const a = b.dataset.gAct;
     if (a === 'fiche') openFiche();
     else if (a === 'cal') startCal();
+    else if (a === 'mask') $('#btnMask').click();
     else if (a === 'detect') analyzeGarment(state.cur);
   });
   $('#anaOk').addEventListener('click', confirmAnalyze);

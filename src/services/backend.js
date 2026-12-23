@@ -69,23 +69,17 @@ export const records = {
 
 /* asks a guest to sign in or create an account (reason: why it is needed now). Resolves true once signed
    in; what the guest kept in this browser (dressing, projects, AI pieces) then moves to the account. */
-let asking = null,
-  declined = 0;
-export function requireAccount(reason, { soft = false } = {}) {
+let asking = null;
+export function requireAccount(reason) {
   if (!R || !backend.guest) return Promise.resolve(true);
-  /* several requests at once (photo clean-up and analysis): one window */
+  /* several requests at once: one window */
   if (asking) return asking;
-  /* automatic requests (AI after a photo) do not ask again right after « Plus tard » */
-  if (soft && Date.now() - declined < 5 * 60 * 1000) return Promise.resolve(false);
   asking = signInNow(reason).finally(() => (asking = null));
   return asking;
 }
 async function signInNow(reason) {
   const user = await gateFn(R, { reason, closable: true });
-  if (!user) {
-    declined = Date.now();
-    return false;
-  }
+  if (!user) return false;
   const s = await R.loadProfile(user);
   backend.guest = false;
   backend.role = s.role;
@@ -148,9 +142,7 @@ export async function openaiFetch(path, opts) {
   if (
     R &&
     backend.guest &&
-    !(await requireAccount('Créez un compte gratuit ou connectez-vous pour utiliser l’intelligence artificielle.', {
-      soft: true,
-    }))
+    !(await requireAccount('Créez un compte gratuit ou connectez-vous pour utiliser l’intelligence artificielle.'))
   )
     return new Response(JSON.stringify({ error: { message: 'Connexion nécessaire.' } }), { status: 401 });
   if (R) return R.openaiFetch(path, opts);

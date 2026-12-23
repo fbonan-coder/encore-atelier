@@ -20,6 +20,14 @@
 
 L’administration (`src/config/`) modifie les objets `state.lib` en mémoire et appelle `markDirty()` après chaque changement. `config/persist.js` programme alors un enregistrement : il compare chaque article à sa dernière version enregistrée (`d._snap`, `d._src`) et n’écrit que les différences. Un article enregistré a un `dbId` et `path = 'db:<id>'`. Les articles ajoutés pendant la session portent `_new` (filtre « Ajoutés récemment »). Les pièces IA (`d.ai`) restent personnelles et passent par `records`.
 
+## Parcours client : envoi, sauvegarde, annulation
+
+« Envoyer ma création » ouvre l’assistant de projet (`src/project/project.js`) : prix, questions (seulement pour un vêtement du client, voir `isOwn`), contrôles, coordonnées. `createProject()` enregistre le projet dans `records` ; avec Supabase il n’y a rien d’autre à envoyer (l’e-mail de `send.js` ne sert qu’en mode local). `g.sent` évite les doublons : le même montage ne part qu’une fois, un montage modifié reçoit une nouvelle référence. Le client suit ses envois dans « Mes projets » (`projects-list.js`) ; l’atelier voit le nombre de nouveaux projets sur l’icône et dans « À faire ».
+
+`src/montage/draft.js` garde automatiquement ce qui est posé sur chaque vêtement (IndexedDB, magasin `drafts`, 60 jours, par compte) et le remet à l’ouverture. `src/editor/history.js` gère Annuler / Rétablir. Les deux sont appelés par `sync()` : toute modification du montage doit se terminer par `sync()`.
+
+Un invité n’a pas d’analyse IA à l’ajout d’une photo : un compte n’est demandé que pour envoyer un projet ou pour une action IA qu’il déclenche lui-même.
+
 ## Administration : rubriques et « À faire »
 
 L’administration est rangée en cinq rubriques (`.cfg-rubs`) : **À faire**, **Catalogue** (pièces et vêtements, matières, inspirations), **Savoir-faire** (techniques, fils et broderie, emplacements, artisans), **Prix et règles** (boutique et tarifs, univers et exclusions) et **Réglages** (intelligence artificielle, mots interdits, sauvegarde). Chaque onglet de `.cfg-tabs` porte sa rubrique (`data-rub`) ; `src/config/home.js` n’affiche que les onglets de la rubrique choisie et retient le dernier onglet ouvert de chacune. Pour ouvrir un onglet depuis le code : `goTab('ia')`, ou `goTab('cat', 'noprice')` avec un filtre du catalogue. « À faire » (`renderHome`) recalcule à chaque ouverture ce qui manque : pièces non validées, sans prix, sans univers, matières sans coût, techniques sans artisan ou sans photo d’inspiration, coordonnées de la boutique, clé OpenAI. Chaque ligne ouvre l’onglet concerné, filtré. La première ouverture de la session arrive sur « À faire » s’il y a quelque chose à faire. Importer et exporter la configuration sont dans *Réglages → Sauvegarde*.

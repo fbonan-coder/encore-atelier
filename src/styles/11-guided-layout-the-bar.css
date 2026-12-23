@@ -17,7 +17,7 @@ body.guided #btnGuide,
 body.guided #btnGuideSep {
   display: none !important;
 }
-body.guided .toolbar > :not(#btnGuide):not(#btnGuideSep) {
+body.guided .toolbar > :not(#btnUndo):not(#btnRedo):not(#btnProjects) {
   display: none !important;
 }
 body.guided:not(.g-decorate) .panel {

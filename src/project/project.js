@@ -169,7 +169,7 @@ export function renderProject() {
   } else if (state.pr.step === 'val') {
     const est2 = estimate(g);
     const q = qualification(g);
-    body.innerHTML = `<div class="pr-grid"><div class="kv" style="align-content:start"><span>Référence</span><span>${esc(orderRef(g))}</span><span>Fourchette</span><span>${range(est2.low, est2.high)}</span><span>Délai</span><span>${est2.delaiJours} jours ouvrés</span><span>Pièce</span><span>${levelLabel(q.level)}</span></div>
+    body.innerHTML = `<div class="pr-grid"><div class="kv" style="align-content:start"><span>Référence</span><span>${esc(orderRef(g))}</span><span>Fourchette</span><span>${range(est2.low, est2.high)}</span><span>Délai</span><span>${est2.delaiJours} jours ouvrés</span>${staff ? `<span>Pièce</span><span>${levelLabel(q.level)}</span>` : ''}</div>
       <form class="form" style="padding:0" id="prForm" onsubmit="return false">
         <label class="lbl">Nom et prénom<input class="input" data-c="name" value="${esc(state.pr.client.name || '')}"></label>
         <label class="lbl">E-mail<input class="input" type="email" data-c="email" value="${esc(state.pr.client.email || '')}"></label>

@@ -1,5 +1,5 @@
 import { state } from '../core/state.js';
-import { money } from '../commerce/catalogue.js';
+import { isClient, money } from '../commerce/catalogue.js';
 import { esc } from '../commerce/documents.js';
 import { els } from '../core/dom.js';
 import { $, ICO, round5 } from '../core/utils.js';
@@ -28,7 +28,7 @@ export function v1Sync() {
     renderDamages();
     return;
   }
-  chip.hidden = false;
+  chip.hidden = isClient() && !state.cur.pieces.length;
   if (state.sel) {
     const z = $('#zoneSel');
     z.value = state.sel.zone || 'plat';
@@ -66,13 +66,15 @@ export function v1Sync() {
     : nw
       ? `${nw} point${nw > 1 ? 's' : ''} à vérifier`
       : state.cur.pieces.length
-        ? 'Projet conforme'
+        ? isClient()
+          ? 'Réalisable'
+          : 'Projet conforme'
         : 'Contrôle';
   const bad = new Set(issues.filter(x => x.level === 'block').flatMap(x => x.pieces));
   for (const p of state.cur.pieces) els.get(p.id)?.classList.toggle('bad', bad.has(p.id));
   if (!$('#ctlPop').hidden) renderCtlPop(issues);
   const q = qualification(state.cur);
-  $('#gPickSub').textContent += ' · ' + (q.level === 'qualifiee' ? 'pièce qualifiée' : 'pièce repérée');
+  if (!isClient()) $('#gPickSub').textContent += ' · ' + (q.level === 'qualifiee' ? 'pièce qualifiée' : 'pièce repérée');
   $('#btnFiche').classList.toggle('on', q.level === 'qualifiee');
   renderDamages();
 }

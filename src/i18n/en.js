@@ -449,6 +449,18 @@ export const EN = {
   'Choisissez votre nouveau mot de passe.': 'Choose your new password.',
   'Choisissez un mot de passe d’au moins 6 caractères.': 'Choose a password of at least 6 characters.',
   Enregistrer: 'Save',
+  'Ajouter un vêtement': 'Add a garment',
+  'Annuler l’action': 'Undo',
+  Réparer: 'Repair',
+  'Indiquer la taille': 'Set the size',
+  'Corriger le contour': 'Fix the outline',
+  'Mode libre : tous les outils': 'Free mode: all tools',
+  Réalisable: 'Feasible',
+  'Motif brodé ou perlé': 'Embroidered or beaded motif',
+  'Un symbole de notre collection ou votre propre dessin, au fil ou en perles.':
+    'A symbol from our collection or your own drawing, in thread or beads.',
+  'Choisissez un motif, au fil ou en perles, et son emplacement, puis ajoutez-le.':
+    'Choose a motif, in thread or beads, and its placement, then add it.',
   // Administration : rubriques et « À faire »
   'Rubriques de l’administration': 'Admin sections',
   'À faire': 'To do',

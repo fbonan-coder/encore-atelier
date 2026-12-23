@@ -74,3 +74,169 @@
     width: 120px;
   }
 }
+
+/* ---- Client: fewer tools, with their names ---- */
+.sheet-head .btn {
+  white-space: nowrap;
+  flex: none;
+}
+.tb .lb,
+.gb-act .sm,
+body:not(.guided) #freeSec {
+  display: none;
+}
+.linkbtn .client-only {
+  display: inline !important;
+}
+body:not(.client) .linkbtn .client-only {
+  display: none !important;
+}
+@media (min-width: 1100px) {
+  body.client .toolbar .tb:not(#btnUndo):not(#btnRedo):not(#btnGuide) {
+    width: auto;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  body.client .toolbar .tb:not(#btnUndo):not(#btnRedo):not(#btnGuide) .lb {
+    display: inline;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  body.client .toolbar .tb:has(.lb):not(#btnUndo):not(#btnRedo) .tip {
+    display: none;
+  }
+}
+@media (min-width: 1100px) and (max-width: 1380px) {
+  body.client .toolbar .lb {
+    display: none !important;
+  }
+}
+
+/* ---- Phone ---- */
+@media (max-width: 760px) {
+  #btnTheme,
+  .topbar .actions .tb-sep {
+    display: none;
+  }
+  .brand .word {
+    font-size: 27px;
+  }
+  /* guided: undo and redo stay at hand next to the settings */
+  body.guided .topbar .toolbar {
+    display: flex;
+    order: 1;
+    flex: none;
+    width: auto;
+    max-width: none;
+    overflow: visible;
+    margin-left: auto !important;
+  }
+  body.guided .topbar .actions {
+    order: 2;
+    margin-left: 0;
+  }
+  body.guided.client .toolbar > #btnProjects,
+  body.guided .toolbar .tb-sep {
+    display: none !important;
+  }
+  body.guided.g-photo .topbar .toolbar,
+  body.guided.g-choice .topbar .toolbar {
+    display: none;
+  }
+  body.guided .topbar .tb {
+    width: 34px;
+  }
+  /* steps and message on one line, the buttons on the next one */
+  .guide-bar {
+    padding: 8px 12px;
+    align-items: center;
+  }
+  .guide-bar .gb-steps {
+    flex: none;
+  }
+  .guide-bar .gb-steps li:not(.on) {
+    display: none;
+  }
+  .guide-bar .gb-msg {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .guide-bar .gb-act {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .guide-bar .gb-act:empty {
+    display: none;
+  }
+  .guide-bar .gb-act .btn {
+    white-space: nowrap;
+    flex: none;
+  }
+  .guide-bar .gb-act .btn.primary {
+    margin-left: auto;
+  }
+  .gb-act .lg,
+  .guide-bar .gb-free {
+    display: none;
+  }
+  .gb-act .sm {
+    display: inline;
+  }
+  /* the garment leaves room for the pieces to place */
+  body.guided.g-decorate .canvas {
+    height: calc(46vh + var(--gbh, 0px)) !important;
+    min-height: 0;
+  }
+  body.guided .panel.right .sec:has(#q) {
+    display: none;
+  }
+  body.guided .stage {
+    width: auto !important;
+    height: 100% !important;
+    max-width: 100%;
+  }
+  /* windows */
+  .sheet-head {
+    flex-wrap: wrap;
+    padding: 18px 18px 8px;
+  }
+  .sheet-head h2 {
+    font-size: 28px;
+    flex: 1 1 60%;
+  }
+  .sheet-head h2::after {
+    margin-top: 10px;
+  }
+  #prPng,
+  #prPrint {
+    display: none;
+  }
+  #projModal .sheet-head h2 em {
+    display: block;
+    font-size: 15px;
+  }
+  .steps-bar {
+    padding: 0 12px;
+    flex: none;
+  }
+  #prFiche .fiche-l {
+    display: none !important;
+  }
+  .steps-bar button:not([aria-selected='true']) {
+    font-size: 0;
+    gap: 0;
+  }
+  .pr-foot-note {
+    flex: 1 1 100%;
+  }
+  #projModal .sheet-foot {
+    flex-wrap: wrap;
+  }
+}

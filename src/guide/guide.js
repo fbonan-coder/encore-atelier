@@ -286,21 +286,19 @@ export function createGuide(A) {
   }
 
   /* ---------- technique picker: what the client wants to add, before any style ---------- */
+  const covers = (x, tech) => x.k === tech || (x.also || []).includes(tech);
   function techniques() {
     const ok = d => !d.hidden && d.info?.valide !== false;
     const motifs = A.lib().parts.filter(d => ok(d) && ['broderie', 'perlage'].includes(d.info?.technique)),
-      shapes = A.lib().parts.filter(d => ok(d) && ['broderie', 'perlage'].includes(d.info?.technique)),
-      beads = A.beadCount(),
       patches = A.lib().parts.filter(d => ok(d) && !['broderie', 'perlage'].includes(d.info?.technique)),
       pins = A.lib().pins.filter(ok);
     return [
       { k: 'text', t: 'Broderie de texte', s: 'Un prénom, un mot, une date, dans la police et le fil de votre choix.', defs: [] },
-      { k: 'motif', t: 'Motif brodé', s: 'Un symbole de notre collection, brodé dans la couleur de votre choix.', defs: motifs },
-      { k: 'perle', t: 'Broderie perlée', s: 'Une forme recouverte de perles, d’une couleur ou en dégradé.', defs: shapes, need: beads },
+      { k: 'motif', t: 'Motif brodé ou perlé', s: 'Un symbole de notre collection ou votre propre dessin, au fil ou en perles.', defs: motifs, also: ['perle'] },
       { k: 'rep', t: 'Réparation visible', s: 'Sashiko, boro ou reprisage tissé : la réparation devient un motif.', defs: [] },
       { k: 'parts', t: 'Patch', s: 'Une pièce cousue ou thermocollée, pour décorer ou réparer.', defs: patches },
       { k: 'pins', t: 'Broche', s: 'Un bijou épinglé, que l’on peut déplacer.', defs: pins },
-    ].filter(x => (x.k === 'text' || x.k === 'rep' || x.defs.length) && x.need !== 0);
+    ].filter(x => x.k === 'text' || x.k === 'rep' || x.defs.length);
   }
   function openTech() {
     const list = techniques();
@@ -325,18 +323,18 @@ export function createGuide(A) {
         const x = list.find(v => v.k === card.dataset.tech);
         card.querySelectorAll('img').forEach((im, i) => (im.src = x.defs[i].src));
         /* a photo of a finished work, when the atelier has one for this technique */
-        const ins = A.insp().find(v => v.tech === x.k);
+        const ins = A.insp().find(v => covers(x, v.tech));
         if (ins) card.querySelector('.gu-ims').innerHTML = `<img class="gt-photo" alt="" src="${A.esc(ins.img)}">`;
       });
     /* the « champ des possibles »: all the finished works, by technique */
-    const ins = A.insp().filter(v => list.some(x => x.k === v.tech));
+    const ins = A.insp().filter(v => list.some(x => covers(x, v.tech)));
     if (ins.length)
       $('#gtBody').insertAdjacentHTML(
         'beforeend',
         `<div class="gt-insp"><h3>Le champ des possibles</h3><div class="gt-strip">${ins
           .map(
             v =>
-              `<figure data-tech="${A.esc(v.tech)}" tabindex="0" role="button"><img alt="" src="${A.esc(v.img)}"><figcaption>${A.esc(v.legende || '')}<small>${A.esc(list.find(x => x.k === v.tech)?.t || '')}</small></figcaption></figure>`,
+              `<figure data-tech="${A.esc(v.tech)}" tabindex="0" role="button"><img alt="" src="${A.esc(v.img)}"><figcaption>${A.esc(v.legende || '')}<small>${A.esc(list.find(x => covers(x, v.tech))?.t || '')}</small></figcaption></figure>`,
           )
           .join('')}</div></div>`,
       );
@@ -485,7 +483,7 @@ export function createGuide(A) {
         : G.tech === 'text'
           ? 'Écrivez votre texte, choisissez le fil et l’emplacement, puis ajoutez la broderie.'
           : G.tech === 'motif'
-            ? 'Choisissez un motif, son fil et son emplacement, puis ajoutez-le.'
+            ? 'Choisissez un motif, au fil ou en perles, et son emplacement, puis ajoutez-le.'
             : G.tech === 'perle'
               ? 'Choisissez une forme, les perles et l’emplacement, puis ajoutez la broderie perlée.'
               : G.tech === 'rep'
@@ -493,7 +491,7 @@ export function createGuide(A) {
             : 'Touchez un élément de la liste pour le poser sur votre vêtement.';
       act =
         back +
-        btn('tech', 'Changer de technique') +
+        btn('tech', '<span class="lg">Changer de technique</span><span class="sm">Technique</span>') +
         (['parts', 'pins', 'motif'].includes(G.tech) && universes().length > 1 ? btn('uni', 'Filtrer par univers') : '') +
         btn('next', 'Continuer', 'primary', !n);
     }
@@ -540,7 +538,11 @@ export function createGuide(A) {
       }
     });
     document.addEventListener('click', e => {
-      if (e.target.closest('[data-guide-free]')) setGuided(false);
+      if (e.target.closest('[data-guide-free]')) {
+        setGuided(false);
+        $('#settings').hidden = true;
+        $('#btnSettings').setAttribute('aria-expanded', 'false');
+      }
     });
     $('#btnGuide').addEventListener('click', () => setGuided(true));
     $('#guidePhoto').addEventListener('change', async e => {
