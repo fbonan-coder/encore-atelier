@@ -8,10 +8,10 @@ import { L, ZONE_FR } from './referentiel.js';
    the zones allowed by a design) and, for embroidery, whether it is done by machine or by hand.
    The position of a piece decides its emplacement: the nearest one, if the piece is close enough. */
 
-export const KIND_FR = { haut: 'Hauts', bas: 'Bas (jeans, jupes…)', tous: 'Tous' };
+export const KIND_FR = { haut: 'Hauts', bas: 'Pantalons', jupe: 'Jupes', robe: 'Robes', sac: 'Sacs', tous: 'Tous les vêtements' };
 export const FACE_FR = { devant: 'Devant', dos: 'Dos' };
 export const EXEC_FR = { machine: 'Brodé à la machine', main: 'Brodé à la main' };
-const BOTTOMS = ['jean', 'pantalon', 'jupe'];
+const KIND_OF = { jean: 'bas', pantalon: 'bas', jupe: 'jupe', robe: 'robe', sac: 'sac' };
 
 /* two legs: at the bottom of the outline, the middle is empty between two filled sides */
 const legs = new WeakMap();
@@ -33,7 +33,7 @@ function hasLegs(g) {
 /* the type chosen or known; without one, the outline tells trousers from the rest */
 export const garmentKind = g => {
   const t = g && fiche(g).type;
-  return t ? (BOTTOMS.includes(t) ? 'bas' : 'haut') : hasLegs(g) ? 'bas' : 'haut';
+  return t ? KIND_OF[t] || 'haut' : hasLegs(g) ? 'bas' : 'haut';
 };
 export const empById = id => (state.REF.emplacements || []).find(e => e.id === id) || null;
 export const empsFor = g => {

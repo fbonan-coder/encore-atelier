@@ -40,7 +40,7 @@ export const GLEN = {
   jupe: 55,
   jean: 102,
   pantalon: 102,
-  sac: 35,
+  sac: 55,
   autre: 66,
 };
 export const BOTTOMS = ['jean', 'pantalon', 'jupe'];
@@ -259,9 +259,9 @@ export function renderAnalyze(g, state) {
         <span class="ana-pt" style="left:${pts.ax * 100}%;top:${pts.ay * 100}%"></span><span class="ana-pt" style="left:${pts.bx * 100}%;top:${pts.by * 100}%"></span></div>
       ${cleanBlock(g)}
       <div class="ana-cal">
-        <label class="gd-l" for="anaLen">${bottom ? 'Longueur de la taille au bas' : 'Longueur du milieu du col au bas'}${g.cal ? '' : '<em class="gd-sup">supposé</em>'}</label>
+        <label class="gd-l" for="anaLen">${f.type === 'sac' ? 'Hauteur du sac, anses comprises' : bottom ? 'Longueur de la taille au bas' : 'Longueur du milieu du col au bas'}${g.cal ? '' : '<em class="gd-sup">supposé</em>'}</label>
         <div class="ana-len"><input class="input" id="anaLen" type="number" min="10" max="200" step="0.5" value="${esc(lenVal)}"><span>cm</span></div>
-        <p class="hint">${d._len ? `Estimation d’après la photo : ${d._len} cm.` : `Estimation pour ${esc((GTYPE_FR[f.type] || 'ce vêtement').toLowerCase())}${d.taille ? ' taille ' + esc(d.taille) : ''} : ${guess} cm.`} Mesurez le dos posé à plat pour plus de précision. Elle sert à poser les éléments à leur taille réelle.</p>
+        <p class="hint">${d._len ? `Estimation d’après la photo : ${d._len} cm.` : `Estimation pour ${esc((GTYPE_FR[f.type] || 'ce vêtement').toLowerCase())}${d.taille ? ' taille ' + esc(d.taille) : ''} : ${guess} cm.`} ${f.type === 'sac' ? 'Mesurez-le pour plus de précision.' : 'Mesurez le dos posé à plat pour plus de précision.'} Elle sert à poser les éléments à leur taille réelle.</p>
         <button class="linkbtn" type="button" id="anaPts">Placer les deux points moi-même</button>
       </div>
       <label class="btn ana-lab">${g.photos?.etiquette ? 'Remplacer la photo de l’étiquette' : 'Ajouter la photo de l’étiquette'}<input type="file" accept="image/*" capture="environment" id="anaLabel" hidden></label>

@@ -338,7 +338,10 @@
   gap: 12px;
 }
 .emp-segs .emb-mode {
-  width: 190px;
+  width: 170px;
+}
+.emp-segs .emb-mode:first-child {
+  width: min(100%, 440px);
 }
 .emp-fig {
   position: relative;

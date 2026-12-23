@@ -6,12 +6,14 @@ import { state } from '../core/state.js';
 import { parseNum } from '../commerce/catalogue.js';
 import { esc } from '../commerce/documents.js';
 import { $, clamp, norm } from '../core/utils.js';
+import { KIND_FR } from '../domain/emplacements.js';
 import { L, REF0, ZONE_FR, newKey } from '../domain/referentiel.js';
 import { toast } from '../ui/toast.js';
 import { numFR } from './config.js';
 import { choose, english, foot, line, num, sec, text } from './sheets.js';
 import { refChanged } from './tables.js';
 
+const { tous, ...KINDS } = KIND_FR;
 const NEW = 'Nouvel emplacement';
 const S = { kind: 'haut', face: 'devant', id: null, twin: true };
 const all = () => state.REF.emplacements;
@@ -32,6 +34,25 @@ const FIG = {
     shape: 'M13 0 H87 L94 34 L100 140 H60 L51 48 H49 L40 140 H0 L6 34 Z',
     devant: '<path d="M12 8 H88 M50 8 V48 M50 8 Q58 34 50 40 M15 8 Q18 24 7 27 M85 8 Q82 24 93 27 M0 134 H40.6 M59.4 134 H100"/><path d="M50 4v.1" class="dot"/>',
     dos: '<path d="M12 8 H88 M50 8 V48 M10 18 L50 24 L90 18 M20 29 H42 V46 L31 51 L20 46 Z M58 29 H80 V46 L69 51 L58 46 Z M0 134 H40.6 M59.4 134 H100"/>',
+  },
+  jupe: {
+    h: 100,
+    shape: 'M27 0 H73 L100 95 Q50 104 0 95 Z',
+    devant: '<path d="M25 7 H75 M40 22 L33 99 M60 22 L67 99 M1 90 Q50 99 99 90"/>',
+    dos: '<path d="M25 7 H75 M50 0 V30 M1 90 Q50 99 99 90"/>',
+  },
+  robe: {
+    h: 160,
+    shape: 'M41 2 Q50 16 59 2 L72 7 L90 32 L78 40 L70 29 L67 66 L100 154 Q50 164 0 154 L33 66 L30 29 L22 40 L10 32 L28 7 Z',
+    devant: '<path d="M33 66 Q50 70 67 66 M72 7 Q68 18 70 29 M28 7 Q32 18 30 29 M41 69 L30 159 M59 69 L70 159"/>',
+    dos: '<path d="M33 66 Q50 70 67 66 M72 7 Q68 18 70 29 M28 7 Q32 18 30 29 M41 2 Q50 7 59 2 M50 9 V84"/>',
+  },
+  sac: {
+    h: 118,
+    shape:
+      'M6 42 H28 V20 Q28 0 50 0 Q72 0 72 20 V42 H94 L100 118 H0 Z M34 42 H66 V21 Q66 6 50 6 Q34 6 34 21 Z',
+    devant: '<path d="M5.4 49 H94.6 M28 42 V56 H34 V42 M66 42 V56 H72 V42"/>',
+    dos: '<path d="M5.4 49 H94.6 M28 42 V56 H34 V42 M66 42 V56 H72 V42 M30 66 H70 V98 H30 Z"/>',
   },
 };
 
@@ -68,13 +89,15 @@ function list() {
 function figure() {
   const F = FIG[S.kind];
   $('#empBox .emp-fig').innerHTML =
-    `<svg viewBox="0 0 100 ${F.h}" aria-hidden="true"><path class="sh" d="${F.shape}"/>${F[S.face]}</svg>` +
+    `<svg viewBox="0 0 100 ${F.h}" aria-hidden="true"><path class="sh" fill-rule="evenodd" d="${F.shape}"/>${F[S.face]}</svg>` +
     shown()
       .map(
         (e, i) =>
           `<button type="button" class="emp-pt" data-pt="${esc(e.id)}" aria-pressed="${e.id === S.id}" aria-label="${esc(L(e))}" style="left:${(e.fx ?? 0.5) * 100}%;top:${(e.fy ?? 0.5) * 100}%"><i>${i + 1}</i><span>${esc(L(e))}</span></button>`,
       )
       .join('');
+  $('#empBox .emp-note').textContent =
+    S.kind === 'sac' ? 'Gauche et droite : comme sur la photo.' : 'Gauche et droite : du point de vue de la personne qui porte le vêtement.';
   $('#empBox .emp-fig').style.aspectRatio = `100 / ${F.h}`;
   $('#empBox .emp-fig').style.setProperty('--r', 100 / F.h);
 }
@@ -115,7 +138,7 @@ function sheet() {
     sec(
       'Proposé pour',
       '<div class="md-two">' +
-        choose('kind', 'Vêtements', { haut: 'Hauts', bas: 'Bas', tous: 'Hauts et bas' }, e.kind) +
+        choose('kind', 'Vêtements', KIND_FR, e.kind) +
         choose('face', 'Côté', { devant: 'Devant', dos: 'Dos' }, e.face || 'devant') +
         '</div>',
       e.face === 'dos' ? 'Le client peut l’utiliser seulement s’il ajoute une photo du dos.' : '',
@@ -124,7 +147,7 @@ function sheet() {
 }
 function segs() {
   $('#empBox .emp-segs').innerHTML =
-    seg('kind', { haut: 'Hauts', bas: 'Bas' }) + seg('face', { devant: 'Devant', dos: 'Dos' });
+    seg('kind', KINDS) + seg('face', { devant: 'Devant', dos: 'Dos' });
 }
 export function renderEmp() {
   if (!cur()) S.id = shown()[0]?.id || null;

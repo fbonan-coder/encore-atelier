@@ -52,7 +52,7 @@ export const REF0 = () => ({
     /* letter height of embroidered text (cm) */
     texteHMin: 0.8,
     texteHMax: 10,
-    refVersion: 3,
+    refVersion: 4,
   },
   /* where an element can go, by kind of garment: position in the garment's box (front view, or the back
      when the photo shows both sides), surface (pricing coefficient, allowed zones) and how text or motif
@@ -78,6 +78,31 @@ export const REF0 = () => ({
     { id: 'b-genou-g', fr: 'Genou gauche', en: 'Left knee', kind: 'bas', face: 'devant', fx: 0.74, fy: 0.52, zone: 'plat', broderie: 'main', maxw: 14 },
     { id: 'b-genou-d', fr: 'Genou droit', en: 'Right knee', kind: 'bas', face: 'devant', fx: 0.26, fy: 0.52, zone: 'plat', broderie: 'main', maxw: 14 },
     { id: 'b-dos', fr: 'Poches arrière', en: 'Back pockets', kind: 'bas', face: 'dos', fx: 0.5, fy: 0.2, zone: 'poche', broderie: 'main', maxw: 14 },
+    /* version 4: skirts, dresses and bags have their own */
+    { id: 'j-taille', fr: 'Ceinture', en: 'Waistband', kind: 'jupe', face: 'devant', fx: 0.5, fy: 0.045, zone: 'couture', broderie: 'main', maxw: 25 },
+    { id: 'j-hanche-g', fr: 'Hanche gauche', en: 'Left hip', kind: 'jupe', face: 'devant', fx: 0.68, fy: 0.26, zone: 'plat', broderie: 'machine', maxw: 12 },
+    { id: 'j-hanche-d', fr: 'Hanche droite', en: 'Right hip', kind: 'jupe', face: 'devant', fx: 0.32, fy: 0.26, zone: 'plat', broderie: 'machine', maxw: 12 },
+    { id: 'j-devant', fr: 'Milieu de la jupe', en: 'Middle of the skirt', kind: 'jupe', face: 'devant', fx: 0.5, fy: 0.52, zone: 'plat', broderie: 'machine', maxw: 22 },
+    { id: 'j-bas-g', fr: 'Bas gauche', en: 'Lower left', kind: 'jupe', face: 'devant', fx: 0.77, fy: 0.84, zone: 'plat', broderie: 'machine', maxw: 14 },
+    { id: 'j-bas-d', fr: 'Bas droit', en: 'Lower right', kind: 'jupe', face: 'devant', fx: 0.23, fy: 0.84, zone: 'plat', broderie: 'machine', maxw: 14 },
+    { id: 'j-dos', fr: 'Dos de la jupe', en: 'Back of the skirt', kind: 'jupe', face: 'dos', fx: 0.5, fy: 0.4, zone: 'dos', broderie: 'machine', maxw: 22 },
+    { id: 'r-col', fr: 'Encolure', en: 'Neckline', kind: 'robe', face: 'devant', fx: 0.5, fy: 0.1, zone: 'col', broderie: 'main', maxw: 12 },
+    { id: 'r-poitrine-g', fr: 'Poitrine gauche', en: 'Left chest', kind: 'robe', face: 'devant', fx: 0.6, fy: 0.2, zone: 'plat', broderie: 'machine', maxw: 10 },
+    { id: 'r-poitrine-d', fr: 'Poitrine droite', en: 'Right chest', kind: 'robe', face: 'devant', fx: 0.4, fy: 0.2, zone: 'plat', broderie: 'machine', maxw: 10 },
+    { id: 'r-manche-g', fr: 'Manche gauche', en: 'Left sleeve', kind: 'robe', face: 'devant', fx: 0.79, fy: 0.17, zone: 'manche', broderie: 'main', maxw: 7 },
+    { id: 'r-manche-d', fr: 'Manche droite', en: 'Right sleeve', kind: 'robe', face: 'devant', fx: 0.21, fy: 0.17, zone: 'manche', broderie: 'main', maxw: 7 },
+    { id: 'r-taille', fr: 'Taille', en: 'Waist', kind: 'robe', face: 'devant', fx: 0.5, fy: 0.42, zone: 'couture', broderie: 'main', maxw: 18 },
+    { id: 'r-jupe-g', fr: 'Jupe gauche', en: 'Left of the skirt', kind: 'robe', face: 'devant', fx: 0.67, fy: 0.66, zone: 'plat', broderie: 'machine', maxw: 16 },
+    { id: 'r-jupe-d', fr: 'Jupe droite', en: 'Right of the skirt', kind: 'robe', face: 'devant', fx: 0.33, fy: 0.66, zone: 'plat', broderie: 'machine', maxw: 16 },
+    { id: 'r-bas', fr: 'Bas de la robe', en: 'Hem', kind: 'robe', face: 'devant', fx: 0.5, fy: 0.9, zone: 'plat', broderie: 'machine', maxw: 30 },
+    { id: 'r-dos', fr: 'Haut du dos', en: 'Upper back', kind: 'robe', face: 'dos', fx: 0.5, fy: 0.2, zone: 'dos', broderie: 'machine', maxw: 22 },
+    { id: 's-centre', fr: 'Centre', en: 'Centre', kind: 'sac', face: 'devant', fx: 0.5, fy: 0.68, zone: 'plat', broderie: 'machine', maxw: 22 },
+    { id: 's-haut-g', fr: 'Haut gauche', en: 'Upper left', kind: 'sac', face: 'devant', fx: 0.2, fy: 0.47, zone: 'plat', broderie: 'machine', maxw: 9 },
+    { id: 's-haut-d', fr: 'Haut droit', en: 'Upper right', kind: 'sac', face: 'devant', fx: 0.8, fy: 0.47, zone: 'plat', broderie: 'machine', maxw: 9 },
+    { id: 's-bas-g', fr: 'Coin bas gauche', en: 'Lower left corner', kind: 'sac', face: 'devant', fx: 0.17, fy: 0.89, zone: 'plat', broderie: 'machine', maxw: 9 },
+    { id: 's-bas-d', fr: 'Coin bas droit', en: 'Lower right corner', kind: 'sac', face: 'devant', fx: 0.83, fy: 0.89, zone: 'plat', broderie: 'machine', maxw: 9 },
+    { id: 's-anse', fr: 'Anse', en: 'Handle', kind: 'sac', face: 'devant', fx: 0.31, fy: 0.25, zone: 'couture', broderie: 'main', maxw: 3 },
+    { id: 's-dos', fr: 'Face arrière', en: 'Back side', kind: 'sac', face: 'dos', fx: 0.5, fy: 0.68, zone: 'dos', broderie: 'machine', maxw: 22 },
   ],
   /* fabrics put behind a visible mending (« Sans tissu » is always offered) */
   tissus: [
@@ -477,7 +502,10 @@ export function mergeRef(base, s) {
   if (v < 3)
     for (const id of ['m8', 'm9', 'm10', 'm11', 'm12', 'm13', 'm14'])
       if (!r.matieres.some(m => m.id === id)) r.matieres.push(base.matieres.find(m => m.id === id));
-  r.settings.refVersion = 3;
+  if (v < 4)
+    for (const e of base.emplacements)
+      if (['jupe', 'robe', 'sac'].includes(e.kind) && !r.emplacements.some(x => x.id === e.id)) r.emplacements.push(e);
+  r.settings.refVersion = 4;
   return r;
 }
 state.refT = null;

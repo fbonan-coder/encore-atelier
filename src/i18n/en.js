@@ -581,6 +581,13 @@ export const EN = {
   'Le client peut l’utiliser seulement s’il ajoute une photo du dos.': 'The client can use it only after adding a photo of the back.',
   'Votre vêtement est :': 'Your garment is:',
   'Type de vêtement': 'Garment type',
+  'Pantalons': 'Trousers',
+  'Jupes': 'Skirts',
+  'Robes': 'Dresses',
+  'Sacs': 'Bags',
+  'Tous les vêtements': 'All garments',
+  'Gauche et droite : comme sur la photo.': 'Left and right: as on the photo.',
+  'Hauteur du sac, anses comprises': 'Height of the bag, handles included',
   // Administration : rubriques et « À faire »
   'Rubriques de l’administration': 'Admin sections',
   'À faire': 'To do',

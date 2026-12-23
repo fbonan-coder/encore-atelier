@@ -38,7 +38,7 @@ L’administration est rangée en cinq rubriques (`.cfg-rubs`) : **À faire**, *
 
 ## Emplacements sur la silhouette
 
-`src/config/places.js` affiche les emplacements comme des points numérotés sur un dessin (hauts ou bas, devant ou dos). Le dessin remplit exactement sa boîte : `fx` et `fy` sont donc les mêmes fractions que celles appliquées à la boîte du vêtement par `empXY()`. Déplacer « Poche gauche » déplace « Poche droite » en miroir (jumeau trouvé par le nom), sauf si la case est décochée.
+`src/config/places.js` affiche les emplacements comme des points numérotés sur un dessin (hauts, pantalons, jupes, robes ou sacs ; devant ou dos). Le dessin remplit exactement sa boîte : `fx` et `fy` sont donc les mêmes fractions que celles appliquées à la boîte du vêtement par `empXY()`. Déplacer « Poche gauche » déplace « Poche droite » en miroir (jumeau trouvé par le nom), sauf si la case est décochée.
 
 ## Rôles
 

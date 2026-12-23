@@ -73,7 +73,7 @@ export function fiche(g) {
       type:
         (GTYPES.includes(g.info?.type) && g.info.type) || // chosen by the atelier for a garment of the shop
         GTYPES.find(t => n.includes(t)) ||
-        (/jacket|perfecto|doudoune|gilet/.test(n) ? 'blouson' : /pants|trousers|chino|short|legging|jogging/.test(n) ? 'pantalon' : /jeans?|denim/.test(n) ? 'jean' : ''),
+        (/jacket|perfecto|doudoune|gilet/.test(n) ? 'blouson' : /pants|trousers|chino|short|legging|jogging/.test(n) ? 'pantalon' : /\bdress\b/.test(n) ? 'robe' : /\bskirt\b/.test(n) ? 'jupe' : /\bbag\b|tote|cabas|pochette|besace/.test(n) ? 'sac' : /jeans?|denim/.test(n) ? 'jean' : ''),
       matiere: '',
       epaisseur: '',
       entretien: '',
