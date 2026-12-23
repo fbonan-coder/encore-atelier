@@ -579,6 +579,8 @@ export const EN = {
   'Influe sur le temps de travail, donc sur le prix': 'Affects the working time, therefore the price',
   Côté: 'Side',
   'Le client peut l’utiliser seulement s’il ajoute une photo du dos.': 'The client can use it only after adding a photo of the back.',
+  'Votre vêtement est :': 'Your garment is:',
+  'Type de vêtement': 'Garment type',
   // Administration : rubriques et « À faire »
   'Rubriques de l’administration': 'Admin sections',
   'À faire': 'To do',

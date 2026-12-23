@@ -75,6 +75,7 @@ export function createGuide(A) {
             <button class="gc-card" type="button" data-goal="decorate"><span class="gc-ill" data-ill="decorate"></span><span class="gc-t">${ICON('<path d="M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z"/>')}<b>Personnaliser</b></span><span>Patchs, broches et broderies, dans le style de votre choix.</span></button>
             <button class="gc-card" type="button" data-goal="both"><span class="gc-ill" data-ill="both"></span><span class="gc-t">${ICON('<path d="M5 12h14"/><path d="M12 5v14"/>')}<b>Les deux</b></span><span>Réparer d’abord, puis personnaliser.</span></button>
           </div>
+          <p class="gc-mask" id="gcTypeP"><label>Votre vêtement est : <select class="input" id="gcType"></select></label></p>
           <p class="gc-mask">Le contour de votre pièce a été détecté automatiquement. <button class="linkbtn" type="button" id="gcMask">Vérifier le contour</button></p>
         </div>
       </div>
@@ -143,6 +144,9 @@ export function createGuide(A) {
   /* ---------- illustrated choice: the client's own garment, with a repair and/or pieces from the library ---------- */
   function openChoice() {
     A.openModal('#guideChoice');
+    /* the client's own garment: its type decides the places offered (sleeves or legs) */
+    $('#gcTypeP').hidden = !A.askType(A.cur());
+    $('#gcType').innerHTML = A.typeOptions(A.cur());
     illustrate();
     const g = A.cur();
     /* the detected outline usually arrives a moment later: redraw with it */
@@ -572,6 +576,7 @@ export function createGuide(A) {
         next();
       }
     });
+    $('#gcType').addEventListener('change', e => A.setType(A.cur(), e.target.value));
     $('#gcMask').addEventListener('click', () => {
       A.closeAllModals();
       A.startMaskEdit();

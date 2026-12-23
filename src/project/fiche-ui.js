@@ -7,7 +7,7 @@ import { COLOR_FR, L, SUPPORT_FR, dominant } from '../domain/referentiel.js';
 import { DB } from '../dressing/dressing.js';
 import { sync } from '../editor/dock.js';
 import { select } from '../editor/pieces.js';
-import { analyzeGarment } from '../garment/analyze.js';
+import { analyzeGarment, setType } from '../garment/analyze.js';
 import { renderDetails, wireDetails } from '../garment/details.js';
 import { isClient } from '../commerce/catalogue.js';
 import { requireAccount } from '../services/backend.js';
@@ -117,7 +117,8 @@ export function renderFiche(box, g, { onChange } = {}) {
     const b = e.target.closest('[data-f]');
     if (!b) return;
     if (g.fiche._auto) delete g.fiche._auto[b.dataset.f];
-    f[b.dataset.f] = b.dataset.v;
+    if (b.dataset.f === 'type') setType(g, b.dataset.v);
+    else f[b.dataset.f] = b.dataset.v;
     saveDressingMeta(g);
     renderFiche(box, g, { onChange });
     onChange && onChange();

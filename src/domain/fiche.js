@@ -70,7 +70,10 @@ export function fiche(g) {
   if (!g.fiche) {
     const n = norm(g.name);
     g.fiche = {
-      type: GTYPES.find(t => n.includes(t)) || (/jacket|perfecto/.test(n) ? 'blouson' : ''),
+      type:
+        (GTYPES.includes(g.info?.type) && g.info.type) || // chosen by the atelier for a garment of the shop
+        GTYPES.find(t => n.includes(t)) ||
+        (/jacket|perfecto|doudoune|gilet/.test(n) ? 'blouson' : /pants|trousers|chino|short|legging|jogging/.test(n) ? 'pantalon' : /jeans?|denim/.test(n) ? 'jean' : ''),
       matiere: '',
       epaisseur: '',
       entretien: '',

@@ -13,7 +13,28 @@ export const FACE_FR = { devant: 'Devant', dos: 'Dos' };
 export const EXEC_FR = { machine: 'Brodé à la machine', main: 'Brodé à la main' };
 const BOTTOMS = ['jean', 'pantalon', 'jupe'];
 
-export const garmentKind = g => (g && BOTTOMS.includes(fiche(g).type) ? 'bas' : 'haut');
+/* two legs: at the bottom of the outline, the middle is empty between two filled sides */
+const legs = new WeakMap();
+function hasLegs(g) {
+  const m = g?.mask;
+  if (!m || !m.alpha) return false;
+  if (legs.has(m)) return legs.get(m);
+  const B = garmentBox(g);
+  let n = 0;
+  const on = (fx, fy) => m.alpha[Math.round((B.y + fy * B.h) * m.h) * m.w + Math.round((B.x + fx * B.w) * m.w)] > 127;
+  for (const fy of [0.7, 0.75, 0.8, 0.85, 0.9]) {
+    const row = Array.from({ length: 41 }, (_, i) => on(i / 40, fy));
+    if (!row[20] && row.slice(2, 18).some(Boolean) && row.slice(23, 39).some(Boolean)) n++;
+  }
+  const yes = n >= 4 && on(0.5, 0.12) && on(0.5, 0.2);
+  legs.set(m, yes);
+  return yes;
+}
+/* the type chosen or known; without one, the outline tells trousers from the rest */
+export const garmentKind = g => {
+  const t = g && fiche(g).type;
+  return t ? (BOTTOMS.includes(t) ? 'bas' : 'haut') : hasLegs(g) ? 'bas' : 'haut';
+};
 export const empById = id => (state.REF.emplacements || []).find(e => e.id === id) || null;
 export const empsFor = g => {
   const k = garmentKind(g);

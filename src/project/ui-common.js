@@ -1,4 +1,5 @@
 import { state } from '../core/state.js';
+import { typeOptions } from '../garment/analyze.js';
 import { isClient, money } from '../commerce/catalogue.js';
 import { esc } from '../commerce/documents.js';
 import { els } from '../core/dom.js';
@@ -28,6 +29,7 @@ export function v1Sync() {
     renderDamages();
     return;
   }
+  if (document.activeElement !== $('#gType')) $('#gType').innerHTML = typeOptions(state.cur);
   chip.hidden = isClient() && !state.cur.pieces.length;
   if (state.sel) {
     const z = $('#zoneSel');

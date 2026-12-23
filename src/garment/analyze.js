@@ -1,4 +1,5 @@
-import { backend, openaiFetch } from '../services/backend.js';
+import { markDirty } from '../config/config.js';
+import { backend, isStaff, openaiFetch } from '../services/backend.js';
 import { state } from '../core/state.js';
 import { key } from '../ai/settings.js';
 import { startCal } from '../commerce/calibration.js';
@@ -287,8 +288,7 @@ export function renderAnalyze(g, state) {
   wireDetails(box.querySelector('#anaGd'), g, () => renderAnalyze(g, state));
   box.querySelector('#anaGd details')?.addEventListener('toggle', e => (box._gdOpen = e.target.open));
   box.querySelector('#anaType').onchange = e => {
-    f.type = e.target.value;
-    delete f._autoType;
+    setType(g, e.target.value);
     d._assumed = (d._assumed || []).filter(x => x !== 'type');
     saveDressingMeta(g);
     renderAnalyze(g, state);
@@ -390,7 +390,23 @@ export function confirmAnalyze() {
   toast(g.cal ? `Fiche confirmée · vêtement étalonné sur ${num1(g.cal.cm)} cm.` : 'Fiche confirmée.');
 }
 
+/* the type decides the emplacements offered (sleeves or legs); for a garment of the shop it is kept with it */
+export function setType(g, t) {
+  const f = fiche(g);
+  f.type = t;
+  delete f._autoType;
+  if (g.dressing) saveDressingMeta(g);
+  else if (isStaff() && !isClient() && !g.fromFile) {
+    g.info = { ...(g.info || {}), type: t };
+    markDirty();
+  }
+  sync();
+  state.emb?.sync();
+}
+export const typeOptions = g =>
+  `<option value="">À préciser</option>${GTYPES.map(t => `<option value="${t}"${fiche(g).type === t ? ' selected' : ''}>${esc(GTYPE_FR[t])}</option>`).join('')}`;
 export function init() {
+  $('#gType').addEventListener('change', e => state.cur && setType(state.cur, e.target.value));
   /* quick actions under the garment title */
   $('#gLinks').addEventListener('click', e => {
     const b = e.target.closest('[data-g-act]');
