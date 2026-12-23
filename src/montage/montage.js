@@ -221,6 +221,7 @@ export async function loadMontage(file) {
       repairs: p.repairs || undefined,
     });
   }
+  await state.emb?.refresh(g.pieces);
   state.lib.garments.push(g);
   $('#canvasTop').hidden = false;
   if (!$('#folderChip').textContent.trim()) $('#folderChip').textContent = 'Montages';

@@ -64,6 +64,10 @@ Sans compte, `backend.guest` est vrai : le catalogue est lu en ligne, les donné
 
 Dans *Administration → Inspirations*, « Décliner en pièces » envoie la photo à l’IA (édition d’image, deux résultats) et ajoute deux pièces de la technique de l’inspiration dans le catalogue, section « Déclinaisons », non validées et sans univers : l’atelier les relit, les nomme et les valide avant qu’elles soient proposées.
 
+## Rendu réaliste
+
+`src/editor/realistic.js` pose chaque élément selon sa matière (`LOOKS`) : perles (peu assombries par les plis, sans grain du tissu, ombre de la hauteur d’une perle), fil, patch, broche. Sur un vêtement sombre, l’assombrissement est réduit (`maps.k`) : ses zones claires et foncées sont surtout des reflets. L’aperçu est calculé à la taille affichée, zoom compris, même si la photo est petite. `beads()` (`src/embroidery/stitches.js`) place un rang de perles sur le contour puis remplit l’intérieur ; si son dessin change, augmenter `BEADS_V` : les créations enregistrées sont redessinées à l’ouverture (`emb.refresh`).
+
 ## Direction artistique
 
 `src/styles/16-direction-artistique-editoriale.css` est chargé en dernier : page blanche, encre noire, logotype Didone (Bodoni Moda), titres en Garamond (EB Garamond), libellés en capitales espacées, images et boutons à angles droits, filets fins entre les colonnes et court filet sous chaque titre. Il ne fait que redéfinir des variables et des styles : le retirer de `styles/index.css` rend l’ancien style.

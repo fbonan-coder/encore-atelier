@@ -10,7 +10,12 @@ state.lastSig = '';
 state.pvTimer = null;
 state.pvTok = 0;
 state.dragging = false;
+const MAPMAX = 1400; // the maps are made at this width at most, then stretched: folds are soft
 export async function shadeMaps(g, W, H) {
+  if (W > MAPMAX) {
+    H = Math.round((H * MAPMAX) / W);
+    W = MAPMAX;
+  }
   g._shade = g._shade || new Map();
   const key = W + 'x' + H;
   if (g._shade.has(key)) return g._shade.get(key);
@@ -62,7 +67,9 @@ export async function shadeMaps(g, W, H) {
   }
   shc.putImageData(S, 0, 0);
   txc.putImageData(T, 0, 0);
-  const m = { shadow: sh, texture: tx };
+  /* on a dark garment the light and dark areas are mostly reflections of the fabric, not the light received:
+     what is placed on it must not be darkened as much */
+  const m = { shadow: sh, texture: tx, k: clamp(ref / 150, 0.35, 1) };
   g._shade.set(key, m);
   if (g._shade.size > 3) g._shade.delete(g._shade.keys().next().value);
   return m;
@@ -76,68 +83,108 @@ export function applyShade(C, m, ks, kt) {
   if (ks > 0) {
     ctx.globalAlpha = ks;
     ctx.globalCompositeOperation = 'multiply';
-    ctx.drawImage(m.shadow, 0, 0);
+    ctx.drawImage(m.shadow, 0, 0, C.width, C.height);
   }
   if (kt > 0) {
     ctx.globalAlpha = kt;
     ctx.globalCompositeOperation = 'overlay';
-    ctx.drawImage(m.texture, 0, 0);
+    ctx.drawImage(m.texture, 0, 0, C.width, C.height);
   }
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'destination-in';
   ctx.drawImage(keep, 0, 0);
   ctx.globalCompositeOperation = 'source-over';
 }
+/* how each material takes the light of the garment.
+   ks: shadows of the folds, kt: grain of the fabric showing through, sh: strength of the shadow it casts */
+const LOOKS = {
+  perle: { ks: 0.4, kt: 0, sh: 0.55 }, // glass and metal: their own reflections, no grain, some height
+  fil: { ks: 0.6, kt: 0.2, sh: 0.3 },
+  patch: { ks: 0.85, kt: 0.4, sh: 0.3 },
+  pin: { ks: 0.5, kt: 0, sh: 0.4 },
+};
+function lookOf(p) {
+  const i = p.def.info || {};
+  if (p.def.cat === 'pins') return 'pin';
+  if (i.perle || ['perlage', 'clous'].includes(i.technique)) return 'perle';
+  if (i.txt || i.motif || i.reparation || i.technique === 'broderie') return 'fil';
+  return 'patch';
+}
 export async function renderPieces(g, W, H, opt = {}) {
   const shade = opt.shade ?? state.realistic;
-  const ord = [...g.pieces].sort((a, b) => a.z - b.z),
-    patches = ord.filter(p => p.def.cat !== 'pins'),
-    pins = ord.filter(p => p.def.cat === 'pins');
   const mk = () => {
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
     return c;
   };
-  const draw = async (ctx, list, k) => {
+  const ord = [...g.pieces].sort((a, b) => a.z - b.z);
+  /* brooches stay above; the others keep their order, grouped while the material is the same */
+  const runs = [];
+  for (const p of [...ord.filter(p => p.def.cat !== 'pins'), ...ord.filter(p => p.def.cat === 'pins')]) {
+    const k = lookOf(p);
+    if (runs.at(-1)?.k !== k) runs.push({ k, list: [] });
+    runs.at(-1).list.push(p);
+  }
+  const maps = shade && runs.length ? await shadeMaps(g, W, H) : null;
+  const out = mk(),
+    octx = out.getContext('2d');
+  for (const { k, list } of runs) {
+    const L = LOOKS[k],
+      C = mk(),
+      ctx = C.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    const boxes = [];
     for (const p of list) {
       const im = await loadImg(p.def.src);
       const w = p.w * W,
         h = (w * im.naturalHeight) / im.naturalWidth;
-      ctx.save();
-      ctx.translate(p.x * W, p.y * H);
-      ctx.rotate((p.r * Math.PI) / 180);
-      ctx.shadowColor = 'rgba(0,0,0,.3)';
-      ctx.shadowBlur = Math.max(1, w * k);
-      ctx.shadowOffsetY = Math.max(1, w * k * 0.6);
-      ctx.drawImage(im, -w / 2, -h / 2, w, h);
-      ctx.restore();
+      boxes.push([im, w, h, p]);
     }
-  };
-  const A = mk(),
-    actx = A.getContext('2d');
-  await draw(actx, patches, 0.012);
-  if (g.mask) {
-    actx.globalCompositeOperation = 'destination-in';
-    actx.imageSmoothingQuality = 'high';
-    actx.drawImage(g.mask.canvas, 0, 0, W, H);
-    actx.globalCompositeOperation = 'source-over';
+    const each = fn => {
+      for (const [im, w, h, p] of boxes) {
+        ctx.save();
+        ctx.translate(p.x * W, p.y * H);
+        ctx.rotate((p.r * Math.PI) / 180);
+        fn(im, w, h, p);
+        ctx.restore();
+      }
+    };
+    each((im, w, h) => ctx.drawImage(im, -w / 2, -h / 2, w, h));
+    if (maps) applyShade(C, maps, L.ks * maps.k, L.kt * maps.k);
+    /* the shadow is cast on the garment: drawn under the lit piece, not darkened with it */
+    const S = mk(),
+      sctx = S.getContext('2d');
+    for (const [im, w, h, p] of boxes) {
+      /* beads: the height of one bead; the rest: a thin thickness */
+      const mm = p.def.info?.perle?.mm,
+        cm = p.def.info?.largeur;
+      const lift = k === 'perle' && mm && cm ? Math.max(1.5, (mm / 10 / cm) * w * 0.55) : Math.max(1, w * (k === 'pin' ? 0.035 : 0.012));
+      sctx.save();
+      sctx.translate(p.x * W, p.y * H);
+      sctx.rotate((p.r * Math.PI) / 180);
+      sctx.shadowColor = `rgba(0,0,0,${L.sh})`;
+      sctx.shadowBlur = lift * 1.4;
+      sctx.shadowOffsetX = lift * 0.25;
+      sctx.shadowOffsetY = lift * 0.7;
+      sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(im, -w / 2, -h / 2, w, h);
+      sctx.restore();
+    }
+    sctx.drawImage(C, 0, 0);
+    if (k !== 'pin' && g.mask) {
+      sctx.globalCompositeOperation = 'destination-in';
+      sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(g.mask.canvas, 0, 0, W, H);
+    }
+    octx.drawImage(S, 0, 0);
   }
-  const B = mk(),
-    bctx = B.getContext('2d');
-  await draw(bctx, pins, 0.035);
-  if (shade) {
-    const m = await shadeMaps(g, W, H);
-    if (patches.length) applyShade(A, m, 0.9, 0.5);
-    if (pins.length) applyShade(B, m, 0.55, 0.08);
-  }
-  actx.drawImage(B, 0, 0);
-  return A;
+  return out;
 }
 export function previewSize() {
   const R = stage.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
-  const W = Math.max(50, Math.round(Math.min(state.cur.w, R.width * dpr, 2400)));
+  const W = Math.max(50, Math.round(Math.min(R.width * dpr, 2400, Math.sqrt((6e6 * state.cur.w) / state.cur.h))));
   return [W, Math.max(50, Math.round((W * state.cur.h) / state.cur.w))];
 }
 export function sceneSig(W) {

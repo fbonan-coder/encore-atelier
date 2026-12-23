@@ -1,4 +1,5 @@
 import { state } from '../core/state.js';
+import { BEADS_V, beadMM, relief } from './stitches.js';
 
 /* ================= Broderie : texte ou motif =================
    Two kinds of embroidered elements.
@@ -315,7 +316,7 @@ export function createEmbroidery(A) {
       im.src = src;
     });
   /* the motif in one thread: its shape filled with the thread, with satin stitches and a light shadow */
-  async function renderMotif(base, threadId) {
+  async function renderMotif(base, threadId, cm = 8) {
     const im = await loadImage(base.src);
     const ar = im.naturalWidth / Math.max(1, im.naturalHeight);
     if (!threadId) return { src: base.src, ar };
@@ -346,7 +347,22 @@ export function createEmbroidery(A) {
     g.addColorStop(1, 'rgba(0,0,0,0.18)');
     x.fillStyle = g;
     x.fillRect(0, 0, W, H);
+    /* rows of satin stitch: each one takes the light a little differently */
+    x.save();
+    x.translate(W / 2, H / 2);
+    x.rotate(-Math.PI / 3);
+    const B = Math.max(10, W / (cm * 1.6));
+    for (let i = -D, n = 0; i < D; i += B, n++) {
+      const l = x.createLinearGradient(i, 0, i + B, 0);
+      l.addColorStop(0, 'rgba(0,0,0,.2)');
+      l.addColorStop(0.35, `rgba(255,255,255,${n % 3 ? 0.13 : 0.2})`);
+      l.addColorStop(1, 'rgba(0,0,0,.06)');
+      x.fillStyle = l;
+      x.fillRect(i, -D, B, 2 * D);
+    }
+    x.restore();
     x.globalCompositeOperation = 'source-over';
+    relief(x, W, H, Math.max(2, W * 0.012));
     const o = canvas(W, H),
       y = o.getContext('2d');
     y.shadowColor = 'rgba(0,0,0,0.3)';
@@ -383,7 +399,7 @@ export function createEmbroidery(A) {
   }
   /* draws the element of a mode with the given settings: { src, ar, counts? } */
   async function renderMode(mode, s) {
-    if (mode === 'motif') return renderMotif(baseOf(s.of), s.thread);
+    if (mode === 'motif') return renderMotif(baseOf(s.of), s.thread, s.w);
     if (mode === 'perle') {
       const a = beadOf(s.a) || beadsList()[0],
         b = s.grad ? beadOf(s.b) : null;
@@ -428,7 +444,7 @@ export function createEmbroidery(A) {
         reference: 'PER-' + (a?.ref || ''),
         /* beads counted on the drawing, proportional to the surface if the size changes */
         compo: [...(r.counts || new Map())].map(([mat, qty]) => ({ mat, qty, scale: 'surface' })),
-        perle: { of: base.id, name: base.name, a: s.a, b: s.b, grad: s.grad, w: s.w, shape: base.free ? base.src : undefined },
+        perle: { v: BEADS_V, mm: beadMM(a), of: base.id, name: base.name, a: s.a, b: s.b, grad: s.grad, w: s.w, shape: base.free ? base.src : undefined },
       });
     } else {
       const pt = pointOf(s.point),
@@ -1036,6 +1052,23 @@ export function createEmbroidery(A) {
     setMode,
     open,
     motifCount: () => motifs().length,
+    /* beads drawn by an older version of the app: the same ones, with today's drawing */
+    async refresh(pieces) {
+      for (const p of pieces) {
+        const s = p.def.info?.perle;
+        if (!s || s.v === BEADS_V) continue;
+        try {
+          if (s.shape) freeShape(s.of, s.shape);
+          if (!baseOf(s.of)) continue;
+          const w = p.w;
+          fillMode('perle', p.def, s, await renderMode('perle', s));
+          p.w = w;
+          A.refreshPiece(p);
+        } catch (e) {
+          console.warn('perles', e);
+        }
+      }
+    },
   };
 }
 state.emb = null;

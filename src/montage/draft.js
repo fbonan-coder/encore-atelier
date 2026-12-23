@@ -117,6 +117,7 @@ export async function restoreDrafts() {
       if (g.pieces.length) last = g;
     }
     if (last) {
+      for (const g of [...state.lib.garments, ...state.dressing]) await state.emb?.refresh(g.pieces);
       showGarment(last);
       state.guide?.resume();
       if (!last.sent) toast('Votre création a été retrouvée.');
