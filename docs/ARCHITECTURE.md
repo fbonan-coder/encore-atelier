@@ -40,6 +40,10 @@ L’administration est rangée en cinq rubriques (`.cfg-rubs`) : **À faire**, *
 
 `src/config/places.js` affiche les emplacements comme des points numérotés sur un dessin (hauts, pantalons, jupes, robes ou sacs ; devant ou dos). Le dessin remplit exactement sa boîte : `fx` et `fy` sont donc les mêmes fractions que celles appliquées à la boîte du vêtement par `empXY()`. Déplacer « Poche gauche » déplace « Poche droite » en miroir (jumeau trouvé par le nom), sauf si la case est décochée.
 
+## Pièces et vêtements
+
+`src/config/pieces-admin.js` affiche le catalogue en vignettes (`#cfgRows`), groupées par sorte et par section, avec une fiche à droite (`#cfgSheet`). Le filtre actif reste la valeur de `#cfgFilter` (masqué), pilotée par les boutons ou par `goTab('cat', filtre)`. « Visibilité » réunit `hidden` et `info.valide`. Les cases des vignettes alimentent la modification groupée (`applyBulk`).
+
 ## Rôles
 
 Avec Supabase, `backend.role` vaut `staff` (atelier) ou `client`. `isClient()` (`commerce/catalogue.js`) est vrai pour un compte client ; l’atelier peut prévisualiser le mode client avec `#client` dans l’adresse. Les éléments de classe `staff` sont masqués en mode client. Les règles d’accès réelles sont dans la base (RLS) : masquer un bouton n’est qu’un confort.

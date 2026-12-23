@@ -1,10 +1,11 @@
 import { state } from '../core/state.js';
 import { num1, parseNum } from '../commerce/catalogue.js';
 import { esc } from '../commerce/documents.js';
-import { allDefs, cfgList, defById, info, markDirty, numFR, scheduleRefresh } from './config.js';
+import { info, markDirty, numFR } from './config.js';
 import { $, DW, ICO } from '../core/utils.js';
-import { L, ZONE_FR, applyDesignDefaults, designDefaults, dn, techById } from '../domain/referentiel.js';
+import { L, designDefaults, dn, techById } from '../domain/referentiel.js';
 import { sync } from '../editor/dock.js';
+import { cfgRender } from './pieces-admin.js';
 import { toast } from '../ui/toast.js';
 
 /* ================= V1 · Configuration ================= */
@@ -22,63 +23,8 @@ export function chipsHTML(key, opts, vals) {
 export const techOpts = () => Object.fromEntries(state.REF.techniques.map(t => [t.id, L(t)]));
 export const uniOpts = () => Object.fromEntries(state.REF.univers.map(u => [u.id, L(u)]));
 
-/* --- catalogue (designs) : override --- */
-export function cfgRender() {
-  applyDesignDefaults();
-  const list = cfgList();
-  const tb = $('#cfgRows');
-  tb.closest('table').tHead.innerHTML =
-    `<tr><th class="th-img"></th><th style="min-width:170px">Nom</th><th style="min-width:130px">Nom EN</th><th style="width:110px">Référence</th><th style="width:90px">Type</th><th style="min-width:120px">Section</th>
-    <th style="min-width:150px">Technique</th><th style="min-width:150px">Univers</th><th style="min-width:200px">Zones autorisées</th><th class="num" style="width:76px">Prix</th><th class="num" style="width:60px">Stock</th><th class="num" style="width:72px">Largeur cm</th><th style="width:110px">Composition</th><th style="width:60px">Validé</th><th style="min-width:160px">Description</th><th></th></tr>`;
-  const cell = (f, v, cls = '', ph = '') =>
-    `<td><input data-f="${f}" class="${cls}" value="${esc(v)}" placeholder="${ph}" aria-label="${f}"></td>`;
-  tb.innerHTML = list
-    .map(d => {
-      const i = d.info || {};
-      const g = d.cat === 'garments';
-      return `<tr data-id="${d.id}" class="${d.hidden ? 'is-hidden' : ''} ${d._new ? 'is-new' : ''}">
-      <td><img class="cfg-thumb" alt="" loading="lazy"></td>
-      ${cell('name', d.name)}${cell('nom_en', i.nom_en || '')}${cell('reference', i.reference || '', 'mono')}
-      <td>${g ? '<span class="cfg-kind">Vêtement</span>' : `<select data-f="cat" aria-label="Type"><option value="parts"${d.cat === 'parts' ? ' selected' : ''}>Pièce</option><option value="pins"${d.cat === 'pins' ? ' selected' : ''}>Broche</option></select>`}</td>
-      <td>${g ? '' : `<input data-f="group" list="cfgGroups" value="${esc(d.group || '')}" aria-label="Section">`}</td>
-      <td>${
-        g
-          ? ''
-          : `<select data-f="technique"><option value="">—</option>${Object.entries(techOpts())
-              .map(([k, v]) => `<option value="${k}"${i.technique === k ? ' selected' : ''}>${esc(v)}</option>`)
-              .join('')}</select>`
-      }</td>
-      <td>${g ? '' : chipsHTML('univers', uniOpts(), i.univers)}</td>
-      <td>${g ? '' : chipsHTML('zones', ZONE_FR, i.zones)}</td>
-      ${cell('prix', numFR(i.prix), 'num')}${cell('stock', numFR(i.stock), 'num')}${g ? '<td></td>' : cell('largeur', numFR(i.largeur), 'num')}
-      <td>${g ? '' : `<button type="button" class="btn" data-act="compo" style="height:28px;font-size:12px;padding:0 9px">${(i.compo || []).length ? `${i.compo.length} matière${i.compo.length > 1 ? 's' : ''}` : 'Définir'}</button>`}</td>
-      <td>${g ? '' : `<input type="checkbox" class="chk" data-f="valide" ${i.valide ? 'checked' : ''} aria-label="Validé">`}</td>
-      ${cell('description', i.description || '')}
-      <td><div class="cfg-acts">${!d.ai ? '' : '<button type="button" class="icon-btn" data-act="dl" title="Télécharger en PNG" aria-label="Télécharger en PNG">' + ICO('<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>') + '</button>'}<button type="button" class="icon-btn" data-act="hide" title="${d.hidden ? 'Afficher dans l’atelier' : 'Masquer dans l’atelier'}" aria-label="Masquer ou afficher">${d.hidden ? ICO('<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 22 12a17 17 0 0 1-3 3.6M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/>') : ICO('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}</button><button type="button" class="icon-btn danger" data-act="del" title="Supprimer du catalogue" aria-label="Supprimer">${TRASH}</button></div></td>
-    </tr>`;
-    })
-    .join('');
-  [...tb.querySelectorAll('tr')].forEach((tr, k) => {
-    tr.querySelector('img').src = list[k].src;
-  });
-  const n = allDefs().length;
-  $('#cfgEmpty').hidden = list.length > 0;
-  $('#cfgEmpty').textContent = n
-    ? 'Aucun article ne correspond à ce filtre.'
-    : 'Ouvrez un répertoire, importez une configuration ou ajoutez des images pour commencer.';
-  $('#cfgCount').textContent =
-    `${list.length} article${list.length > 1 ? 's' : ''} affiché${list.length > 1 ? 's' : ''} sur ${n}`;
-  $('#bulkBtn').textContent = 'Appliquer';
-  delete $('#bulkBtn').dataset.armed;
-  const gs = [
-    ...new Set(
-      allDefs()
-        .map(d => d.group)
-        .filter(Boolean),
-    ),
-  ].sort((a, b) => a.localeCompare(b, 'fr'));
-  $('#cfgGroups').innerHTML = gs.map(g => `<option value="${esc(g)}">`).join('');
-}
+/* the screen itself: pieces-admin.js */
+export { cfgRender };
 export function setField(d, f, raw) {
   const v = typeof raw === 'string' ? raw.trim() : raw;
   const i = info(d);
@@ -147,45 +93,6 @@ export function renderCompo() {
 }
 
 export function init() {
-  $('#cfgRows').addEventListener(
-    'change',
-    e => {
-      const el = e.target;
-      if (el.type === 'checkbox' && el.dataset.f === 'valide') {
-        e.stopImmediatePropagation();
-        const d = defById(el.closest('tr').dataset.id);
-        if (d) {
-          setField(d, 'valide', el.checked);
-          markDirty();
-          scheduleRefresh();
-        }
-      }
-    },
-    true,
-  );
-  $('#cfgRows').addEventListener('click', e => {
-    const c = e.target.closest('[data-chip]');
-    if (c) {
-      const d = defById(c.closest('tr').dataset.id);
-      if (!d) return;
-      const i = info(d);
-      const k = c.dataset.chip;
-      const arr = (i[k] = Array.isArray(i[k]) ? i[k] : []);
-      const v = c.dataset.v;
-      const at = arr.indexOf(v);
-      if (at >= 0) arr.splice(at, 1);
-      else arr.push(v);
-      c.setAttribute('aria-pressed', String(at < 0));
-      markDirty();
-      scheduleRefresh();
-      return;
-    }
-    const b = e.target.closest('[data-act="compo"]');
-    if (b) {
-      const d = defById(b.closest('tr').dataset.id);
-      if (d) openCompo(d);
-    }
-  });
   $('#cpRows').addEventListener('change', e => {
     const el = e.target.closest('[data-cp]');
     if (!el) return;
@@ -213,7 +120,7 @@ export function init() {
   });
   $('#cpAdd').addEventListener('click', () => {
     if (!state.REF.matieres.length) {
-      toast('Ajoutez d’abord des matières dans l’onglet Matières.');
+      toast('Ajoutez d’abord des matières dans Catalogue → Matières.');
       return;
     }
     const i = info(state.cpDef);

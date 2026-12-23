@@ -2,7 +2,7 @@ import { state } from '../core/state.js';
 import { downloadDefs, persistAI } from '../ai/ai-library.js';
 import { SHOP0, applyMode, csvCell, download, parseNum, shopLine } from '../commerce/catalogue.js';
 import { scheduleSave } from './persist.js';
-import { cfgRender, setField } from './library-config.js';
+import { cfgRender, initPieces, openArticle } from './pieces-admin.js';
 import { openConfig, refreshLibraryUI } from './tables.js';
 import { loadImg, prettify, stage } from '../core/dom.js';
 import { $, DW, norm, readURL } from '../core/utils.js';
@@ -37,9 +37,8 @@ export function info(d) {
 }
 
 /* ---------- Table ---------- */
-export function cfgList() {
-  const q = norm($('#cfgQ').value.trim()),
-    f = $('#cfgFilter').value;
+export function cfgList(f = $('#cfgFilter').value) {
+  const q = norm($('#cfgQ').value.trim());
   return allDefs().filter(d => {
     if (f === 'parts' || f === 'pins' || f === 'garments') {
       if (d.cat !== f) return false;
@@ -216,135 +215,7 @@ export async function applyConfig(data) {
 }
 
 export function init() {
-  $('#cfgRows').addEventListener('change', e => {
-    const el = e.target.closest('[data-f]');
-    if (!el) return;
-    const d = defById(el.closest('tr').dataset.id);
-    if (!d) return;
-    if (!setField(d, el.dataset.f, el.value)) {
-      toast('Valeur non valide.');
-      cfgRender();
-      return;
-    }
-    if (['prix', 'stock', 'pose', 'delai', 'largeur'].includes(el.dataset.f)) el.value = numFR(d.info[el.dataset.f]);
-    markDirty();
-    scheduleRefresh();
-  });
-  $('#cfgRows').addEventListener('keydown', e => {
-    if (e.key !== 'Enter' || !e.target.matches('input')) return;
-    e.preventDefault();
-    const td = e.target.closest('td'),
-      tr = td.closest('tr'),
-      idx = [...tr.children].indexOf(td);
-    const next = (e.shiftKey ? tr.previousElementSibling : tr.nextElementSibling)?.children[idx]?.querySelector(
-      'input',
-    );
-    e.target.blur();
-    next?.focus();
-    next?.select();
-  });
-  $('#cfgRows').addEventListener('click', e => {
-    const b = e.target.closest('[data-act]');
-    if (!b) return;
-    const tr = b.closest('tr');
-    const d = defById(tr.dataset.id);
-    if (!d) return;
-    if (b.dataset.act === 'dl') {
-      downloadDefs([d]);
-      return;
-    }
-    if (b.dataset.act === 'hide') {
-      d.hidden = !d.hidden;
-      markDirty();
-      cfgRender();
-      scheduleRefresh();
-      return;
-    }
-    if (b.dataset.act === 'del') {
-      if (!b.dataset.armed) {
-        b.dataset.armed = '1';
-        b.classList.add('confirm');
-        b.textContent = 'Supprimer ?';
-        setTimeout(() => {
-          if (b.isConnected && b.dataset.armed) {
-            delete b.dataset.armed;
-            cfgRender();
-          }
-        }, 3500);
-        return;
-      }
-      removeDef(d);
-      markDirty();
-      cfgRender();
-      scheduleRefresh();
-      toast(`« ${d.name} » supprimé du catalogue.`);
-    }
-  });
-  $('#bulkField').addEventListener('change', () => {
-    const u = ['uniAdd', 'uniDel'].includes($('#bulkField').value);
-    $('#bulkUni').hidden = !u;
-    $('#bulkVal').hidden = u;
-    $('#bulkBtn').textContent = 'Appliquer';
-    delete $('#bulkBtn').dataset.armed;
-  });
-  $('#bulkUni').addEventListener('change', () => {
-    $('#bulkBtn').textContent = 'Appliquer';
-    delete $('#bulkBtn').dataset.armed;
-  });
-  $('#cfgQ').addEventListener('input', cfgRender);
-  $('#cfgFilter').addEventListener('change', cfgRender);
-
-  /* ---------- Bulk edit ---------- */
-  $('#bulkBtn').addEventListener('click', () => {
-    const list = cfgList(),
-      f = $('#bulkField').value,
-      v = $('#bulkVal').value.trim(),
-      b = $('#bulkBtn');
-    if (!list.length) {
-      toast('Aucune ligne affichée.');
-      return;
-    }
-    const uni = f === 'uniAdd' || f === 'uniDel' ? $('#bulkUni').value : null;
-    if (uni !== null && !state.REF.univers.some(u => u.id === uni)) {
-      toast('Créez d’abord un univers dans l’onglet Univers et règles.');
-      return;
-    }
-    if (uni === null && f !== 'group' && f !== 'description' && v !== '' && parseNum(v) == null) {
-      toast('Indiquez un nombre, par exemple 12,50.');
-      return;
-    }
-    if (!b.dataset.armed) {
-      b.dataset.armed = '1';
-      b.textContent = `Confirmer (${list.length} ligne${list.length > 1 ? 's' : ''})`;
-      return;
-    }
-    let n = 0;
-    for (const d of list) {
-      if (f === 'pct') {
-        const p = parseNum(v);
-        const i = info(d);
-        if (i.prix != null && p != null) {
-          i.prix = Math.round(i.prix * (1 + p / 100) * 100) / 100;
-          n++;
-        }
-      } else if (uni !== null) {
-        if (d.cat === 'garments') continue;
-        const i = info(d);
-        const arr = Array.isArray(i.univers) ? i.univers : [];
-        const has = arr.includes(uni);
-        if (f === 'uniAdd' && !has) i.univers = [...arr, uni];
-        else if (f === 'uniDel' && has) i.univers = arr.filter(x => x !== uni);
-        else continue;
-        n++;
-      } else if (f === 'group' && d.cat === 'garments') continue;
-      else if (setField(d, f, v)) n++;
-    }
-    markDirty();
-    cfgRender();
-    scheduleRefresh();
-    toast(`${n} article${n > 1 ? 's' : ''} modifié${n > 1 ? 's' : ''}.`);
-  });
-
+  initPieces();
   /* ---------- Add images ---------- */
   $('#cfgAddBtn').addEventListener('click', () => $('#cfgAdd').click());
   $('#cfgAdd').addEventListener('change', async e => {
@@ -357,6 +228,7 @@ export function init() {
         .map(s => s.trim())
         .filter(Boolean)
         .join(' / ');
+    let first = null;
     for (const f of fs) {
       const src = await readURL(f);
       const name = prettify(f.name);
@@ -385,12 +257,16 @@ export function init() {
         $('#canvasTop').hidden = false;
         if (!state.cur) showGarment(d);
       } else state.lib[c].push(d);
+      first = first || d;
     }
     $('#cfgFilter').value = 'all';
     $('#cfgQ').value = '';
     markDirty();
+    $('#cfgAddPanel').hidden = true;
+    /* the first one is open: its name and price are asked at once */
+    if (first) openArticle(first);
     cfgRender();
-    $('#cfgRows tr.is-new')?.scrollIntoView({ block: 'nearest' });
+    $('#cfgRows .pc-tile.on')?.scrollIntoView({ block: 'nearest' });
     refreshLibraryUI();
     toast(
       `${fs.length} image${fs.length > 1 ? 's' : ''} ajoutée${fs.length > 1 ? 's' : ''} : complétez les noms et les prix.`,

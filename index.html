@@ -670,83 +670,48 @@
         <div class="cfg-pane" id="tab-cat" hidden>
           <div class="cfg-bar">
             <div class="search">
-              <svg class="i" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="6" />
-                <path d="m20 20-4.5-4.5" /></svg
-              ><input class="input" id="cfgQ" type="search" placeholder="Rechercher nom, référence, section" />
+              <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5" /></svg
+              ><input class="input" id="cfgQ" type="search" placeholder="Rechercher un nom, une référence, une section" />
             </div>
-            <select class="input" id="cfgFilter" aria-label="Filtrer">
-              <option value="all">Tous les articles</option>
-              <option value="parts">Pièces</option>
-              <option value="motifs">Motifs</option>
-              <option value="pins">Broches</option>
-              <option value="garments">Vêtements</option>
-              <option value="noprice">Pièces sans prix</option>
-              <option value="draft">Non validés</option>
-              <option value="nouni">Sans univers</option>
-              <option value="hidden">Masqués</option>
-              <option value="new">Ajoutés récemment</option>
+            <div class="pc-add">
+              <button class="btn primary" id="cfgAddOpen" type="button" aria-expanded="false">Ajouter des images</button>
+              <div class="pc-addp" id="cfgAddPanel" hidden>
+                <label class="md-f"><span>Que voulez-vous ajouter ?</span
+                  ><select class="input" id="cfgAddCat">
+                    <option value="parts">Des pièces (patchs, appliqués…)</option>
+                    <option value="pins">Des broches</option>
+                    <option value="garments">Des vêtements</option>
+                  </select></label
+                >
+                <label class="md-f" id="cfgAddSec"><span>Dans quelle section ?</span
+                  ><input class="input" id="cfgAddGroup" list="cfgGroups" value="Nouveautés" /></label
+                >
+                <button class="btn primary" id="cfgAddBtn" type="button">Choisir les images</button>
+                <input type="file" id="cfgAdd" accept="image/*" multiple hidden />
+              </div>
+            </div>
+            <select id="cfgFilter" hidden aria-hidden="true">
+              <option value="all"></option><option value="parts"></option><option value="motifs"></option>
+              <option value="pins"></option><option value="garments"></option><option value="noprice"></option>
+              <option value="draft"></option><option value="nouni"></option><option value="hidden"></option>
+              <option value="new"></option>
             </select>
-            <span class="grp"
-              >Ajouter
-              <select class="input" id="cfgAddCat" aria-label="Type des images ajoutées">
-                <option value="parts">Pièces</option>
-                <option value="pins">Broches</option>
-                <option value="garments">Vêtements</option>
-              </select>
-              <input
-                class="input"
-                id="cfgAddGroup"
-                list="cfgGroups"
-                placeholder="Section"
-                value="Nouveautés"
-                style="width: 130px"
-              />
-              <button class="btn primary" id="cfgAddBtn" type="button">
-                <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Ajouter des images
-              </button>
-              <input type="file" id="cfgAdd" accept="image/*" multiple hidden />
-            </span>
-            <span class="grp"
-              >Modifier les lignes affichées
-              <select class="input" id="bulkField" aria-label="Champ à modifier">
-                <option value="prix">Prix</option>
-                <option value="pose">Pose</option>
-                <option value="delai">Délai (min)</option>
-                <option value="largeur">Largeur (cm)</option>
-                <option value="stock">Stock</option>
-                <option value="group">Section</option>
-                <option value="uniAdd">Ajouter l’univers</option>
-                <option value="uniDel">Retirer l’univers</option>
-                <option value="description">Description</option>
-                <option value="pct">Prix +/− %</option>
-              </select>
-              <input class="input" id="bulkVal" placeholder="Valeur" style="width: 90px" />
-              <select class="input" id="bulkUni" aria-label="Univers" hidden></select>
-              <button class="btn" id="bulkBtn" type="button">Appliquer</button>
-            </span>
           </div>
-          <div class="cfg-wrap">
-            <table class="cfg">
-              <thead>
-                <tr>
-                  <th class="th-img"></th>
-                  <th style="min-width: 180px">Nom</th>
-                  <th style="width: 120px">Référence</th>
-                  <th style="width: 96px">Type</th>
-                  <th style="min-width: 140px">Section</th>
-                  <th class="num" style="width: 84px">Prix</th>
-                  <th class="num" style="width: 64px">Stock</th>
-                  <th class="num" style="width: 72px">Pose</th>
-                  <th class="num" style="width: 72px">Délai min</th>
-                  <th class="num" style="width: 80px">Largeur cm</th>
-                  <th style="min-width: 180px">Description</th>
-                  <th style="width: 74px"></th>
-                </tr>
-              </thead>
-              <tbody id="cfgRows"></tbody>
-            </table>
-            <div class="cfg-empty" id="cfgEmpty" hidden></div>
+          <div class="pc-pills" id="cfgPills" role="group" aria-label="Filtrer"></div>
+          <div class="pc" id="catBox">
+            <div class="pc-list">
+              <div id="cfgRows"></div>
+              <div class="cfg-empty" id="cfgEmpty" hidden></div>
+            </div>
+            <div class="md-sheet pc-sheet" id="cfgSheet"></div>
+          </div>
+          <div class="pc-bulk" id="bulkBar" hidden>
+            <b id="bulkN"></b>
+            <select class="input" id="bulkField" aria-label="Que modifier ?"></select>
+            <input class="input" id="bulkVal" aria-label="Valeur" />
+            <select class="input" id="bulkUni" aria-label="Univers" hidden></select>
+            <button class="btn primary" id="bulkBtn" type="button">Appliquer</button>
+            <button class="linkbtn" id="bulkNone" type="button">Tout désélectionner</button>
           </div>
           <div class="cfg-foot">
             <span id="cfgCount"></span><span class="sp"></span><span id="cfgDirtyNote"></span
@@ -780,8 +745,7 @@
             <button class="btn" id="uniAdd" type="button">Ajouter un univers</button
             ><span class="hint" style="font-size: 12px; color: var(--muted)"
               >Les univers sont des styles (filtre de l’atelier, parcours guidé, règles de mélange). Les sections ne
-              servent qu’à ranger les pièces dans le panneau. Assignez les univers dans Catalogue → Pièces et vêtements, pièce par
-              pièce ou avec « Modifier les lignes affichées ».</span
+              servent qu’à ranger les pièces dans le panneau. Assignez les univers dans Catalogue → Pièces et vêtements, sur la fiche d’une pièce ou en sélectionnant plusieurs pièces.</span
             ><label class="check"
               ><input type="checkbox" id="mixUni" /> Autoriser le mélange d’univers sur une même pièce</label
             ><label class="check"

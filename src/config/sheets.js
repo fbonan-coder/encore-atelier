@@ -26,7 +26,7 @@ export const num = (k, v, ph = '') =>
   `<input class="input md-num" inputmode="decimal" data-k="${k}" data-num value="${esc(numFR(v))}" placeholder="${esc(ph)}">`;
 export const line = (label, before, field, after, k = '') =>
   `<label class="md-line"${k ? ` data-line="${k}"` : ''}><span class="md-lbl">${label}</span><span class="md-say">${before ? `<span>${before}</span>` : ''}${field}<span>${after}</span></span></label>`;
-const picks = (k, opts, on) =>
+export const picks = (k, opts, on) =>
   `<div class="md-picks">${Object.entries(opts)
     .map(
       ([v, l]) =>
